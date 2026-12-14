@@ -14,6 +14,9 @@ import {
   studyPlanItems,
   studyPlans,
 } from "@/db/schema";
+import { getLearnerEntitlements } from "@/data/billing";
+import { getServerEnvironment } from "@/lib/env/server";
+import { proRequiredMessage } from "@/lib/practice/entitlements";
 import { requireLearner } from "@/lib/auth/learner";
 import { STUDY_PLAN_MODEL_VERSION } from "@/lib/score/estimator";
 import {
@@ -34,6 +37,13 @@ export async function generateScoreEstimate(
   void _previousState;
   void _formData;
   const identity = await requireLearner();
+  const entitlements = await getLearnerEntitlements(
+    identity,
+    getServerEnvironment(),
+  );
+  if (!entitlements.canUseAdaptiveStudyPlan) {
+    return { status: "error", message: proRequiredMessage() };
+  }
   const rateLimit = await consumeApplicationRateLimit(
     identity.subject,
     APPLICATION_RATE_LIMITS.scoreEstimate,
@@ -115,6 +125,13 @@ export async function updateStudyPlanItem(
 ): Promise<ScoreActionState> {
   void _previousState;
   const identity = await requireLearner();
+  const entitlements = await getLearnerEntitlements(
+    identity,
+    getServerEnvironment(),
+  );
+  if (!entitlements.canUseAdaptiveStudyPlan) {
+    return { status: "error", message: proRequiredMessage() };
+  }
   const parsed = itemUpdateSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     return { status: "error", message: "Choose a valid plan status and time." };
@@ -158,6 +175,13 @@ export async function updateStudyPlan(
 ): Promise<ScoreActionState> {
   void _previousState;
   const identity = await requireLearner();
+  const entitlements = await getLearnerEntitlements(
+    identity,
+    getServerEnvironment(),
+  );
+  if (!entitlements.canUseAdaptiveStudyPlan) {
+    return { status: "error", message: proRequiredMessage() };
+  }
   const parsed = planUpdateSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     return { status: "error", message: "Enter valid plan preferences." };

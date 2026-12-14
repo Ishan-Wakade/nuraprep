@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { EntitlementBanner } from "@/components/billing/EntitlementBanner";
 import { ReadinessTrend } from "@/components/readiness-trend";
+import { getLearnerEntitlements } from "@/data/billing";
 import { getScoreDashboardData } from "@/data/score";
+import { getServerEnvironment } from "@/lib/env/server";
 
 import {
   GenerateEstimateButton,
@@ -21,6 +24,11 @@ export default async function ProgressPage({
 }) {
   const { estimate: selectedEstimateId } = await searchParams;
   const data = await getScoreDashboardData(selectedEstimateId);
+  const entitlements = await getLearnerEntitlements(
+    data.identity,
+    getServerEnvironment(),
+  );
+  const canEditPlan = entitlements.canUseAdaptiveStudyPlan;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -36,8 +44,17 @@ export default async function ProgressPage({
             Turn practice evidence into a next step.
           </h1>
         </div>
-        {data.estimate && <GenerateEstimateButton compact />}
+        {data.estimate && canEditPlan && <GenerateEstimateButton compact />}
       </div>
+
+      <EntitlementBanner entitlements={entitlements} />
+
+      {!canEditPlan && (
+        <p className="mt-4 text-sm leading-6">
+          New score estimates and study plan edits are included with Pro. Any
+          saved estimates and plans remain available to view.
+        </p>
+      )}
 
       {!data.estimate ? (
         <section className="mt-8 rounded-3xl border border-[#d6ddd7] bg-[#fffdf8] p-7 shadow-sm sm:p-10">
@@ -45,19 +62,21 @@ export default async function ProgressPage({
             No saved estimate
           </p>
           <h2 className="mt-2 font-serif text-3xl">
-            Create an honest baseline.
+            {canEditPlan ? "Create an honest baseline." : "Score history"}
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#587073]">
             NuraPrep will use your most recent attempt per unique question over
             the last 180 days. With little or no evidence, the result starts
             near a neutral prior and shows a deliberately wide interval.
           </p>
-          <div className="mt-6">
-            <GenerateEstimateButton />
-          </div>
+          {canEditPlan && (
+            <div className="mt-6">
+              <GenerateEstimateButton />
+            </div>
+          )}
         </section>
       ) : (
-        <EstimateView data={data} />
+        <EstimateView data={data} canEditPlan={canEditPlan} />
       )}
     </div>
   );
@@ -65,12 +84,14 @@ export default async function ProgressPage({
 
 function EstimateView({
   data,
+  canEditPlan,
 }: {
   data: Awaited<ReturnType<typeof getScoreDashboardData>> & {
     estimate: NonNullable<
       Awaited<ReturnType<typeof getScoreDashboardData>>["estimate"]
     >;
   };
+  canEditPlan: boolean;
 }) {
   const { estimate, plan } = data;
   const features = estimate.featureSnapshot;
@@ -159,7 +180,7 @@ function EstimateView({
 
       <section className="mt-6 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-6 shadow-sm">
         <p className="text-xs font-bold tracking-[0.12em] text-[#116b65] uppercase">
-          Editable weekly plan
+          {canEditPlan ? "Editable weekly plan" : "Saved weekly plan"}
         </p>
         <h2 className="mt-2 font-serif text-3xl">Focus the next study block</h2>
         {plan?.items.length ? (
@@ -176,7 +197,13 @@ function EstimateView({
                 <p className="mt-2 text-sm leading-6 text-[#587073]">
                   {item.rationale}
                 </p>
-                <StudyPlanItemForm item={item} />
+                {canEditPlan ? (
+                  <StudyPlanItemForm item={item} />
+                ) : (
+                  <p className="mt-2 text-sm text-[#587073]">
+                    {label(item.status)} · {item.targetMinutes} minutes
+                  </p>
+                )}
               </li>
             ))}
           </ol>
@@ -187,12 +214,22 @@ function EstimateView({
             the estimate.
           </p>
         )}
-        {plan && (
+        {plan && canEditPlan && (
           <StudyPlanPreferencesForm
             planId={plan.id}
             weeklyMinutes={plan.weeklyMinutes}
             learnerNotes={plan.learnerNotes}
           />
+        )}
+        {plan && !canEditPlan && (
+          <div className="mt-5 text-sm leading-6 text-[#587073]">
+            <p>Weekly goal of {plan.weeklyMinutes} minutes</p>
+            {plan.learnerNotes && (
+              <p className="mt-2 wrap-break-word whitespace-pre-wrap">
+                {plan.learnerNotes}
+              </p>
+            )}
+          </div>
         )}
       </section>
 

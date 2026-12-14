@@ -2,11 +2,16 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 
-import { desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type Stripe from "stripe";
 
 import { getDatabase } from "@/db/client";
 import {
+  attempts,
+  authRoleGrants,
+  learnerProfiles,
+  practiceSessionItems,
+  practiceSessions,
   billingCustomers,
   billingSubscriptions,
   billingWebhookEvents,
@@ -14,8 +19,11 @@ import {
 import {
   BILLING_PLAN,
   grantsPremiumMathAccess,
+  type LearnerEntitlements,
   type NormalizedSubscription,
 } from "@/lib/billing/contracts";
+import type { LearnerIdentity } from "@/lib/auth/learner";
+import { resolveLearnerEntitlements } from "@/lib/practice/entitlements";
 import { normalizeStripeSubscription } from "@/lib/billing/normalize";
 import type { ServerEnvironment } from "@/lib/env/validation";
 
@@ -40,9 +48,82 @@ export type BillingOverview = {
   canManageBilling: boolean;
 };
 
+type BillingReader = Pick<ReturnType<typeof getDatabase>, "select">;
+
+export async function getLearnerEntitlements(
+  identity: LearnerIdentity,
+  environment: ServerEnvironment,
+  reader?: BillingReader,
+  asOf = new Date(),
+): Promise<LearnerEntitlements> {
+  const { enabled, plan } = await getBillingOverview(
+    identity.authUserId,
+    environment,
+    reader,
+  );
+  if (!enabled) {
+    return resolveLearnerEntitlements({
+      billingEnabled: false,
+      plan,
+      isPrivilegedRole: false,
+      dailyQuestionsUsed: 0,
+    });
+  }
+
+  const database = reader ?? getDatabase();
+  let isPrivilegedRole =
+    identity.mode === "development" && environment.APP_ENV !== "production";
+  if (identity.authUserId) {
+    const [grant] = await database
+      .select({ id: authRoleGrants.id })
+      .from(authRoleGrants)
+      .where(
+        and(
+          eq(authRoleGrants.userId, identity.authUserId),
+          inArray(authRoleGrants.role, ["REVIEWER", "ADMIN"]),
+          isNull(authRoleGrants.revokedAt),
+        ),
+      )
+      .limit(1);
+    isPrivilegedRole = Boolean(grant);
+  }
+
+  const midnight = new Date(asOf);
+  midnight.setUTCHours(0, 0, 0, 0);
+  const [usage] = await database
+    .select({ total: count() })
+    .from(attempts)
+    .innerJoin(
+      practiceSessionItems,
+      eq(practiceSessionItems.id, attempts.sessionItemId),
+    )
+    .innerJoin(
+      practiceSessions,
+      eq(practiceSessions.id, practiceSessionItems.sessionId),
+    )
+    .innerJoin(
+      learnerProfiles,
+      eq(learnerProfiles.id, practiceSessions.learnerId),
+    )
+    .where(
+      and(
+        eq(learnerProfiles.authSubject, identity.subject),
+        gte(attempts.submittedAt, midnight),
+      ),
+    );
+  if (!usage) throw new Error("Missing daily practice usage");
+  return resolveLearnerEntitlements({
+    billingEnabled: enabled,
+    plan,
+    isPrivilegedRole,
+    dailyQuestionsUsed: usage.total,
+  });
+}
+
 export async function getBillingOverview(
   userId: string | null,
   environment: ServerEnvironment,
+  reader?: BillingReader,
 ): Promise<BillingOverview> {
   const disabled: BillingOverview = {
     enabled: environment.BILLING_ENABLED,
@@ -56,7 +137,7 @@ export async function getBillingOverview(
   };
   if (!environment.BILLING_ENABLED || !userId) return disabled;
 
-  const database = getDatabase();
+  const database = reader ?? getDatabase();
   const [customer] = await database
     .select({ id: billingCustomers.id })
     .from(billingCustomers)

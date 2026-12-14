@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { EntitlementBanner } from "@/components/billing/EntitlementBanner";
 import { getAdaptiveSetupData } from "@/data/adaptive";
+import { getLearnerEntitlements } from "@/data/billing";
+import { requireLearner } from "@/lib/auth/learner";
+import { getServerEnvironment } from "@/lib/env/server";
 
 import { AdaptiveStartForm } from "./adaptive-start-form";
 
@@ -10,7 +14,13 @@ export const metadata: Metadata = {
 };
 
 export default async function AdaptivePracticePage() {
-  const data = await getAdaptiveSetupData();
+  const entitlements = await getLearnerEntitlements(
+    await requireLearner(),
+    getServerEnvironment(),
+  );
+  const data = entitlements.canUseAdaptiveStudyPlan
+    ? await getAdaptiveSetupData()
+    : null;
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -30,6 +40,26 @@ export default async function AdaptivePracticePage() {
         are internal learning estimates, not ATI score predictions.
       </p>
 
+      <EntitlementBanner entitlements={entitlements} />
+
+      {data ? (
+        <AdaptivePracticeDetails data={data} />
+      ) : (
+        <p className="mt-8 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 text-sm leading-6 shadow-sm">
+          Adaptive practice and personalized study plans are included with Pro.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function AdaptivePracticeDetails({
+  data,
+}: {
+  data: Awaited<ReturnType<typeof getAdaptiveSetupData>>;
+}) {
+  return (
+    <>
       <section className="mt-8 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -115,7 +145,7 @@ export default async function AdaptivePracticePage() {
           ))}
         </ol>
       </section>
-    </div>
+    </>
   );
 }
 

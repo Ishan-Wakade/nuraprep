@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { EntitlementBanner } from "@/components/billing/EntitlementBanner";
+import { getLearnerEntitlements } from "@/data/billing";
 import { getPracticeSetupData } from "@/data/practice";
+import { getServerEnvironment } from "@/lib/env/server";
 
 import { PracticeSetupForm } from "./practice-setup-form";
 
@@ -16,6 +19,10 @@ export default async function PracticeSetupPage({
 }) {
   const { skill } = await searchParams;
   const data = await getPracticeSetupData();
+  const entitlements = await getLearnerEntitlements(
+    data.identity,
+    getServerEnvironment(),
+  );
   const defaultSkillCode = data.availability.some(
     (item) => item.skillCode === skill,
   )
@@ -36,6 +43,8 @@ export default async function PracticeSetupPage({
             Choose what to work on and how you want to pace it. Only explicitly
             published question versions can enter a learner session.
           </p>
+
+          <EntitlementBanner entitlements={entitlements} />
 
           <Link
             href="/practice/diagnostic"
@@ -122,11 +131,18 @@ export default async function PracticeSetupPage({
           </Link>
 
           <div className="mt-8 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:p-7">
-            <PracticeSetupForm
-              skills={data.availability}
-              totalAvailable={data.totalAvailable}
-              defaultSkillCode={defaultSkillCode}
-            />
+            {entitlements.canPracticeMoreToday ? (
+              <PracticeSetupForm
+                skills={data.availability}
+                totalAvailable={data.totalAvailable}
+                defaultSkillCode={defaultSkillCode}
+              />
+            ) : (
+              <p className="text-sm leading-6">
+                You’ve reached your daily Free practice limit. You can still
+                take the Math diagnostic.
+              </p>
+            )}
           </div>
 
           {data.totalAvailable === 0 && (
