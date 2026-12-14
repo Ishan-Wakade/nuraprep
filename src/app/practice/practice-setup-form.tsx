@@ -1,11 +1,35 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import type { PracticeSection } from "@/lib/practice/contracts";
 import { startPracticeSession } from "./actions";
 
 const initialState = { status: "idle" as const, message: "" };
+
+const QUICK_START_PRESETS = [
+  {
+    id: "quick-sprint",
+    label: "5-Q Quick Sprint",
+    detail: "Untimed",
+    questionCount: "5",
+    timingMode: "UNTIMED" as const,
+  },
+  {
+    id: "focus-drill",
+    label: "10-Q Focus Drill",
+    detail: "Untimed",
+    questionCount: "10",
+    timingMode: "UNTIMED" as const,
+  },
+  {
+    id: "endurance",
+    label: "20-Q Endurance",
+    detail: "Timed",
+    questionCount: "20",
+    timingMode: "TIMED" as const,
+  },
+] as const;
 
 export function PracticeSetupForm({
   section,
@@ -22,10 +46,53 @@ export function PracticeSetupForm({
     startPracticeSession,
     initialState,
   );
+  const [questionCount, setQuestionCount] = useState("5");
+  const [timingMode, setTimingMode] = useState<"UNTIMED" | "TIMED">("UNTIMED");
 
   return (
     <form action={action} className="space-y-6">
       {section && <input type="hidden" name="section" value={section} />}
+
+      <div className="space-y-2.5">
+        <p className="text-xs font-bold tracking-[0.1em] text-[#405b5e] uppercase">
+          Quick-start presets
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {QUICK_START_PRESETS.map((preset) => {
+            const selected =
+              questionCount === preset.questionCount &&
+              timingMode === preset.timingMode;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => {
+                  setQuestionCount(preset.questionCount);
+                  setTimingMode(preset.timingMode);
+                }}
+                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs transition ${
+                  selected
+                    ? "border-[#116b65] bg-[#e8f2ee] font-bold text-[#116b65]"
+                    : "border-[#cdd7d0] bg-[#fcfbf7] font-semibold text-[#405b5e] hover:border-[#85afa6] hover:bg-[#edf3ef] hover:text-[#15383a]"
+                }`}
+              >
+                <span>{preset.label}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    selected
+                      ? "bg-[#fffdf8] text-[#116b65]"
+                      : "bg-[#edf3ef] text-[#47615f]"
+                  }`}
+                >
+                  {preset.detail}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Topic">
           <select
@@ -62,7 +129,8 @@ export function PracticeSetupForm({
         <Field label="Number of questions">
           <select
             name="questionCount"
-            defaultValue="5"
+            value={questionCount}
+            onChange={(event) => setQuestionCount(event.target.value)}
             className={controlClass}
           >
             {[1, 3, 5, 10, 15, 20].map((count) => (
@@ -75,32 +143,37 @@ export function PracticeSetupForm({
       </div>
 
       <fieldset>
-        <legend className="text-sm font-bold">Pacing</legend>
+        <legend className="text-sm font-bold text-[#15383a]">Pacing</legend>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <RadioCard
             name="timingMode"
             value="UNTIMED"
             title="Untimed"
             body="Focus on reasoning without a countdown."
-            defaultChecked
+            checked={timingMode === "UNTIMED"}
+            onChange={() => setTimingMode("UNTIMED")}
           />
           <RadioCard
             name="timingMode"
             value="TIMED"
             title="Timed"
             body="Use the sum of reviewed item-time estimates as a pacing target."
+            checked={timingMode === "TIMED"}
+            onChange={() => setTimingMode("TIMED")}
           />
         </div>
       </fieldset>
 
       <fieldset>
-        <legend className="text-sm font-bold">Question history</legend>
+        <legend className="text-sm font-bold text-[#15383a]">
+          Question history
+        </legend>
         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:gap-6">
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm text-[#15383a]">
             <input name="newOnly" type="checkbox" className="h-4 w-4" />
             New questions only
           </label>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm text-[#15383a]">
             <input name="missedOnly" type="checkbox" className="h-4 w-4" />
             Previously missed
           </label>
@@ -111,13 +184,13 @@ export function PracticeSetupForm({
         <button
           type="submit"
           disabled={pending || totalAvailable === 0}
-          className="rounded-xl bg-[#116b65] px-6 py-3 text-sm font-bold text-white shadow-sm disabled:cursor-not-allowed disabled:opacity-45"
+          className="rounded-xl bg-[#116b65] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#0b4c49] disabled:cursor-not-allowed disabled:opacity-45"
         >
           {pending ? "Building session…" : "Start practice"}
         </button>
         <p
           aria-live="polite"
-          className={`text-sm ${state.status === "error" ? "text-red-700" : "text-[#587073]"}`}
+          className={`text-sm ${state.status === "error" ? "text-red-700" : "text-[#405b5e]"}`}
         >
           {state.message ||
             `${totalAvailable} published ${totalAvailable === 1 ? "question" : "questions"} available`}
@@ -135,7 +208,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="min-w-0 text-sm font-bold">
+    <label className="min-w-0 text-sm font-bold text-[#15383a]">
       {label}
       <span className="mt-2 block">{children}</span>
     </label>
@@ -147,26 +220,29 @@ function RadioCard({
   value,
   title,
   body,
-  defaultChecked = false,
+  checked,
+  onChange,
 }: {
   name: string;
   value: string;
   title: string;
   body: string;
-  defaultChecked?: boolean;
+  checked: boolean;
+  onChange: () => void;
 }) {
   return (
-    <label className="flex cursor-pointer gap-3 rounded-xl border border-[#d6ddd7] bg-white p-4 has-checked:border-[#116b65] has-checked:bg-[#edf6f2]">
+    <label className="flex cursor-pointer gap-3 rounded-xl border border-[#d6ddd7] bg-white p-4 transition has-checked:border-[#116b65] has-checked:bg-[#edf6f2]">
       <input
         type="radio"
         name={name}
         value={value}
-        defaultChecked={defaultChecked}
+        checked={checked}
+        onChange={onChange}
         className="mt-1 h-4 w-4"
       />
       <span>
-        <strong className="block text-sm">{title}</strong>
-        <span className="mt-1 block text-xs leading-5 text-[#52676a]">
+        <strong className="block text-sm text-[#15383a]">{title}</strong>
+        <span className="mt-1 block text-xs leading-5 text-[#47615f]">
           {body}
         </span>
       </span>

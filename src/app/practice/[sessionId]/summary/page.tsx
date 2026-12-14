@@ -45,10 +45,25 @@ export default async function PracticeSummaryPage({
         signalText: signalLabel(skill.signal),
       }))
     : data.skillBreakdown.map((skill) => ({ ...skill, signalText: null }));
+  const weakestSkill =
+    !isDiagnostic && session.status === "COMPLETED"
+      ? findWeakestSkill(data.skillBreakdown)
+      : null;
+  const answeredItemsCount = data.items.filter((item) => item.answered).length;
+  const correctItemsCount = data.items.filter(
+    (item) => item.answered && item.correct === true,
+  ).length;
+  const missedItemsCount = data.items.filter(
+    (item) => item.answered && item.correct === false,
+  ).length;
+  const unansweredItemsCount = data.items.length - answeredItemsCount;
 
   return (
     <div className="mx-auto max-w-4xl">
-      <Link href="/practice" className="text-sm font-bold text-[#116b65]">
+      <Link
+        href="/practice"
+        className="inline-flex items-center gap-1 text-sm font-bold text-[#116b65] hover:underline"
+      >
         ← Practice home
       </Link>
       <div className="mt-6 rounded-3xl bg-[#15383a] p-6 text-white shadow-sm sm:p-9">
@@ -60,7 +75,7 @@ export default async function PracticeSummaryPage({
               : "Session summary"}
         </p>
         <div className="mt-4 grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
-          <div>
+          <div className="min-w-0">
             <h1 className="font-serif text-4xl sm:text-5xl">
               {session.correctCount} of {session.answeredCount} correct
             </h1>
@@ -73,7 +88,9 @@ export default async function PracticeSummaryPage({
             </p>
           </div>
           <div className="grid h-28 w-28 place-items-center rounded-full border-8 border-[#4e8c83] bg-[#fffdf8] text-[#15383a]">
-            <strong className="font-serif text-3xl">{accuracy}%</strong>
+            <strong className="font-serif text-3xl tabular-nums">
+              {accuracy}%
+            </strong>
           </div>
         </div>
       </div>
@@ -92,15 +109,15 @@ export default async function PracticeSummaryPage({
             <p className="text-xs font-bold tracking-[0.12em] text-[#116b65] uppercase">
               Personalized starting point
             </p>
-            <h2 className="mt-2 font-serif text-3xl">
+            <h2 className="mt-2 font-serif text-3xl text-[#15383a]">
               {data.diagnostic.startingPoint.skillTitle}
             </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#47615f]">
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#405b5e]">
               {data.diagnostic.startingPoint.explanation}
             </p>
             <Link
               href={`/practice?skill=${encodeURIComponent(data.diagnostic.startingPoint.skillCode)}`}
-              className="mt-5 inline-flex rounded-xl bg-[#116b65] px-5 py-3 text-sm font-bold text-white"
+              className="mt-5 inline-flex rounded-xl bg-[#116b65] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0b4c49]"
             >
               Practice this skill
             </Link>
@@ -114,18 +131,18 @@ export default async function PracticeSummaryPage({
             {data.sections.map(({ section, total, answered, correct }) => (
               <li
                 key={section}
-                className="rounded-xl border border-[#d6ddd7] bg-[#edf3ef] p-4"
+                className="min-w-0 rounded-xl border border-[#d6ddd7] bg-[#edf3ef] p-4"
               >
-                <h3 className="font-bold">
+                <h3 className="font-bold text-[#15383a]">
                   {
                     TEAS7_SECTION_META.find((entry) => entry.code === section)
                       ?.label
                   }
                 </h3>
-                <p className="mt-2 text-sm text-[#52676a]">
+                <p className="mt-2 text-sm text-[#405b5e] tabular-nums">
                   {answered} of {total} answered
                 </p>
-                <p className="text-sm text-[#52676a]">
+                <p className="text-sm text-[#405b5e] tabular-nums">
                   {answered
                     ? `${correct} of ${answered} correct`
                     : "No answers to score"}
@@ -156,7 +173,7 @@ export default async function PracticeSummaryPage({
               value={formatDuration(data.pacing.wallClockMilliseconds)}
             />
           </dl>
-          <p className="mt-4 text-xs leading-5 text-[#52676a]">
+          <p className="mt-4 text-xs leading-5 text-[#405b5e]">
             Item targets are internal reviewer estimates, not official ATI
             pacing requirements.
           </p>
@@ -164,7 +181,7 @@ export default async function PracticeSummaryPage({
       )}
 
       <div className="mt-6 grid gap-5 md:grid-cols-2">
-        <section className="rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-6 shadow-sm">
+        <section className="min-w-0 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-6 shadow-sm">
           <h2 className="font-serif text-2xl">
             {isDiagnostic ? "Starting signals" : "By skill"}
           </h2>
@@ -176,17 +193,22 @@ export default async function PracticeSummaryPage({
               return (
                 <li key={skill.skillCode}>
                   <div className="flex items-center justify-between gap-3 text-sm">
-                    <strong>{skill.skillTitle}</strong>
-                    <span className="text-[#52676a]">
+                    <strong className="min-w-0 wrap-break-word text-[#15383a]">
+                      {skill.skillTitle}
+                    </strong>
+                    <span className="shrink-0 font-semibold text-[#405b5e] tabular-nums">
                       {skill.correct}/{skill.answered}
                     </span>
                   </div>
                   {skill.signalText && (
-                    <p className="mt-1 text-xs font-semibold text-[#587073]">
+                    <p className="mt-1 text-xs font-semibold text-[#47615f]">
                       {skill.signalText}
                     </p>
                   )}
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e5ebe6]">
+                  <div
+                    aria-hidden="true"
+                    className="mt-2 h-2 overflow-hidden rounded-full bg-[#e5ebe6]"
+                  >
                     <div
                       className="h-full rounded-full bg-[#116b65]"
                       style={{ width: `${percent}%` }}
@@ -198,7 +220,7 @@ export default async function PracticeSummaryPage({
           </ul>
         </section>
 
-        <section className="rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-6 shadow-sm">
+        <section className="min-w-0 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-6 shadow-sm">
           <h2 className="font-serif text-2xl">Session evidence</h2>
           <dl className="mt-4 space-y-4 text-sm">
             <Metric
@@ -220,10 +242,18 @@ export default async function PracticeSummaryPage({
         <Link href="/practice" className="button button-primary">
           {isDiagnostic ? "Choose focused practice" : "Build another session"}
         </Link>
+        {weakestSkill && (
+          <Link
+            href={`/practice?skill=${encodeURIComponent(weakestSkill.skillCode)}`}
+            className="rounded-xl border border-[#9fc9bd] bg-[#e8f2ee] px-6 py-3 text-sm font-bold text-[#0b4c49] transition hover:bg-[#d9eee8]"
+          >
+            Practice {weakestSkill.skillTitle} →
+          </Link>
+        )}
         {isPracticeTest && session.status === "COMPLETED" && (
           <Link
             href={`/practice/${session.id}?item=1`}
-            className="rounded-xl border border-[#bdcbc4] bg-[#fffdf8] px-6 py-3 text-sm font-bold"
+            className="rounded-xl border border-[#bdcbc4] bg-[#fffdf8] px-6 py-3 text-sm font-bold text-[#15383a] transition hover:bg-[#edf3ef]"
           >
             Review test answers
           </Link>
@@ -232,12 +262,97 @@ export default async function PracticeSummaryPage({
           session.status === "IN_PROGRESS" && (
             <Link
               href={`/practice/${session.id}`}
-              className="rounded-xl border border-[#bdcbc4] bg-[#fffdf8] px-6 py-3 text-sm font-bold"
+              className="rounded-xl border border-[#bdcbc4] bg-[#fffdf8] px-6 py-3 text-sm font-bold text-[#15383a] transition hover:bg-[#edf3ef]"
             >
               Continue this session
             </Link>
           )}
       </div>
+
+      {data.items.length > 0 && (
+        <section
+          aria-labelledby="question-review-heading"
+          className="mt-8 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:p-6"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-bold tracking-[0.12em] text-[#116b65] uppercase">
+                Item breakdown
+              </p>
+              <h2
+                id="question-review-heading"
+                className="mt-1 font-serif text-2xl text-[#15383a]"
+              >
+                Question-by-question review
+              </h2>
+            </div>
+            <p className="text-xs font-semibold text-[#405b5e] tabular-nums">
+              {correctItemsCount} correct · {missedItemsCount} missed
+              {unansweredItemsCount > 0
+                ? ` · ${unansweredItemsCount} unanswered`
+                : ""}
+            </p>
+          </div>
+          <ol className="mt-5 divide-y divide-[#e2e6e2]">
+            {data.items.map((item) => {
+              const statusBadge = item.answered
+                ? item.correct
+                  ? {
+                      text: "✓ Correct",
+                      className: "bg-emerald-100 text-emerald-900",
+                    }
+                  : {
+                      text: "✗ Missed",
+                      className: "bg-orange-100 text-orange-950",
+                    }
+                : {
+                    text: "— Unanswered",
+                    className: "bg-[#edf3ef] text-[#405b5e]",
+                  };
+
+              return (
+                <li
+                  key={item.position}
+                  className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold text-[#15383a] tabular-nums">
+                        # {item.position}
+                      </span>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${statusBadge.className}`}
+                      >
+                        {statusBadge.text}
+                      </span>
+                      <span className="inline-flex max-w-full items-center rounded-full border border-[#d6ddd7] bg-[#edf3ef] px-2.5 py-0.5 text-xs font-semibold wrap-break-word text-[#405b5e]">
+                        {item.skillTitle}
+                      </span>
+                      {item.answered && (
+                        <span className="text-xs font-medium text-[#47615f] tabular-nums">
+                          {formatDuration(item.elapsedMilliseconds)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-2 text-sm leading-6 wrap-break-word text-[#405b5e]">
+                      {truncatePrompt(item.prompt)}
+                    </p>
+                  </div>
+                  <div className="shrink-0">
+                    <Link
+                      href={`/practice/${session.id}?item=${item.position}`}
+                      aria-label={`Review question ${item.position}`}
+                      className="inline-flex items-center rounded-lg border border-[#bdcbc4] bg-[#fffdf8] px-3.5 py-2 text-xs font-bold text-[#116b65] transition hover:bg-[#edf3ef]"
+                    >
+                      Review →
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }
@@ -245,10 +360,41 @@ export default async function PracticeSummaryPage({
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-[#e2e6e2] pb-3 last:border-0">
-      <dt className="text-[#52676a]">{label}</dt>
-      <dd className="font-bold">{value}</dd>
+      <dt className="text-[#405b5e]">{label}</dt>
+      <dd className="font-bold text-[#15383a] tabular-nums">{value}</dd>
     </div>
   );
+}
+
+function findWeakestSkill(
+  skills: Array<{
+    skillCode: string;
+    skillTitle: string;
+    answered: number;
+    correct: number;
+  }>,
+) {
+  const candidates = skills.filter(
+    (skill) => skill.answered > 0 && skill.correct < skill.answered,
+  );
+  if (candidates.length === 0) return null;
+
+  return candidates.reduce((weakest, current) => {
+    const weakestAccuracy = weakest.correct / weakest.answered;
+    const currentAccuracy = current.correct / current.answered;
+    if (currentAccuracy < weakestAccuracy) return current;
+    if (currentAccuracy > weakestAccuracy) return weakest;
+
+    const weakestMisses = weakest.answered - weakest.correct;
+    const currentMisses = current.answered - current.correct;
+    return currentMisses > weakestMisses ? current : weakest;
+  });
+}
+
+function truncatePrompt(prompt: string, maxLength = 140) {
+  const normalized = prompt.replace(/\s+/g, " ").trim();
+  if (normalized.length <= maxLength) return normalized;
+  return `${normalized.slice(0, maxLength - 1).trimEnd()}…`;
 }
 
 function formatDuration(milliseconds: number) {

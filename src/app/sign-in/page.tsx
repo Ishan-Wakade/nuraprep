@@ -45,48 +45,69 @@ export default async function SignInPage({
     <main
       id="main-content"
       tabIndex={-1}
-      className="grid min-h-screen bg-[#f4f1e9] px-5 py-10 text-[#15383a] sm:place-items-center sm:px-8"
+      className="grid min-h-screen bg-[#f4f1e9] px-4 py-8 text-[#15383a] sm:place-items-center sm:px-8 sm:py-12"
     >
-      <div className="w-full max-w-md">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 font-bold tracking-tight"
-        >
-          <span className="grid h-9 w-9 place-items-center rounded-[11px_11px_11px_3px] bg-[#116b65] font-serif text-xl text-white italic">
-            N
+      <div className="w-full max-w-md min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 font-bold tracking-tight text-[#15383a]"
+          >
+            <span
+              aria-hidden="true"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px_11px_11px_3px] bg-[#116b65] font-serif text-xl text-white italic"
+            >
+              N
+            </span>
+            <span>NuraPrep</span>
+          </Link>
+          <span className="rounded-full border border-[#c7d6ce] bg-[#fffdf8] px-3 py-1 text-xs font-semibold text-[#405b5e]">
+            Independent TEAS 7 prep
           </span>
-          NuraPrep
-        </Link>
+        </div>
 
-        <section className="mt-8 rounded-3xl border border-[#d5ddd7] bg-[#fffdf8] p-6 shadow-[0_18px_55px_rgba(24,56,56,0.09)] sm:p-8">
+        <section className="mt-6 rounded-3xl border border-[#d5ddd7] bg-[#fffdf8] p-5 shadow-[0_18px_55px_rgba(24,56,56,0.09)] sm:mt-8 sm:p-8">
           {params.deleted === "1" ? (
             <p
               role="status"
-              className="mb-5 rounded-xl border border-[#b9d9cd] bg-[#e8f2ee] p-3 text-sm font-semibold text-[#116b65]"
+              className="mb-5 rounded-xl border border-[#b9d9cd] bg-[#e8f2ee] p-3.5 text-sm font-semibold text-[#116b65]"
             >
               Your account and learner history were permanently deleted.
             </p>
           ) : null}
+
           <p className="text-xs font-bold tracking-[0.14em] text-[#116b65] uppercase">
-            Your Math workspace
+            Your TEAS 7 workspace
           </p>
-          <h1 className="mt-3 font-serif text-4xl tracking-[-0.035em]">
+          <h1 className="mt-2.5 font-serif text-3xl leading-[1.08] tracking-[-0.035em] text-[#15383a] sm:text-4xl">
             Welcome to NuraPrep.
           </h1>
-          <p className="mt-4 text-sm leading-6 text-[#587073]">
+          <p className="mt-3.5 text-sm leading-6 text-[#405b5e]">
             Sign in to keep diagnostic results, practice history, adaptive
             priorities, and study plans connected to one account.
           </p>
 
-          <div className="mt-7">
+          <div className="mt-4">
+            <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#b9d9cd] bg-[#e8f2ee] px-3.5 py-1.5 text-xs font-semibold leading-5 text-[#116b65]">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 shrink-0 rounded-full bg-[#116b65]"
+              />
+              <span>
+                All 4 TEAS 7 sections · Reading, Math, Science, English
+              </span>
+            </p>
+          </div>
+
+          <div className="mt-6">
             {googleConfigured ? (
               <GoogleSignInButton returnTo={returnTo} />
             ) : (
-              <div className="rounded-xl border border-[#d8ddd7] bg-[#f5f3ed] p-4">
-                <p className="text-sm font-bold text-[#314f52]">
+              <div className="rounded-2xl border border-[#d8ddd7] bg-[#f5f3ed] p-4">
+                <p className="text-sm font-bold text-[#15383a]">
                   Google sign-in is not configured yet
                 </p>
-                <p className="mt-1 text-xs leading-5 text-[#52676a]">
+                <p className="mt-1.5 text-xs leading-5 text-[#47615f]">
                   The secure account foundation is installed, but this
                   environment has no Google OAuth credentials. No simulated
                   Google login is shown.
@@ -99,21 +120,28 @@ export default async function SignInPage({
             <div className="mt-5 border-t border-[#dce1dc] pt-5">
               <Link
                 href={returnTo}
-                className="flex min-h-11 items-center justify-center rounded-xl border border-[#a9c7bf] bg-[#e8f2ee] px-4 py-2.5 text-sm font-bold text-[#116b65] transition hover:border-[#6b9d91]"
+                className="flex min-h-11 items-center justify-center rounded-xl border border-[#a9c7bf] bg-[#e8f2ee] px-4 py-2.5 text-center text-sm font-bold text-[#116b65] transition hover:border-[#6b9d91]"
               >
                 Continue with local development access
               </Link>
-              <p className="mt-2 text-center text-[11px] leading-4 text-[#52676a]">
+              <p className="mt-2 text-center text-xs leading-4 text-[#47615f]">
                 This bypass is unavailable when the application runs in
                 production.
               </p>
             </div>
           ) : null}
 
-          <p className="mt-6 text-xs leading-5 text-[#52676a]">
-            NuraPrep is an independent study tool and is not affiliated with or
-            endorsed by ATI. Readiness estimates are not official ATI scores.
-          </p>
+          <div className="mt-6 space-y-2 border-t border-[#e5e9e4] pt-5 text-xs leading-5 text-[#47615f]">
+            <p>
+              Your study history stays in your workspace and can be exported or
+              deleted at any time from Account settings.
+            </p>
+            <p>
+              NuraPrep is an independent study tool and is not affiliated with
+              or endorsed by ATI. Readiness estimates are not official ATI
+              scores.
+            </p>
+          </div>
         </section>
       </div>
     </main>

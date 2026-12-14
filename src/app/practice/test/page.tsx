@@ -59,17 +59,20 @@ export default async function PracticeTestStartPage({ searchParams }: Props) {
   );
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <Link href="/practice" className="text-sm font-bold text-[#116b65]">
+    <div className="mx-auto max-w-5xl min-w-0">
+      <Link
+        href="/practice"
+        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#116b65] hover:underline"
+      >
         ← Practice home
       </Link>
-      <p className="mt-7 text-xs font-bold tracking-[0.14em] text-[#116b65] uppercase">
+      <p className="mt-6 text-xs font-bold tracking-[0.14em] text-[#116b65] uppercase">
         Timed {label} simulation
       </p>
-      <h1 className="mt-3 max-w-3xl font-serif text-4xl tracking-[-0.035em] sm:text-5xl">
+      <h1 className="mt-2.5 max-w-3xl font-serif text-4xl leading-[1.08] tracking-[-0.035em] text-[#15383a] sm:text-5xl">
         Rehearse the complete {label} section.
       </h1>
-      <p className="mt-4 max-w-3xl text-base leading-7 text-[#587073]">
+      <p className="mt-4 max-w-3xl text-base leading-7 text-[#405b5e]">
         Independent TEAS 7 simulations use reviewed NuraPrep questions and a
         verified public blueprint. They are unofficial and contain no ATI
         questions.
@@ -80,14 +83,22 @@ export default async function PracticeTestStartPage({ searchParams }: Props) {
 
       <section
         aria-labelledby="section-readiness"
-        className="mt-8 rounded-2xl bg-[#15383a] p-6 text-white shadow-sm sm:p-8"
+        className="mt-8 rounded-2xl bg-[#15383a] p-5 text-white shadow-sm sm:p-8"
       >
-        <div className="grid gap-7 md:grid-cols-[1fr_auto] md:items-end">
-          <div>
-            <p className="text-xs font-bold tracking-[0.12em] text-[#acd7cc] uppercase">
-              Blueprint readiness
-            </p>
-            <h2 id="section-readiness" className="mt-2 font-serif text-3xl">
+        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <p className="text-xs font-bold tracking-[0.12em] text-[#acd7cc] uppercase">
+                Blueprint readiness
+              </p>
+              {test && (
+                <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-[#e6f3ef]">
+                  {test.specification.totalQuestions} questions ·{" "}
+                  {test.specification.durationMinutes} min
+                </span>
+              )}
+            </div>
+            <h2 id="section-readiness" className="mt-2.5 font-serif text-3xl">
               {test?.assembly.ready
                 ? "Reviewed bank ready"
                 : "More reviewed coverage needed"}
@@ -99,73 +110,163 @@ export default async function PracticeTestStartPage({ searchParams }: Props) {
             </p>
           </div>
           {entitlements.canStartTimedPracticeTest && (
-            <PracticeTestStartForm
-              key={section}
-              section={section}
-              label={`Start timed ${label} test`}
-              ready={Boolean(test?.assembly.ready)}
-            />
+            <div className="shrink-0">
+              <PracticeTestStartForm
+                key={section}
+                section={section}
+                label={`Start timed ${label} test`}
+                ready={Boolean(test?.assembly.ready)}
+              />
+            </div>
           )}
         </div>
       </section>
 
       {test && (
         <div className="mt-6 grid gap-5 md:grid-cols-2">
-          {test.assembly.readiness.map((domain) => (
-            <section
-              key={domain.domainTitle}
-              className="rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-6 shadow-sm"
-            >
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                <h2 className="font-serif text-2xl">{domain.domainTitle}</h2>
-                <span
-                  className={`rounded-full px-3 py-1.5 text-xs font-bold ${domain.deficit ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900"}`}
-                >
-                  {domain.deficit ? `${domain.deficit} short` : "Ready"}
-                </span>
-              </div>
-              <dl className="mt-5 space-y-3 text-sm">
-                <Metric label="Blueprint target" value={domain.required} />
-                <Metric label="Available families" value={domain.available} />
-              </dl>
-            </section>
-          ))}
+          {test.assembly.readiness.map((domain) => {
+            const coveragePercent = Math.min(
+              100,
+              Math.round(
+                (domain.available / Math.max(1, domain.required)) * 100,
+              ),
+            );
+            return (
+              <section
+                key={domain.domainTitle}
+                className="min-w-0 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:p-6"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h2 className="font-serif text-2xl leading-tight text-[#15383a]">
+                    {domain.domainTitle}
+                  </h2>
+                  <span
+                    className={`shrink-0 rounded-full border px-3 py-1 text-xs font-bold ${
+                      domain.deficit
+                        ? "border-amber-300 bg-amber-100 text-amber-950"
+                        : "border-emerald-300 bg-emerald-100 text-emerald-950"
+                    }`}
+                  >
+                    {domain.deficit ? `${domain.deficit} short` : "Ready"}
+                  </span>
+                </div>
+
+                <div className="mt-4">
+                  <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#405b5e]">
+                    <span>Blueprint coverage</span>
+                    <span className="font-bold text-[#15383a] tabular-nums">
+                      {coveragePercent}%
+                    </span>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-label={`${domain.domainTitle} blueprint coverage`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={coveragePercent}
+                    className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#e2ebe6]"
+                  >
+                    <div
+                      className={`h-full rounded-full ${
+                        domain.deficit ? "bg-amber-600" : "bg-[#116b65]"
+                      }`}
+                      style={{ width: `${coveragePercent}%` }}
+                    />
+                  </div>
+                </div>
+
+                <dl className="mt-5 space-y-3 text-sm">
+                  <Metric label="Blueprint target" value={domain.required} />
+                  <Metric label="Available families" value={domain.available} />
+                </dl>
+              </section>
+            );
+          })}
         </div>
       )}
 
       <section
         aria-labelledby="full-mock"
-        className="mt-6 rounded-2xl bg-[#15383a] p-6 text-white shadow-sm sm:p-8"
+        className="mt-6 rounded-2xl bg-[#15383a] p-5 text-white shadow-sm sm:p-8"
       >
-        <h2 id="full-mock" className="font-serif text-3xl">
-          Full 4-Section TEAS Mock
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold tracking-[0.12em] text-[#acd7cc] uppercase">
+              Complete exam rehearsal
+            </p>
+            <h2 id="full-mock" className="mt-2 font-serif text-3xl">
+              Full 4-Section TEAS Mock
+            </h2>
+          </div>
+          <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-[#e6f3ef]">
+            {blueprint.questions} questions · {blueprint.minutes} min
+          </span>
+        </div>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[#d1e2dd]">
           The {blueprint.questions}-question, {blueprint.minutes}-minute mock
           unlocks when each section meets its verified blueprint. The sections
           share one timer and run in the order shown below.
         </p>
-        <ol className="mt-5 mb-6 list-decimal space-y-2 pl-5 text-sm">
-          {data.sections.map(({ section, label, test }) => {
-            const missing = test?.assembly.readiness
-              .filter((domain) => domain.deficit > 0)
-              .reduce((total, domain) => total + domain.deficit, 0);
-            return (
-              <li key={section}>
-                <strong>{label}</strong>
-                <span className="ml-2 text-[#d1e2dd]">
-                  {!test
-                    ? "Verified blueprint pending"
-                    : test.assembly.ready
-                      ? "Ready"
-                      : missing
-                        ? `${missing} more reviewed questions needed`
-                        : "More reviewed coverage needed"}
-                </span>
-              </li>
-            );
-          })}
+
+        <ol className="mt-5 mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {data.sections.map(
+            ({ section: code, label: stepLabel, test: sectionTest }, index) => {
+              const meta = TEAS7_SECTION_META.find(
+                (entry) => entry.code === code,
+              );
+              const missing = sectionTest?.assembly.readiness
+                .filter((domain) => domain.deficit > 0)
+                .reduce((total, domain) => total + domain.deficit, 0);
+              const ready = Boolean(sectionTest?.assembly.ready);
+              const statusText = !sectionTest
+                ? "Verified blueprint pending"
+                : ready
+                  ? "Ready"
+                  : missing
+                    ? `${missing} more reviewed questions needed`
+                    : "More reviewed coverage needed";
+
+              return (
+                <li
+                  key={code}
+                  className="min-w-0 rounded-xl border border-white/15 bg-white/[0.07] p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold tracking-[0.08em] text-[#acd7cc] uppercase">
+                      Step {index + 1}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        ready
+                          ? "bg-emerald-200/20 text-[#b9f0d8]"
+                          : "bg-amber-200/20 text-[#fde6b8]"
+                      }`}
+                    >
+                      {ready ? "Ready" : "Pending"}
+                    </span>
+                  </div>
+                  <strong className="mt-2 block text-base font-bold text-white">
+                    {stepLabel}
+                  </strong>
+                  {meta && (
+                    <p className="mt-1 text-xs text-[#cde0da]">
+                      {sectionTest?.specification.totalQuestions ??
+                        meta.blueprintQuestions}{" "}
+                      questions ·{" "}
+                      {sectionTest?.specification.durationMinutes ??
+                        meta.blueprintMinutes}{" "}
+                      min
+                    </p>
+                  )}
+                  <p className="mt-2 text-xs leading-5 text-[#d1e2dd]">
+                    {statusText}
+                  </p>
+                </li>
+              );
+            },
+          )}
         </ol>
+
         {entitlements.canStartTimedPracticeTest ? (
           <PracticeTestStartForm
             ready={fullReady}
@@ -178,9 +279,11 @@ export default async function PracticeTestStartPage({ searchParams }: Props) {
         )}
       </section>
 
-      <section className="mt-6 rounded-2xl border border-[#d6ddd7] bg-[#edf3ef] p-6">
-        <h2 className="font-serif text-2xl">How the test is assembled</h2>
-        <ul className="mt-4 space-y-3 text-sm leading-6 text-[#47615f]">
+      <section className="mt-6 rounded-2xl border border-[#d6ddd7] bg-[#edf3ef] p-5 sm:p-7">
+        <h2 className="font-serif text-2xl text-[#15383a]">
+          How the test is assembled
+        </h2>
+        <ul className="mt-4 space-y-3 text-sm leading-6 text-[#405b5e]">
           <li>
             Question counts, timing, and scored domain targets come from the
             verified public blueprint.
@@ -194,7 +297,10 @@ export default async function PracticeTestStartPage({ searchParams }: Props) {
             formats vary across the reviewed bank.
           </li>
           <li>
-            Assembler version <code>{data.assemblerVersion}</code>
+            Assembler version{" "}
+            <code className="rounded bg-[#fffdf8] px-1.5 py-0.5 text-xs font-semibold text-[#15383a]">
+              {data.assemblerVersion}
+            </code>
           </li>
         </ul>
         {sourceUrl && (
@@ -226,9 +332,9 @@ export default async function PracticeTestStartPage({ searchParams }: Props) {
 
 function Metric({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-[#e2e6e2] pb-3 last:border-0">
-      <dt className="text-[#52676a]">{label}</dt>
-      <dd className="font-bold">{value}</dd>
+    <div className="flex items-center justify-between gap-4 border-b border-[#e2e6e2] pb-3 last:border-0 last:pb-0">
+      <dt className="text-[#47615f]">{label}</dt>
+      <dd className="font-bold text-[#15383a] tabular-nums">{value}</dd>
     </div>
   );
 }
