@@ -315,7 +315,7 @@ export function TeasCalculator() {
         <section
           id="teas-four-function-calculator"
           aria-label="Four-function TEAS calculator"
-          className="mt-3 w-full max-w-[296px] rounded-2xl border border-[#b9d4cb] bg-[#f7faf8] p-4 shadow-md sm:absolute sm:right-0 sm:top-full sm:z-30 sm:mt-2 sm:w-[296px] sm:shadow-xl"
+          className="mt-3 w-full max-w-[296px] rounded-2xl border border-[#b9d4cb] bg-[#f7faf8] p-4 shadow-md sm:fixed sm:right-5 sm:bottom-5 sm:z-40 sm:mt-0 sm:w-[296px] sm:shadow-2xl"
         >
           <div className="mb-2 flex items-center justify-between text-[11px] font-bold tracking-wide text-[#405b5e] uppercase">
             <span>4-Function Calculator</span>

@@ -18,6 +18,7 @@ import {
   tutorInteractions,
 } from "@/db/schema";
 import { requireLearner, type LearnerIdentity } from "@/lib/auth/learner";
+import { getAnswerChoiceDisplayLabel } from "@/lib/questions/display";
 import { learnerSafePublicationCondition } from "@/lib/questions/publication";
 import {
   TEAS7_SECTION_META,
@@ -622,6 +623,11 @@ function formatChoice(
   choiceId: string,
   choices: NonNullable<typeof questionVersions.$inferSelect.choices>,
 ) {
-  const choice = choices.find((item) => item.id === choiceId);
-  return `${choiceId.toLocaleUpperCase("en-US")}. ${choice?.content ?? "Unknown choice"}`;
+  const index = choices.findIndex((item) => item.id === choiceId);
+  const choice = index >= 0 ? choices[index] : undefined;
+  const letter =
+    index >= 0
+      ? getAnswerChoiceDisplayLabel(index)
+      : choiceId.toLocaleUpperCase("en-US");
+  return `${letter}. ${choice?.content ?? "Unknown choice"}`;
 }

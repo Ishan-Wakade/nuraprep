@@ -206,7 +206,7 @@ function CompositeReadinessCard({
           return (
             <li
               key={section.section}
-              className={`min-w-0 rounded-xl border p-4 transition ${
+              className={`flex min-w-0 flex-col justify-between rounded-xl border p-4 transition ${
                 isSelected
                   ? "border-[#116b65] bg-[#e8f2ee]"
                   : "border-[#d6ddd7] bg-[#edf3ef]"
@@ -217,36 +217,40 @@ function CompositeReadinessCard({
                   <Link
                     href={progressSectionUrl(section.section)}
                     aria-current={isSelected ? "page" : undefined}
-                    className="inline-flex items-center gap-1 text-[#0b4c49] underline decoration-[#116b65]/60 underline-offset-4 hover:decoration-[#0b4c49]"
+                    className="text-[#0b4c49] underline decoration-[#116b65]/60 underline-offset-4 hover:decoration-[#0b4c49]"
                   >
-                    <span>{getSectionLabel(section.section)}</span>
-                    <span aria-hidden="true">→</span>
+                    {getSectionLabel(section.section)}{" "}
+                    <span aria-hidden="true" className="whitespace-nowrap">
+                      →
+                    </span>
                   </Link>
                 </h3>
                 <span className="shrink-0 text-xs font-semibold text-[#47615f] tabular-nums">
                   {formatPercent(section.weight)}
                 </span>
               </div>
-              <p className="mt-2.5 text-2xl font-bold text-[#15383a] tabular-nums">
-                {formatPercent(section.estimate)}
-              </p>
-              <div
-                aria-hidden="true"
-                className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#d3ded8]"
-              >
+              <div className="mt-3">
+                <p className="text-2xl font-bold text-[#15383a] tabular-nums">
+                  {formatPercent(section.estimate)}
+                </p>
                 <div
-                  className="h-full rounded-full bg-[#116b65]"
-                  style={{ width: `${masteryPercent}%` }}
-                />
+                  aria-hidden="true"
+                  className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#d3ded8]"
+                >
+                  <div
+                    className="h-full rounded-full bg-[#116b65]"
+                    style={{ width: `${masteryPercent}%` }}
+                  />
+                </div>
+                <p className="mt-2.5 text-xs leading-5 text-[#405b5e]">
+                  {section.evidenceCount > 0
+                    ? `${label(section.evidenceLevel)} evidence · ${section.evidenceCount} unique questions`
+                    : "No eligible attempts yet"}
+                </p>
+                <p className="mt-0.5 text-xs text-[#47615f]">
+                  {formatPercent(section.weight)} of composite
+                </p>
               </div>
-              <p className="mt-2.5 text-xs leading-5 text-[#405b5e]">
-                {section.evidenceCount > 0
-                  ? `${label(section.evidenceLevel)} evidence · ${section.evidenceCount} unique questions`
-                  : "No eligible attempts yet"}
-              </p>
-              <p className="mt-0.5 text-xs text-[#47615f]">
-                {formatPercent(section.weight)} of composite
-              </p>
             </li>
           );
         })}

@@ -7,6 +7,7 @@ import { QuestionStimulus } from "@/components/question-stimulus";
 import { getPracticeSessionView } from "@/data/practice";
 import { TEAS7_SECTION_META } from "@/lib/practice/contracts";
 import type { LearnerAnswer } from "@/lib/questions/contracts";
+import { getAnswerChoiceDisplayLabel } from "@/lib/questions/display";
 
 import { AnswerForm } from "./answer-form";
 import { PracticeTestControls } from "./practice-test-controls";
@@ -356,8 +357,7 @@ function Feedback({
                   className="rounded-xl border border-[#dce2dd] bg-white p-4 text-sm leading-6"
                 >
                   <strong className="text-[#116b65]">
-                    {choiceId.toLocaleUpperCase("en-US")}.{" "}
-                    {choices.find((choice) => choice.id === choiceId)?.content}
+                    {formatChoiceDisplay(choiceId, choices, "")}
                   </strong>
                   <span className="mt-1 block text-[#52676a]">{rationale}</span>
                 </li>
@@ -399,6 +399,21 @@ function label(value: string) {
   return value.toLocaleLowerCase("en-US").replaceAll("_", " ");
 }
 
+function formatChoiceDisplay(
+  choiceId: string,
+  choices: { id: string; content: string }[],
+  fallbackContent = "Selected option",
+) {
+  const index = choices.findIndex((item) => item.id === choiceId);
+  const choice = index >= 0 ? choices[index] : undefined;
+  const letter =
+    index >= 0
+      ? getAnswerChoiceDisplayLabel(index)
+      : choiceId.toLocaleUpperCase("en-US");
+  const content = choice?.content ?? fallbackContent;
+  return content ? `${letter}. ${content}` : `${letter}.`;
+}
+
 function formatLearnerAnswer(
   answer: LearnerAnswer | null | undefined,
   choices: { id: string; content: string }[],
@@ -407,17 +422,18 @@ function formatLearnerAnswer(
   if (answer.type === "numeric") {
     return `${answer.value}${answer.unit ? ` ${answer.unit}` : ""}`;
   }
-  const choiceText = (choiceId: string) => {
-    const match = choices.find((item) => item.id === choiceId);
-    return `${choiceId.toLocaleUpperCase("en-US")}. ${match?.content ?? "Selected option"}`;
-  };
   if (answer.type === "single_choice") {
-    return choiceText(answer.choiceId);
+    return formatChoiceDisplay(answer.choiceId, choices);
   }
   if (answer.type === "multiple_select") {
-    return answer.choiceIds.map(choiceText).join("; ");
+    return answer.choiceIds
+      .map((choiceId) => formatChoiceDisplay(choiceId, choices))
+      .join("; ");
   }
   return answer.itemIds
-    .map((itemId, index) => `${index + 1}. ${choiceText(itemId)}`)
+    .map(
+      (itemId, index) =>
+        `${index + 1}. ${formatChoiceDisplay(itemId, choices)}`,
+    )
     .join("; ");
 }
