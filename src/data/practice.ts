@@ -1,7 +1,8 @@
 import "server-only";
 
-import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, ne, or, sql } from "drizzle-orm";
 import { connection } from "next/server";
+import { cache } from "react";
 
 import { getDatabase } from "@/db/client";
 import {
@@ -26,7 +27,23 @@ import { buildSpacedRepetitionQueue } from "@/lib/practice/spaced-repetition";
 import { summarizeDiagnostic } from "@/lib/practice/diagnostic";
 
 export async function ensureLearnerProfile(identity: LearnerIdentity) {
-  const [profile] = await getDatabase()
+  const database = getDatabase();
+  const [existing] = await database
+    .select()
+    .from(learnerProfiles)
+    .where(eq(learnerProfiles.authSubject, identity.subject))
+    .limit(1);
+
+  if (
+    existing &&
+    existing.authUserId === identity.authUserId &&
+    existing.displayName === identity.displayName &&
+    existing.email === identity.email
+  ) {
+    return existing;
+  }
+
+  const [profile] = await database
     .insert(learnerProfiles)
     .values({
       authUserId: identity.authUserId,
@@ -66,7 +83,7 @@ function publishedBank(section?: PracticeSection) {
   );
 }
 
-export async function publishedSectionCounts() {
+export const publishedSectionCounts = cache(async () => {
   return getDatabase()
     .select({ section: skills.section, count: sql<number>`count(*)::int` })
     .from(questionPublications)
@@ -78,7 +95,7 @@ export async function publishedSectionCounts() {
     .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
     .where(publishedBank())
     .groupBy(skills.section);
-}
+});
 
 export async function getReviewQueue(
   subject: string,
@@ -162,6 +179,12 @@ export async function getPracticeSetupData(section?: PracticeSection) {
         status: practiceSessions.status,
         timingMode: practiceSessions.timingMode,
         requestedQuestionCount: sql<number>`coalesce((${practiceSessions.filters}->>'questionCount')::int, ${practiceSessions.requestedQuestionCount})`,
+        answeredCount: sql<number>`(
+          select count(*)::int
+          from practice_session_items psi
+          inner join attempts a on a.session_item_id = psi.id
+          where psi.session_id = ${practiceSessions.id}
+        )`,
         startedAt: practiceSessions.startedAt,
         endedAt: practiceSessions.endedAt,
       })
@@ -224,71 +247,42 @@ export async function getPracticeSessionView(
     .limit(1);
   if (!session) return undefined;
 
-  const rows = await database
-    .select({
-      itemId: practiceSessionItems.id,
-      position: practiceSessionItems.position,
-      selectionReason: practiceSessionItems.selectionReason,
-      versionId: questionVersions.id,
-      questionType: questionVersions.questionType,
-      prompt: questionVersions.prompt,
-      stimulus: questionVersions.stimulus,
-      choices: questionVersions.choices,
-      answerSpec: questionVersions.answerSpec,
-      explanation: questionVersions.explanation,
-      distractorRationales: questionVersions.distractorRationales,
-      learningObjective: questionVersions.learningObjective,
-      difficulty: questionVersions.difficulty,
-      estimatedSeconds: questionVersions.estimatedSeconds,
-      section: questions.section,
-      calculatorPolicy: questionVersions.calculatorPolicy,
-      skillCode: skills.code,
-      skillTitle: skills.title,
-      tutorGuidance: questionVersions.tutorGuidance,
-      attemptId: attempts.id,
-      answerPayload: attempts.answerPayload,
-      correct: attempts.correct,
-      evaluationReason: attempts.evaluationReason,
-      elapsedMilliseconds: attempts.elapsedMilliseconds,
-      confidence: attempts.confidence,
-      misconceptionAttributions: attempts.misconceptionAttributions,
-      submittedAt: attempts.submittedAt,
-    })
-    .from(practiceSessionItems)
-    .innerJoin(
-      questionVersions,
-      eq(questionVersions.id, practiceSessionItems.questionVersionId),
-    )
-    .innerJoin(questions, eq(questions.id, questionVersions.questionId))
-    .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
-    .leftJoin(attempts, eq(attempts.sessionItemId, practiceSessionItems.id))
-    .where(eq(practiceSessionItems.sessionId, session.id))
-    .orderBy(asc(practiceSessionItems.position));
+  const [positionRows, reviewEvents] = await Promise.all([
+    database
+      .select({
+        itemId: practiceSessionItems.id,
+        position: practiceSessionItems.position,
+        attemptId: attempts.id,
+        correct: attempts.correct,
+      })
+      .from(practiceSessionItems)
+      .leftJoin(attempts, eq(attempts.sessionItemId, practiceSessionItems.id))
+      .where(eq(practiceSessionItems.sessionId, session.id))
+      .orderBy(asc(practiceSessionItems.position)),
+    database
+      .select({
+        sessionItemId: practiceItemReviewEvents.sessionItemId,
+        flagged: practiceItemReviewEvents.flagged,
+        createdAt: practiceItemReviewEvents.createdAt,
+      })
+      .from(practiceItemReviewEvents)
+      .innerJoin(
+        practiceSessionItems,
+        eq(practiceSessionItems.id, practiceItemReviewEvents.sessionItemId),
+      )
+      .where(eq(practiceSessionItems.sessionId, session.id))
+      .orderBy(desc(practiceItemReviewEvents.createdAt)),
+  ]);
 
-  const firstUnanswered = rows.find((row) => !row.attemptId)?.position;
+  const firstUnanswered = positionRows.find((row) => !row.attemptId)?.position;
   const position =
-    requestedPosition && rows.some((row) => row.position === requestedPosition)
+    requestedPosition &&
+    positionRows.some((row) => row.position === requestedPosition)
       ? requestedPosition
-      : (firstUnanswered ?? rows.at(-1)?.position ?? 1);
-  const selected = rows.find((row) => row.position === position);
-  if (!selected) return undefined;
+      : (firstUnanswered ?? positionRows.at(-1)?.position ?? 1);
+  const selectedRow = positionRows.find((row) => row.position === position);
+  if (!selectedRow) return undefined;
 
-  const reviewEvents = rows.length
-    ? await database
-        .select({
-          sessionItemId: practiceItemReviewEvents.sessionItemId,
-          flagged: practiceItemReviewEvents.flagged,
-          createdAt: practiceItemReviewEvents.createdAt,
-        })
-        .from(practiceItemReviewEvents)
-        .where(
-          inArray(
-            practiceItemReviewEvents.sessionItemId,
-            rows.map((row) => row.itemId),
-          ),
-        )
-        .orderBy(desc(practiceItemReviewEvents.createdAt))
-    : [];
   const latestFlagByItem = new Map<string, boolean>();
   for (const event of reviewEvents) {
     if (!latestFlagByItem.has(event.sessionItemId)) {
@@ -296,24 +290,66 @@ export async function getPracticeSessionView(
     }
   }
 
-  const revealedTutorInteractions = selected.tutorGuidance
-    ? await database
-        .select({
-          stepIndex: tutorInteractions.stepIndex,
-          stepId: tutorInteractions.stepId,
-        })
-        .from(tutorInteractions)
-        .where(eq(tutorInteractions.sessionItemId, selected.itemId))
-        .orderBy(asc(tutorInteractions.stepIndex))
-    : [];
-  const revealedTutorSteps = revealedTutorInteractions.flatMap(
-    (interaction) => {
-      const step = selected.tutorGuidance?.steps[interaction.stepIndex - 1];
-      return step?.id === interaction.stepId ? [step] : [];
-    },
-  );
+  const [[selected], revealedTutorInteractions] = await Promise.all([
+    database
+      .select({
+        itemId: practiceSessionItems.id,
+        position: practiceSessionItems.position,
+        selectionReason: practiceSessionItems.selectionReason,
+        versionId: questionVersions.id,
+        questionType: questionVersions.questionType,
+        prompt: questionVersions.prompt,
+        stimulus: questionVersions.stimulus,
+        choices: questionVersions.choices,
+        answerSpec: questionVersions.answerSpec,
+        explanation: questionVersions.explanation,
+        distractorRationales: questionVersions.distractorRationales,
+        learningObjective: questionVersions.learningObjective,
+        difficulty: questionVersions.difficulty,
+        estimatedSeconds: questionVersions.estimatedSeconds,
+        section: questions.section,
+        calculatorPolicy: questionVersions.calculatorPolicy,
+        skillCode: skills.code,
+        skillTitle: skills.title,
+        tutorGuidance: questionVersions.tutorGuidance,
+        attemptId: attempts.id,
+        answerPayload: attempts.answerPayload,
+        correct: attempts.correct,
+        evaluationReason: attempts.evaluationReason,
+        elapsedMilliseconds: attempts.elapsedMilliseconds,
+        confidence: attempts.confidence,
+        misconceptionAttributions: attempts.misconceptionAttributions,
+        submittedAt: attempts.submittedAt,
+      })
+      .from(practiceSessionItems)
+      .innerJoin(
+        questionVersions,
+        eq(questionVersions.id, practiceSessionItems.questionVersionId),
+      )
+      .innerJoin(questions, eq(questions.id, questionVersions.questionId))
+      .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
+      .leftJoin(attempts, eq(attempts.sessionItemId, practiceSessionItems.id))
+      .where(eq(practiceSessionItems.id, selectedRow.itemId))
+      .limit(1),
+    database
+      .select({
+        stepIndex: tutorInteractions.stepIndex,
+        stepId: tutorInteractions.stepId,
+      })
+      .from(tutorInteractions)
+      .where(eq(tutorInteractions.sessionItemId, selectedRow.itemId))
+      .orderBy(asc(tutorInteractions.stepIndex)),
+  ]);
+  if (!selected) return undefined;
 
-  const answeredCount = rows.filter((row) => row.attemptId).length;
+  const revealedTutorSteps = selected.tutorGuidance
+    ? revealedTutorInteractions.flatMap((interaction) => {
+        const step = selected.tutorGuidance?.steps[interaction.stepIndex - 1];
+        return step?.id === interaction.stepId ? [step] : [];
+      })
+    : [];
+
+  const answeredCount = positionRows.filter((row) => row.attemptId).length;
   const feedback =
     selected.attemptId &&
     (session.mode !== "PRACTICE_TEST" || session.status !== "IN_PROGRESS")
@@ -340,9 +376,9 @@ export async function getPracticeSessionView(
       ...session,
       startedAt: session.startedAt.toISOString(),
       endedAt: session.endedAt?.toISOString() ?? null,
-      actualQuestionCount: rows.length,
+      actualQuestionCount: positionRows.length,
       answeredCount,
-      correctCount: rows.filter((row) => row.correct).length,
+      correctCount: positionRows.filter((row) => row.correct).length,
     },
     item: {
       itemId: selected.itemId,
@@ -379,7 +415,7 @@ export async function getPracticeSessionView(
         : null,
       feedback,
     },
-    positions: rows.map((row) => ({
+    positions: positionRows.map((row) => ({
       position: row.position,
       answered: Boolean(row.attemptId),
       correct: row.attemptId ? Boolean(row.correct) : null,
@@ -389,15 +425,44 @@ export async function getPracticeSessionView(
 }
 
 export async function getPracticeSessionSummary(sessionId: string) {
-  const view = await getPracticeSessionView(sessionId);
-  if (!view) return undefined;
-
+  await connection();
+  const identity = await requireLearner();
   const database = getDatabase();
+
+  const [session] = await database
+    .select({
+      id: practiceSessions.id,
+      mode: practiceSessions.mode,
+      status: practiceSessions.status,
+      timingMode: practiceSessions.timingMode,
+      filters: practiceSessions.filters,
+      timeLimitSeconds: practiceSessions.timeLimitSeconds,
+      startedAt: practiceSessions.startedAt,
+      endedAt: practiceSessions.endedAt,
+      learnerName: learnerProfiles.displayName,
+    })
+    .from(practiceSessions)
+    .innerJoin(
+      learnerProfiles,
+      eq(learnerProfiles.id, practiceSessions.learnerId),
+    )
+    .where(
+      and(
+        eq(practiceSessions.id, sessionId),
+        eq(learnerProfiles.authSubject, identity.subject),
+      ),
+    )
+    .limit(1);
+  if (!session) return undefined;
+
   const skillRows = await database
     .select({
+      position: practiceSessionItems.position,
+      prompt: questionVersions.prompt,
       section: questions.section,
       skillCode: skills.code,
       skillTitle: skills.title,
+      attemptId: attempts.id,
       correct: attempts.correct,
       elapsedMilliseconds: attempts.elapsedMilliseconds,
       confidence: attempts.confidence,
@@ -411,7 +476,17 @@ export async function getPracticeSessionSummary(sessionId: string) {
     .innerJoin(questions, eq(questions.id, questionVersions.questionId))
     .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
     .leftJoin(attempts, eq(attempts.sessionItemId, practiceSessionItems.id))
-    .where(eq(practiceSessionItems.sessionId, sessionId));
+    .where(eq(practiceSessionItems.sessionId, session.id))
+    .orderBy(asc(practiceSessionItems.position));
+
+  const sessionSummary = {
+    ...session,
+    startedAt: session.startedAt.toISOString(),
+    endedAt: session.endedAt?.toISOString() ?? null,
+    actualQuestionCount: skillRows.length,
+    answeredCount: skillRows.filter((row) => row.attemptId !== null).length,
+    correctCount: skillRows.filter((row) => row.correct).length,
+  };
 
   const skillsByCode = new Map<
     string,
@@ -432,7 +507,7 @@ export async function getPracticeSessionSummary(sessionId: string) {
   }
 
   const diagnostic =
-    view.session.mode === "DIAGNOSTIC"
+    sessionSummary.mode === "DIAGNOSTIC"
       ? summarizeDiagnostic(
           [...skillsByCode.values()].map((skill) => {
             const matchingRows = skillRows.filter(
@@ -467,7 +542,7 @@ export async function getPracticeSessionSummary(sessionId: string) {
     0,
   );
   const pacing =
-    view.session.mode === "PRACTICE_TEST"
+    sessionSummary.mode === "PRACTICE_TEST"
       ? {
           averageAnswerMilliseconds: answeredRows.length
             ? Math.round(totalElapsedMilliseconds / answeredRows.length)
@@ -483,14 +558,14 @@ export async function getPracticeSessionSummary(sessionId: string) {
           wallClockMilliseconds: Math.max(
             0,
             new Date(
-              view.session.endedAt ?? new Date().toISOString(),
-            ).getTime() - new Date(view.session.startedAt).getTime(),
+              sessionSummary.endedAt ?? new Date().toISOString(),
+            ).getTime() - new Date(sessionSummary.startedAt).getTime(),
           ),
         }
       : null;
 
   return {
-    session: view.session,
+    session: sessionSummary,
     sections: TEAS7_SECTION_META.flatMap(({ code: section }) => {
       const items = skillRows.filter((row) => row.section === section);
       return items.length
@@ -506,6 +581,16 @@ export async function getPracticeSessionSummary(sessionId: string) {
     }),
     totalElapsedMilliseconds,
     skillBreakdown: [...skillsByCode.values()],
+    items: skillRows.map((row) => ({
+      position: row.position,
+      section: row.section,
+      skillCode: row.skillCode,
+      skillTitle: row.skillTitle,
+      prompt: row.prompt,
+      answered: row.attemptId !== null,
+      correct: row.attemptId !== null ? Boolean(row.correct) : null,
+      elapsedMilliseconds: row.elapsedMilliseconds ?? 0,
+    })),
     diagnostic,
     pacing,
   };

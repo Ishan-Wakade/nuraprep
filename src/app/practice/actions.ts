@@ -77,11 +77,6 @@ export async function startPracticeSession(
   formData: FormData,
 ): Promise<PracticeActionState> {
   const identity = await requireLearner();
-  const rateLimit = await enforceLearnerRateLimit(
-    identity.subject,
-    APPLICATION_RATE_LIMITS.learnerSessionStart,
-  );
-  if (rateLimit) return rateLimit;
   const raw = startSessionInputSchema.safeParse(Object.fromEntries(formData));
   if (!raw.success) {
     return { status: "error", message: "Choose valid practice settings." };
@@ -105,16 +100,21 @@ export async function startPracticeSession(
     };
   }
 
-  const entitlements = await getLearnerEntitlements(
-    identity,
-    getServerEnvironment(),
+  const rateLimit = await enforceLearnerRateLimit(
+    identity.subject,
+    APPLICATION_RATE_LIMITS.learnerSessionStart,
   );
+  if (rateLimit) return rateLimit;
+
+  const [entitlements, learner] = await Promise.all([
+    getLearnerEntitlements(identity, getServerEnvironment()),
+    ensureLearnerProfile(identity),
+  ]);
   if (!entitlements.canPracticeMoreToday) {
     return { status: "error", message: dailyLimitMessage() };
   }
 
   const database = getDatabase();
-  const learner = await ensureLearnerProfile(identity);
   const filters = parsed.data;
   const dueIds = filters.reviewDue
     ? (
@@ -351,11 +351,6 @@ export async function startAdaptiveSession(
 ): Promise<PracticeActionState> {
   void _previousState;
   const identity = await requireLearner();
-  const rateLimit = await enforceLearnerRateLimit(
-    identity.subject,
-    APPLICATION_RATE_LIMITS.learnerSessionStart,
-  );
-  if (rateLimit) return rateLimit;
   const parsed = startAdaptiveInputSchema.safeParse(
     Object.fromEntries(formData),
   );
@@ -363,16 +358,21 @@ export async function startAdaptiveSession(
     return { status: "error", message: "Choose a valid session length." };
   }
 
-  const entitlements = await getLearnerEntitlements(
-    identity,
-    getServerEnvironment(),
+  const rateLimit = await enforceLearnerRateLimit(
+    identity.subject,
+    APPLICATION_RATE_LIMITS.learnerSessionStart,
   );
+  if (rateLimit) return rateLimit;
+
+  const [entitlements, learner] = await Promise.all([
+    getLearnerEntitlements(identity, getServerEnvironment()),
+    ensureLearnerProfile(identity),
+  ]);
   if (!entitlements.canUseAdaptiveStudyPlan) {
     return { status: "error", message: proRequiredMessage() };
   }
 
   const database = getDatabase();
-  const learner = await ensureLearnerProfile(identity);
   const plan = await buildAdaptivePlanForLearner(
     learner.id,
     parsed.data.questionCount,
@@ -426,21 +426,6 @@ export async function startPracticeTestSession(
   void _previousState;
 
   const identity = await requireLearner();
-  const rateLimit = await enforceLearnerRateLimit(
-    identity.subject,
-    APPLICATION_RATE_LIMITS.learnerSessionStart,
-  );
-  if (rateLimit) return rateLimit;
-  const entitlements = await getLearnerEntitlements(
-    identity,
-    getServerEnvironment(),
-  );
-  if (!entitlements.canStartTimedPracticeTest) {
-    return { status: "error", message: proRequiredMessage() };
-  }
-
-  const database = getDatabase();
-  const learner = await ensureLearnerProfile(identity);
   const choice = z
     .object({
       section: practiceSectionSchema.optional(),
@@ -449,6 +434,22 @@ export async function startPracticeTestSession(
     .safeParse(Object.fromEntries(_formData));
   if (!choice.success || (choice.data.fullMock && choice.data.section))
     return { status: "error", message: "Choose one section or the full mock." };
+
+  const rateLimit = await enforceLearnerRateLimit(
+    identity.subject,
+    APPLICATION_RATE_LIMITS.learnerSessionStart,
+  );
+  if (rateLimit) return rateLimit;
+
+  const [entitlements, learner] = await Promise.all([
+    getLearnerEntitlements(identity, getServerEnvironment()),
+    ensureLearnerProfile(identity),
+  ]);
+  if (!entitlements.canStartTimedPracticeTest) {
+    return { status: "error", message: proRequiredMessage() };
+  }
+
+  const database = getDatabase();
   const fullMock = choice.data.fullMock === "true";
   const section = fullMock ? undefined : (choice.data.section ?? "MATH");
   const test = await buildPracticeTest(randomUUID(), section ?? "FULL");

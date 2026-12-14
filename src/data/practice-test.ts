@@ -118,64 +118,60 @@ async function assembleSections(
 ) {
   const database = getDatabase();
   const sectionCodes = requested.map(({ code }) => code);
-  const specifications = await database
-    .select({
-      section: examSpecifications.section,
-      sourceUrl: examSpecifications.sourceUrl,
-      totalQuestions: examSpecifications.totalQuestions,
-      scoredQuestions: examSpecifications.scoredQuestions,
-      unscoredQuestions: examSpecifications.unscoredQuestions,
-      durationMinutes: examSpecifications.durationMinutes,
-      domainDistribution: examSpecifications.domainDistribution,
-    })
-    .from(examSpecifications)
-    .where(
-      and(
-        inArray(examSpecifications.section, sectionCodes),
-        eq(examSpecifications.examName, "ATI TEAS"),
-        eq(examSpecifications.examVersion, "7"),
-        eq(examSpecifications.verificationStatus, "VERIFIED"),
+  const [specifications, candidateRows] = await Promise.all([
+    database
+      .select({
+        section: examSpecifications.section,
+        sourceUrl: examSpecifications.sourceUrl,
+        totalQuestions: examSpecifications.totalQuestions,
+        scoredQuestions: examSpecifications.scoredQuestions,
+        unscoredQuestions: examSpecifications.unscoredQuestions,
+        durationMinutes: examSpecifications.durationMinutes,
+        domainDistribution: examSpecifications.domainDistribution,
+      })
+      .from(examSpecifications)
+      .where(
+        and(
+          inArray(examSpecifications.section, sectionCodes),
+          eq(examSpecifications.examName, "ATI TEAS"),
+          eq(examSpecifications.examVersion, "7"),
+          eq(examSpecifications.verificationStatus, "VERIFIED"),
+        ),
+      )
+      .orderBy(desc(examSpecifications.lastVerifiedAt), examSpecifications.id),
+    database
+      .select({
+        section: skills.section,
+        questionId: questions.id,
+        questionVersionId: questionVersions.id,
+        domainTitle: domainSkills.title,
+        difficulty: questionVersions.difficulty,
+        questionType: questionVersions.questionType,
+      })
+      .from(questionPublications)
+      .innerJoin(
+        questionVersions,
+        eq(questionVersions.id, questionPublications.questionVersionId),
+      )
+      .innerJoin(questions, eq(questions.id, questionPublications.questionId))
+      .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
+      .innerJoin(
+        domainSkills,
+        and(
+          eq(domainSkills.id, skills.parentSkillId),
+          eq(domainSkills.section, skills.section),
+        ),
+      )
+      .where(
+        and(
+          inArray(skills.section, sectionCodes),
+          eq(questions.section, skills.section),
+          isNull(questionPublications.retiredAt),
+          eq(questions.lifecycle, "ACTIVE"),
+          learnerSafePublicationCondition(),
+        ),
       ),
-    )
-    .orderBy(desc(examSpecifications.lastVerifiedAt), examSpecifications.id);
-
-  const candidateRows = specifications.length
-    ? await database
-        .select({
-          section: skills.section,
-          questionId: questions.id,
-          questionVersionId: questionVersions.id,
-          domainTitle: domainSkills.title,
-          difficulty: questionVersions.difficulty,
-          questionType: questionVersions.questionType,
-        })
-        .from(questionPublications)
-        .innerJoin(
-          questionVersions,
-          eq(questionVersions.id, questionPublications.questionVersionId),
-        )
-        .innerJoin(questions, eq(questions.id, questionPublications.questionId))
-        .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
-        .innerJoin(
-          domainSkills,
-          and(
-            eq(domainSkills.id, skills.parentSkillId),
-            eq(domainSkills.section, skills.section),
-          ),
-        )
-        .where(
-          and(
-            inArray(
-              skills.section,
-              specifications.map(({ section }) => section),
-            ),
-            eq(questions.section, skills.section),
-            isNull(questionPublications.retiredAt),
-            eq(questions.lifecycle, "ACTIVE"),
-            learnerSafePublicationCondition(),
-          ),
-        )
-    : [];
+  ]);
 
   return requested.map(
     ({ code: section, label, blueprintQuestions, blueprintMinutes }) => {

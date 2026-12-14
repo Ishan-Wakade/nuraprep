@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { redirect } from "next/navigation";
 
 import {
@@ -11,14 +12,20 @@ import { getServerEnvironment } from "@/lib/env/server";
 
 export type { LearnerIdentity } from "@/lib/auth/authorization";
 
-export async function requireLearner(): Promise<LearnerIdentity> {
-  const environment = getServerEnvironment();
-  const session = await getCurrentSession();
+const getCachedLearnerIdentity = cache(
+  async (): Promise<LearnerIdentity | undefined> => {
+    const environment = getServerEnvironment();
+    const session = await getCurrentSession();
 
-  const identity = resolveLearnerIdentity(
-    session?.user,
-    environment.APP_ENV !== "production" && environment.DEV_LEARNER_ENABLED,
-  );
+    return resolveLearnerIdentity(
+      session?.user,
+      environment.APP_ENV !== "production" && environment.DEV_LEARNER_ENABLED,
+    );
+  },
+);
+
+export async function requireLearner(): Promise<LearnerIdentity> {
+  const identity = await getCachedLearnerIdentity();
 
   if (!identity) redirect("/sign-in?returnTo=/practice");
   return identity;

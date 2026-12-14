@@ -56,65 +56,67 @@ export async function getLearnerEntitlements(
   reader?: BillingReader,
   asOf = new Date(),
 ): Promise<LearnerEntitlements> {
-  const { enabled, plan } = await getBillingOverview(
-    identity.authUserId,
-    environment,
-    reader,
-  );
-  if (!enabled) {
+  if (!environment.BILLING_ENABLED) {
     return resolveLearnerEntitlements({
       billingEnabled: false,
-      plan,
+      plan: BILLING_PLAN.FREE,
       isPrivilegedRole: false,
       dailyQuestionsUsed: 0,
     });
   }
 
   const database = reader ?? getDatabase();
-  let isPrivilegedRole =
+  const devPrivileged =
     identity.mode === "development" && environment.APP_ENV !== "production";
-  if (identity.authUserId) {
-    const [grant] = await database
-      .select({ id: authRoleGrants.id })
-      .from(authRoleGrants)
-      .where(
-        and(
-          eq(authRoleGrants.userId, identity.authUserId),
-          inArray(authRoleGrants.role, ["REVIEWER", "ADMIN"]),
-          isNull(authRoleGrants.revokedAt),
-        ),
-      )
-      .limit(1);
-    isPrivilegedRole = Boolean(grant);
-  }
-
   const midnight = new Date(asOf);
   midnight.setUTCHours(0, 0, 0, 0);
-  const [usage] = await database
-    .select({ total: count() })
-    .from(attempts)
-    .innerJoin(
-      practiceSessionItems,
-      eq(practiceSessionItems.id, attempts.sessionItemId),
-    )
-    .innerJoin(
-      practiceSessions,
-      eq(practiceSessions.id, practiceSessionItems.sessionId),
-    )
-    .innerJoin(
-      learnerProfiles,
-      eq(learnerProfiles.id, practiceSessions.learnerId),
-    )
-    .where(
-      and(
-        eq(learnerProfiles.authSubject, identity.subject),
-        gte(attempts.submittedAt, midnight),
+
+  const [overview, grantRows, usageRows] = await Promise.all([
+    getBillingOverview(identity.authUserId, environment, database),
+    identity.authUserId
+      ? database
+          .select({ id: authRoleGrants.id })
+          .from(authRoleGrants)
+          .where(
+            and(
+              eq(authRoleGrants.userId, identity.authUserId),
+              inArray(authRoleGrants.role, ["REVIEWER", "ADMIN"]),
+              isNull(authRoleGrants.revokedAt),
+            ),
+          )
+          .limit(1)
+      : Promise.resolve([]),
+    database
+      .select({ total: count() })
+      .from(attempts)
+      .innerJoin(
+        practiceSessionItems,
+        eq(practiceSessionItems.id, attempts.sessionItemId),
+      )
+      .innerJoin(
+        practiceSessions,
+        eq(practiceSessions.id, practiceSessionItems.sessionId),
+      )
+      .innerJoin(
+        learnerProfiles,
+        eq(learnerProfiles.id, practiceSessions.learnerId),
+      )
+      .where(
+        and(
+          eq(learnerProfiles.authSubject, identity.subject),
+          gte(attempts.submittedAt, midnight),
+        ),
       ),
-    );
+  ]);
+
+  const isPrivilegedRole = identity.authUserId
+    ? Boolean(grantRows[0])
+    : devPrivileged;
+  const usage = usageRows[0];
   if (!usage) throw new Error("Missing daily practice usage");
   return resolveLearnerEntitlements({
-    billingEnabled: enabled,
-    plan,
+    billingEnabled: overview.enabled,
+    plan: overview.plan,
     isPrivilegedRole,
     dailyQuestionsUsed: usage.total,
   });
@@ -138,23 +140,35 @@ export async function getBillingOverview(
   if (!environment.BILLING_ENABLED || !userId) return disabled;
 
   const database = reader ?? getDatabase();
-  const [customer] = await database
-    .select({ id: billingCustomers.id })
-    .from(billingCustomers)
-    .where(eq(billingCustomers.userId, userId))
-    .limit(1);
-  if (!customer) return disabled;
-
-  const subscriptions = await database
+  const rows = await database
     .select({
+      customerId: billingCustomers.id,
       productId: billingSubscriptions.stripeProductId,
       status: billingSubscriptions.status,
       cancelAtPeriodEnd: billingSubscriptions.cancelAtPeriodEnd,
       currentPeriodEnd: billingSubscriptions.currentPeriodEnd,
     })
-    .from(billingSubscriptions)
-    .where(eq(billingSubscriptions.billingCustomerId, customer.id))
+    .from(billingCustomers)
+    .leftJoin(
+      billingSubscriptions,
+      eq(billingSubscriptions.billingCustomerId, billingCustomers.id),
+    )
+    .where(eq(billingCustomers.userId, userId))
     .orderBy(desc(billingSubscriptions.lastSyncedAt));
+  if (!rows.length) return disabled;
+
+  const subscriptions = rows.flatMap((row) =>
+    row.productId && row.status && row.cancelAtPeriodEnd !== null
+      ? [
+          {
+            productId: row.productId,
+            status: row.status,
+            cancelAtPeriodEnd: row.cancelAtPeriodEnd,
+            currentPeriodEnd: row.currentPeriodEnd,
+          },
+        ]
+      : [],
+  );
 
   const configuredProductId = environment.STRIPE_PREMIUM_PRODUCT_ID!;
   const matching = subscriptions.filter(

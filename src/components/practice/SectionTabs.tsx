@@ -34,11 +34,13 @@ const sectionStyles: Record<
 export async function SectionTabs({
   path,
   section,
+  counts: providedCounts,
 }: {
   path: string;
   section?: PracticeSection;
+  counts?: Awaited<ReturnType<typeof publishedSectionCounts>>;
 }) {
-  const counts = await publishedSectionCounts();
+  const counts = providedCounts ?? (await publishedSectionCounts());
   const options = [
     ...(path === "/practice/test" ? [] : [{ code: undefined, label: "All" }]),
     ...TEAS7_SECTION_META,

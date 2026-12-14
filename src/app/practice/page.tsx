@@ -5,7 +5,12 @@ import { EntitlementBanner } from "@/components/billing/EntitlementBanner";
 import { getLearnerEntitlements } from "@/data/billing";
 import { SectionTabs } from "@/components/practice/SectionTabs";
 import { parseSection, TEAS7_SECTION_META } from "@/lib/practice/contracts";
-import { getPracticeSetupData, getReviewQueue } from "@/data/practice";
+import {
+  getPracticeSetupData,
+  getReviewQueue,
+  publishedSectionCounts,
+} from "@/data/practice";
+import { requireLearner } from "@/lib/auth/learner";
 import { getServerEnvironment } from "@/lib/env/server";
 
 import { PracticeSetupForm, ReviewStartForm } from "./practice-setup-form";
@@ -19,20 +24,23 @@ export default async function PracticeSetupPage({
 }: {
   searchParams: Promise<{ skill?: string; section?: string }>;
 }) {
-  const { skill, section: rawSection } = await searchParams;
+  const [{ skill, section: rawSection }, identity] = await Promise.all([
+    searchParams,
+    requireLearner(),
+  ]);
   const section = parseSection(rawSection);
-  const data = await getPracticeSetupData(section);
-  const queue = await getReviewQueue(data.identity.subject, section);
+  const [data, queue, entitlements, sectionCounts] = await Promise.all([
+    getPracticeSetupData(section),
+    getReviewQueue(identity.subject, section),
+    getLearnerEntitlements(identity, getServerEnvironment()),
+    publishedSectionCounts(),
+  ]);
   const sectionLabel =
     TEAS7_SECTION_META.find((meta) => meta.code === section)?.label ??
     (data.availability.every((item) => item.section === "MATH")
       ? "Math"
       : "practice");
   const suffix = section ? `?section=${section}` : "";
-  const entitlements = await getLearnerEntitlements(
-    data.identity,
-    getServerEnvironment(),
-  );
   const defaultSkillCode = data.availability.some(
     (item) => item.skillCode === skill,
   )
@@ -54,7 +62,11 @@ export default async function PracticeSetupPage({
             published question versions can enter a learner session.
           </p>
 
-          <SectionTabs path="/practice" section={section} />
+          <SectionTabs
+            path="/practice"
+            section={section}
+            counts={sectionCounts}
+          />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-[#d6ddd7] bg-[#fffdf8] p-3.5 shadow-sm">
               <span className="block text-[11px] font-bold tracking-wide text-[#405b5e] uppercase">
