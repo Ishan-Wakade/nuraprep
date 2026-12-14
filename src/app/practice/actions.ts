@@ -24,6 +24,12 @@ import {
   skills,
   tutorInteractions,
 } from "@/db/schema";
+import { getLearnerEntitlements } from "@/data/billing";
+import { getServerEnvironment } from "@/lib/env/server";
+import {
+  dailyLimitMessage,
+  proRequiredMessage,
+} from "@/lib/practice/entitlements";
 import { requireLearner } from "@/lib/auth/learner";
 import type { LearnerAnswer } from "@/lib/questions/contracts";
 import {
@@ -88,6 +94,14 @@ export async function startPracticeSession(
       status: "error",
       message: parsed.error.issues[0]?.message ?? "Invalid practice filters.",
     };
+  }
+
+  const entitlements = await getLearnerEntitlements(
+    identity,
+    getServerEnvironment(),
+  );
+  if (!entitlements.canPracticeMoreToday) {
+    return { status: "error", message: dailyLimitMessage() };
   }
 
   const database = getDatabase();
@@ -319,6 +333,14 @@ export async function startAdaptiveSession(
     return { status: "error", message: "Choose a valid session length." };
   }
 
+  const entitlements = await getLearnerEntitlements(
+    identity,
+    getServerEnvironment(),
+  );
+  if (!entitlements.canUseAdaptiveStudyPlan) {
+    return { status: "error", message: proRequiredMessage() };
+  }
+
   const database = getDatabase();
   const learner = await ensureLearnerProfile(identity);
   const plan = await buildAdaptivePlanForLearner(
@@ -377,6 +399,14 @@ export async function startPracticeTestSession(
     APPLICATION_RATE_LIMITS.learnerSessionStart,
   );
   if (rateLimit) return rateLimit;
+  const entitlements = await getLearnerEntitlements(
+    identity,
+    getServerEnvironment(),
+  );
+  if (!entitlements.canStartTimedPracticeTest) {
+    return { status: "error", message: proRequiredMessage() };
+  }
+
   const database = getDatabase();
   const learner = await ensureLearnerProfile(identity);
   const test = await buildPracticeTest(randomUUID());
@@ -529,10 +559,32 @@ export async function submitPracticeAnswer(
   );
 
   const result = await database.transaction(async (transaction) => {
+    const environment = getServerEnvironment();
+    let submittedAt: Date | undefined;
+    if (environment.BILLING_ENABLED) {
+      // Serialize the usage check and insert across all sessions for this learner.
+      await transaction
+        .select({ id: learnerProfiles.id })
+        .from(learnerProfiles)
+        .where(eq(learnerProfiles.authSubject, identity.subject))
+        .for("update");
+      // A lock wait can cross midnight. Use one instant for quota and insert.
+      submittedAt = new Date();
+      if (item.mode === "TOPIC_PRACTICE") {
+        const entitlements = await getLearnerEntitlements(
+          identity,
+          environment,
+          transaction,
+          submittedAt,
+        );
+        if (!entitlements.canPracticeMoreToday) return { limitReached: true };
+      }
+    }
     const [attempt] = await transaction
       .insert(attempts)
       .values({
         sessionItemId: item.itemId,
+        submittedAt,
         answerPayload: answer,
         correct: evaluation.correct,
         evaluationReason: evaluation.reason ?? null,
@@ -568,6 +620,9 @@ export async function submitPracticeAnswer(
     return { inserted: true, completed };
   });
 
+  if ("limitReached" in result) {
+    return { status: "error", message: dailyLimitMessage() };
+  }
   if (!result.inserted) {
     return {
       status: "error",

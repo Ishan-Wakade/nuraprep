@@ -5,6 +5,21 @@ export const BILLING_PLAN = {
 
 export type BillingPlan = (typeof BILLING_PLAN)[keyof typeof BILLING_PLAN];
 
+export const FREE_DAILY_QUESTION_LIMIT = 15;
+
+export type LearnerEntitlements = {
+  billingEnabled: boolean;
+  plan: BillingPlan;
+  isPro: boolean;
+  dailyQuestionLimit: number | null;
+  dailyQuestionsUsed: number;
+  dailyQuestionsRemaining: number | null;
+  canPracticeMoreToday: boolean;
+  canStartTimedPracticeTest: boolean;
+  canUseAdaptiveStudyPlan: boolean;
+  canAccessDiagnostic: boolean;
+};
+
 export const STRIPE_SUBSCRIPTION_STATUSES = [
   "active",
   "canceled",

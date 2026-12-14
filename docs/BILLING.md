@@ -4,7 +4,16 @@
 
 The Stripe integration is implemented but disabled by default. It can be exercised in a Stripe sandbox without charging a real card or creating AWS resources. The repository contains no live Stripe identifiers or evidence that a product, price, customer, subscription, or webhook endpoint was created; external account state must be verified directly before testing.
 
-No learner feature is paywalled yet. The data model and resolver distinguish `FREE` from `PREMIUM_MATH`, but a product decision must identify a fair premium feature set before access checks are added to learner services.
+## Free and Pro access
+
+With `BILLING_ENABLED=false`, all practice features remain available and entitlement checks skip usage queries. With billing enabled, the following rules apply.
+
+- **Free** includes the full diagnostic and up to 15 practice questions per UTC day across all sections. Every submitted answer counts toward usage, including diagnostic answers. Learners can always start and finish diagnostics, even after reaching 15.
+- **Pro** includes unlimited practice bank access, full timed mock tests, adaptive sessions, study plans and score estimates. The stored plan remains `PREMIUM_MATH`. Learners who return to Free can still view saved progress.
+
+`getLearnerEntitlements` reads the synchronized plan and checks for an unrevoked reviewer or administrator grant. These roles have unrestricted access. Development identities receive that access only outside production. The resolver counts attempts since midnight UTC through session items, sessions and the learner profile matching the authenticated subject. No separate quota table or reset job is needed.
+
+`resolveLearnerEntitlements` grants Pro features only for the qualifying plan or an explicit bypass. Missing subscriptions and revoked grants confer no privileges. A failed lookup aborts the protected operation. Server actions check access before starting sessions, generating estimates or changing plans. Topic answers recheck usage under a learner profile row lock in the insert transaction, so concurrent sessions share the same allowance. The server reads the session mode from the database. The banner only displays the result.
 
 ## Why hosted Stripe surfaces
 
@@ -65,7 +74,7 @@ Before local account erasure, NuraPrep deletes the corresponding Stripe Customer
 
 Before `STRIPE_MODE=live` is approved:
 
-- decide the free/premium feature boundary and subscription terms without deceptive urgency or hidden cancellation behavior;
+- confirm subscription terms without deceptive urgency or hidden cancellation behavior;
 - configure products, prices, portal cancellation behavior, tax handling, receipts, and support contact details;
 - verify signed events for creation, update, renewal, payment failure/recovery, cancellation, duplicate delivery, and out-of-order delivery;
 - verify account deletion in live-like test fixtures, including partial-failure recovery;

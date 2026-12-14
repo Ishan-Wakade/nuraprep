@@ -6,6 +6,10 @@ import { buildLearnerDataExport } from "@/data/account";
 import { getBillingOverview, type BillingOverview } from "@/data/billing";
 import { requireLearner } from "@/lib/auth/learner";
 import { getCurrentSession } from "@/lib/auth/session";
+import {
+  BILLING_PLAN,
+  FREE_DAILY_QUESTION_LIMIT,
+} from "@/lib/billing/contracts";
 import { getServerEnvironment } from "@/lib/env/server";
 
 import { AccountDeletionForm } from "./account-deletion-form";
@@ -232,25 +236,43 @@ function BillingSection({
   checkoutResult?: string;
   billingError?: string;
 }) {
+  const isPro = billing.plan === BILLING_PLAN.PREMIUM_MATH;
   const status = billing.subscriptionStatus
     ? billing.subscriptionStatus.toLowerCase().replaceAll("_", " ")
     : null;
 
   return (
-    <section className="mt-6 rounded-2xl border border-[#d5ddd7] bg-[#fffdf8] p-6 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-xs font-bold tracking-[0.12em] text-[#116b65] uppercase">
-            Plan and billing
-          </p>
-          <h2 className="mt-2 font-serif text-2xl">
-            {billing.plan === "PREMIUM_MATH" ? "Premium Math" : "Free plan"}
-          </h2>
+    <section
+      id="billing"
+      className="mt-6 rounded-2xl border border-[#d5ddd7] bg-[#fffdf8] p-6 shadow-sm"
+      aria-labelledby="billing-heading"
+    >
+      <h2 id="billing-heading" className="font-serif text-2xl">
+        {billing.enabled ? "Plan and billing" : "Free plan"}
+      </h2>
+      {billing.enabled && (
+        <p className="mt-2 text-sm font-semibold text-[#116b65]">
+          Subscription plan · {isPro ? "Pro" : "Free"}
+        </p>
+      )}
+      <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-[#d5ddd7] bg-[#f4f1e9] p-4">
+          <dt className="font-bold">Free</dt>
+          <dd className="mt-2 text-sm leading-6 text-[#47615f]">
+            Full diagnostic assessment and up to {FREE_DAILY_QUESTION_LIMIT}{" "}
+            practice questions per day across all sections. Diagnostic answers
+            count toward daily usage. You can finish the diagnostic even after
+            reaching the limit.
+          </dd>
         </div>
-        <span className="rounded-full bg-[#e0eee9] px-3 py-1 text-xs font-bold text-[#116b65]">
-          {billing.plan === "PREMIUM_MATH" ? "Premium" : "Free"}
-        </span>
-      </div>
+        <div className="rounded-xl border border-[#d5ddd7] bg-[#f4f1e9] p-4">
+          <dt className="font-bold">Pro</dt>
+          <dd className="mt-2 text-sm leading-6 text-[#47615f]">
+            Unlimited practice bank, full timed mock tests, an adaptive study
+            plan, and score estimates.
+          </dd>
+        </div>
+      </dl>
 
       {checkoutResult === "success" ? (
         <p
@@ -279,8 +301,8 @@ function BillingSection({
 
       {!billing.enabled ? (
         <p className="mt-3 max-w-3xl text-sm leading-6 text-[#587073]">
-          Payments are not activated in this environment. NuraPrep remains on
-          the free plan, and no payment method is requested or stored.
+          Payments are not activated in this environment. All practice features
+          are available without payment.
         </p>
       ) : !authenticated ? (
         <p className="mt-3 max-w-3xl text-sm leading-6 text-[#587073]">

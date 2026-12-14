@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { EntitlementBanner } from "@/components/billing/EntitlementBanner";
+import { getLearnerEntitlements } from "@/data/billing";
 import { getPracticeTestSetupData } from "@/data/practice-test";
+import { requireLearner } from "@/lib/auth/learner";
+import { getServerEnvironment } from "@/lib/env/server";
 
 import { PracticeTestStartForm } from "./practice-test-start-form";
 
@@ -11,8 +15,15 @@ export const metadata: Metadata = {
 };
 
 export default async function PracticeTestStartPage() {
-  const data = await getPracticeTestSetupData();
+  const [data, identity] = await Promise.all([
+    getPracticeTestSetupData(),
+    requireLearner(),
+  ]);
   if (!data) notFound();
+  const entitlements = await getLearnerEntitlements(
+    identity,
+    getServerEnvironment(),
+  );
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -33,6 +44,8 @@ export default async function PracticeTestStartPage() {
         test and does not contain ATI questions.
       </p>
 
+      <EntitlementBanner entitlements={entitlements} />
+
       <section className="mt-8 rounded-2xl bg-[#15383a] p-6 text-white shadow-sm sm:p-8">
         <div className="grid gap-7 md:grid-cols-[1fr_auto] md:items-end">
           <div>
@@ -49,7 +62,13 @@ export default async function PracticeTestStartPage() {
               available. Assembly never repeats a family within one test.
             </p>
           </div>
-          <PracticeTestStartForm ready={data.ready} />
+          {entitlements.canStartTimedPracticeTest ? (
+            <PracticeTestStartForm ready={data.ready} />
+          ) : (
+            <p className="text-sm font-semibold text-[#d1e2dd]">
+              Full timed tests are included with Pro.
+            </p>
+          )}
         </div>
       </section>
 
@@ -111,7 +130,7 @@ export default async function PracticeTestStartPage() {
         </a>
       </section>
 
-      {!data.ready && (
+      {!data.ready && entitlements.canStartTimedPracticeTest && (
         <p className="mt-5 text-sm leading-6 text-amber-950">
           The start control stays disabled rather than silently changing the
           blueprint. An owner can add only reviewed, published coverage through
