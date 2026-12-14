@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { connection } from "next/server";
 
 import { getDatabase } from "@/db/client";
@@ -18,6 +18,11 @@ import {
 } from "@/db/schema";
 import { requireLearner, type LearnerIdentity } from "@/lib/auth/learner";
 import { learnerSafePublicationCondition } from "@/lib/questions/publication";
+import {
+  TEAS7_SECTION_META,
+  type PracticeSection,
+} from "@/lib/practice/contracts";
+import { buildSpacedRepetitionQueue } from "@/lib/practice/spaced-repetition";
 import { summarizeDiagnostic } from "@/lib/practice/diagnostic";
 
 export async function ensureLearnerProfile(identity: LearnerIdentity) {
@@ -44,7 +49,90 @@ export async function ensureLearnerProfile(identity: LearnerIdentity) {
   return profile;
 }
 
-export async function getPracticeSetupData() {
+// Keep live test results out of progress, recommendations and history filters.
+export function visibleAttemptCondition() {
+  return or(
+    ne(practiceSessions.mode, "PRACTICE_TEST"),
+    eq(practiceSessions.status, "COMPLETED"),
+  );
+}
+
+function publishedBank(section?: PracticeSection) {
+  return and(
+    isNull(questionPublications.retiredAt),
+    eq(questions.lifecycle, "ACTIVE"),
+    learnerSafePublicationCondition(),
+    section ? eq(skills.section, section) : undefined,
+  );
+}
+
+export async function publishedSectionCounts() {
+  return getDatabase()
+    .select({ section: skills.section, count: sql<number>`count(*)::int` })
+    .from(questionPublications)
+    .innerJoin(
+      questionVersions,
+      eq(questionVersions.id, questionPublications.questionVersionId),
+    )
+    .innerJoin(questions, eq(questions.id, questionPublications.questionId))
+    .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
+    .where(publishedBank())
+    .groupBy(skills.section);
+}
+
+export async function getReviewQueue(
+  subject: string,
+  section?: PracticeSection,
+) {
+  const db = getDatabase();
+  // Match historical versions to the currently published question and skill.
+  const bank = db
+    .select({ questionId: questions.id, skillCode: skills.code })
+    .from(questionPublications)
+    .innerJoin(
+      questionVersions,
+      eq(questionVersions.id, questionPublications.questionVersionId),
+    )
+    .innerJoin(questions, eq(questions.id, questionPublications.questionId))
+    .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
+    .where(publishedBank(section))
+    .as("bank");
+  const history = await db
+    .select({
+      questionId: bank.questionId,
+      skillCode: bank.skillCode,
+      submittedAt: attempts.submittedAt,
+      confidence: attempts.confidence,
+      correct: attempts.correct,
+    })
+    .from(attempts)
+    .innerJoin(
+      practiceSessionItems,
+      eq(practiceSessionItems.id, attempts.sessionItemId),
+    )
+    .innerJoin(
+      practiceSessions,
+      eq(practiceSessions.id, practiceSessionItems.sessionId),
+    )
+    .innerJoin(
+      learnerProfiles,
+      eq(learnerProfiles.id, practiceSessions.learnerId),
+    )
+    .innerJoin(
+      questionVersions,
+      eq(questionVersions.id, practiceSessionItems.questionVersionId),
+    )
+    .innerJoin(bank, eq(bank.questionId, questionVersions.questionId))
+    .where(
+      and(
+        eq(learnerProfiles.authSubject, subject),
+        eq(practiceSessions.status, "COMPLETED"),
+      ),
+    );
+  return buildSpacedRepetitionQueue({ attempts: history, now: new Date() });
+}
+
+export async function getPracticeSetupData(section?: PracticeSection) {
   await connection();
   const identity = await requireLearner();
   const database = getDatabase();
@@ -53,6 +141,7 @@ export async function getPracticeSetupData() {
     database
       .select({
         skillCode: skills.code,
+        section: skills.section,
         skillTitle: skills.title,
         availableCount: sql<number>`count(*)::int`,
       })
@@ -63,14 +152,8 @@ export async function getPracticeSetupData() {
       )
       .innerJoin(questions, eq(questions.id, questionPublications.questionId))
       .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
-      .where(
-        and(
-          isNull(questionPublications.retiredAt),
-          eq(questions.lifecycle, "ACTIVE"),
-          learnerSafePublicationCondition(),
-        ),
-      )
-      .groupBy(skills.code, skills.title)
+      .where(publishedBank(section))
+      .groupBy(skills.section, skills.code, skills.title)
       .orderBy(asc(skills.title)),
     database
       .select({
@@ -78,7 +161,7 @@ export async function getPracticeSetupData() {
         mode: practiceSessions.mode,
         status: practiceSessions.status,
         timingMode: practiceSessions.timingMode,
-        requestedQuestionCount: practiceSessions.requestedQuestionCount,
+        requestedQuestionCount: sql<number>`coalesce((${practiceSessions.filters}->>'questionCount')::int, ${practiceSessions.requestedQuestionCount})`,
         startedAt: practiceSessions.startedAt,
         endedAt: practiceSessions.endedAt,
       })
@@ -157,6 +240,7 @@ export async function getPracticeSessionView(
       learningObjective: questionVersions.learningObjective,
       difficulty: questionVersions.difficulty,
       estimatedSeconds: questionVersions.estimatedSeconds,
+      section: questions.section,
       calculatorPolicy: questionVersions.calculatorPolicy,
       skillCode: skills.code,
       skillTitle: skills.title,
@@ -175,6 +259,7 @@ export async function getPracticeSessionView(
       questionVersions,
       eq(questionVersions.id, practiceSessionItems.questionVersionId),
     )
+    .innerJoin(questions, eq(questions.id, questionVersions.questionId))
     .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
     .leftJoin(attempts, eq(attempts.sessionItemId, practiceSessionItems.id))
     .where(eq(practiceSessionItems.sessionId, session.id))
@@ -270,6 +355,7 @@ export async function getPracticeSessionView(
       learningObjective: selected.learningObjective,
       difficulty: selected.difficulty,
       estimatedSeconds: selected.estimatedSeconds,
+      section: selected.section,
       calculatorPolicy: selected.calculatorPolicy,
       skillCode: selected.skillCode,
       skillTitle: selected.skillTitle,
@@ -309,6 +395,7 @@ export async function getPracticeSessionSummary(sessionId: string) {
   const database = getDatabase();
   const skillRows = await database
     .select({
+      section: questions.section,
       skillCode: skills.code,
       skillTitle: skills.title,
       correct: attempts.correct,
@@ -321,6 +408,7 @@ export async function getPracticeSessionSummary(sessionId: string) {
       questionVersions,
       eq(questionVersions.id, practiceSessionItems.questionVersionId),
     )
+    .innerJoin(questions, eq(questions.id, questionVersions.questionId))
     .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
     .leftJoin(attempts, eq(attempts.sessionItemId, practiceSessionItems.id))
     .where(eq(practiceSessionItems.sessionId, sessionId));
@@ -403,6 +491,19 @@ export async function getPracticeSessionSummary(sessionId: string) {
 
   return {
     session: view.session,
+    sections: TEAS7_SECTION_META.flatMap(({ code: section }) => {
+      const items = skillRows.filter((row) => row.section === section);
+      return items.length
+        ? [
+            {
+              section,
+              total: items.length,
+              answered: items.filter((row) => row.correct !== null).length,
+              correct: items.filter((row) => row.correct).length,
+            },
+          ]
+        : [];
+    }),
     totalElapsedMilliseconds,
     skillBreakdown: [...skillsByCode.values()],
     diagnostic,

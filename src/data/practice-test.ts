@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { connection } from "next/server";
 
@@ -13,117 +13,209 @@ import {
   skills,
 } from "@/db/schema";
 import { requireLearner } from "@/lib/auth/learner";
-import { learnerSafePublicationCondition } from "@/lib/questions/publication";
+import {
+  TEAS7_SECTION_META,
+  type PracticeSection,
+} from "@/lib/practice/contracts";
 import {
   assemblePracticeTest,
   PRACTICE_TEST_ASSEMBLER_VERSION,
   type PracticeTestCandidate,
+  type PracticeTestSpecification,
 } from "@/lib/practice/practice-test";
+import { learnerSafePublicationCondition } from "@/lib/questions/publication";
 
 const domainSkills = alias(skills, "domain_skills");
 
 export async function getPracticeTestSetupData() {
   await connection();
   await requireLearner();
-  const data = await loadPracticeTestData();
-  if (!data) return undefined;
-  const assembly = assemblePracticeTest({
-    specification: data.specification,
-    candidates: data.candidates,
-    seed: "readiness-preview",
-  });
-
   return {
-    ...assembly,
+    sections: await assembleSections(TEAS7_SECTION_META, "readiness-preview"),
     assemblerVersion: PRACTICE_TEST_ASSEMBLER_VERSION,
-    specification: {
-      ...data.specification,
-      examName: data.examName,
-      examVersion: data.examVersion,
-      sourceUrl: data.sourceUrl,
-      lastVerifiedAt: data.lastVerifiedAt.toISOString(),
-      notes: data.notes,
+  };
+}
+
+export async function buildPracticeTest(
+  seed: string,
+  section: PracticeSection | "FULL" = "MATH",
+) {
+  const requested = TEAS7_SECTION_META.filter(
+    (meta) => section === "FULL" || meta.code === section,
+  );
+  const sections = await assembleSections(requested, seed);
+  if (section !== "FULL") {
+    const test = sections[0]?.test;
+    return test ? { ...test, sections } : undefined;
+  }
+
+  const available = sections.flatMap(({ test }) => (test ? [test] : []));
+  const ready = sections.every(({ test }) => test?.assembly.ready);
+  const specification = available.reduce<PracticeTestSpecification>(
+    (total, test) => ({
+      totalQuestions: total.totalQuestions + test.specification.totalQuestions,
+      scoredQuestions:
+        total.scoredQuestions + test.specification.scoredQuestions,
+      unscoredQuestions:
+        total.unscoredQuestions + test.specification.unscoredQuestions,
+      durationMinutes:
+        total.durationMinutes + test.specification.durationMinutes,
+      domainDistribution: {
+        ...total.domainDistribution,
+        ...test.domainDistribution,
+      },
+    }),
+    {
+      totalQuestions: 0,
+      scoredQuestions: 0,
+      unscoredQuestions: 0,
+      durationMinutes: 0,
+      domainDistribution: {},
+    },
+  );
+  const selections = ready
+    ? available
+        .flatMap(({ assembly }) => assembly.selections)
+        .map((selection, index) => ({ ...selection, position: index + 1 }))
+    : [];
+  return {
+    sections,
+    specification,
+    assembly: {
+      ready,
+      readiness: available.flatMap(({ label, assembly }) =>
+        assembly.readiness.map((domain) => ({
+          ...domain,
+          domainTitle: `${label} · ${domain.domainTitle}`,
+        })),
+      ),
+      targetDistribution: Object.fromEntries(
+        available.flatMap(({ label, assembly }) =>
+          Object.entries(qualifyDomains(label, assembly.targetDistribution)),
+        ),
+      ),
+      selections,
+      uniqueCandidateCount: available.reduce(
+        (total, { assembly }) => total + assembly.uniqueCandidateCount,
+        0,
+      ),
     },
   };
 }
 
-export async function buildPracticeTest(seed: string) {
-  const data = await loadPracticeTestData();
-  if (!data) return undefined;
-  return {
-    specification: data.specification,
-    assembly: assemblePracticeTest({
-      specification: data.specification,
-      candidates: data.candidates,
-      seed,
-    }),
-  };
+function qualifyDomains(label: string, distribution: Record<string, number>) {
+  return Object.fromEntries(
+    Object.entries(distribution).map(([domain, count]) => [
+      `${label} · ${domain}`,
+      count,
+    ]),
+  );
 }
 
-async function loadPracticeTestData() {
+async function assembleSections(
+  requested: ReadonlyArray<(typeof TEAS7_SECTION_META)[number]>,
+  seed: string,
+) {
   const database = getDatabase();
-  const [specification] = await database
+  const sectionCodes = requested.map(({ code }) => code);
+  const specifications = await database
     .select({
-      examName: examSpecifications.examName,
-      examVersion: examSpecifications.examVersion,
+      section: examSpecifications.section,
       sourceUrl: examSpecifications.sourceUrl,
-      lastVerifiedAt: examSpecifications.lastVerifiedAt,
       totalQuestions: examSpecifications.totalQuestions,
       scoredQuestions: examSpecifications.scoredQuestions,
       unscoredQuestions: examSpecifications.unscoredQuestions,
       durationMinutes: examSpecifications.durationMinutes,
       domainDistribution: examSpecifications.domainDistribution,
-      notes: examSpecifications.notes,
     })
     .from(examSpecifications)
     .where(
       and(
-        eq(examSpecifications.section, "MATH"),
+        inArray(examSpecifications.section, sectionCodes),
+        eq(examSpecifications.examName, "ATI TEAS"),
+        eq(examSpecifications.examVersion, "7"),
         eq(examSpecifications.verificationStatus, "VERIFIED"),
       ),
     )
-    .orderBy(desc(examSpecifications.lastVerifiedAt))
-    .limit(1);
-  if (!specification) return undefined;
+    .orderBy(desc(examSpecifications.lastVerifiedAt), examSpecifications.id);
 
-  const candidateRows = await database
-    .select({
-      questionId: questions.id,
-      questionVersionId: questionVersions.id,
-      domainTitle: domainSkills.title,
-      difficulty: questionVersions.difficulty,
-      questionType: questionVersions.questionType,
-    })
-    .from(questionPublications)
-    .innerJoin(
-      questionVersions,
-      eq(questionVersions.id, questionPublications.questionVersionId),
-    )
-    .innerJoin(questions, eq(questions.id, questionPublications.questionId))
-    .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
-    .innerJoin(domainSkills, eq(domainSkills.id, skills.parentSkillId))
-    .where(
-      and(
-        isNull(questionPublications.retiredAt),
-        eq(questions.lifecycle, "ACTIVE"),
-        learnerSafePublicationCondition(),
-      ),
-    );
+  const candidateRows = specifications.length
+    ? await database
+        .select({
+          section: skills.section,
+          questionId: questions.id,
+          questionVersionId: questionVersions.id,
+          domainTitle: domainSkills.title,
+          difficulty: questionVersions.difficulty,
+          questionType: questionVersions.questionType,
+        })
+        .from(questionPublications)
+        .innerJoin(
+          questionVersions,
+          eq(questionVersions.id, questionPublications.questionVersionId),
+        )
+        .innerJoin(questions, eq(questions.id, questionPublications.questionId))
+        .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
+        .innerJoin(
+          domainSkills,
+          and(
+            eq(domainSkills.id, skills.parentSkillId),
+            eq(domainSkills.section, skills.section),
+          ),
+        )
+        .where(
+          and(
+            inArray(
+              skills.section,
+              specifications.map(({ section }) => section),
+            ),
+            eq(questions.section, skills.section),
+            isNull(questionPublications.retiredAt),
+            eq(questions.lifecycle, "ACTIVE"),
+            learnerSafePublicationCondition(),
+          ),
+        )
+    : [];
 
-  const candidates: PracticeTestCandidate[] = candidateRows;
-  return {
-    examName: specification.examName,
-    examVersion: specification.examVersion,
-    sourceUrl: specification.sourceUrl,
-    lastVerifiedAt: specification.lastVerifiedAt,
-    notes: specification.notes,
-    specification: {
-      totalQuestions: specification.totalQuestions,
-      scoredQuestions: specification.scoredQuestions,
-      unscoredQuestions: specification.unscoredQuestions,
-      durationMinutes: specification.durationMinutes,
-      domainDistribution: specification.domainDistribution,
+  return requested.map(
+    ({ code: section, label, blueprintQuestions, blueprintMinutes }) => {
+      const specification = specifications.find(
+        (spec) => spec.section === section,
+      );
+      if (
+        !specification ||
+        specification.totalQuestions !== blueprintQuestions ||
+        specification.durationMinutes !== blueprintMinutes ||
+        specification.scoredQuestions + specification.unscoredQuestions !==
+          blueprintQuestions ||
+        Object.values(specification.domainDistribution).reduce(
+          (sum, count) => sum + count,
+          0,
+        ) !== specification.scoredQuestions
+      )
+        return { section, label, test: undefined };
+
+      const candidates: PracticeTestCandidate[] = candidateRows.filter(
+        (candidate) => candidate.section === section,
+      );
+      const assembly = assemblePracticeTest({
+        specification,
+        candidates,
+        seed,
+      });
+      return {
+        section,
+        label,
+        test: {
+          label,
+          specification,
+          assembly,
+          domainDistribution: qualifyDomains(
+            label,
+            specification.domainDistribution,
+          ),
+        },
+      };
     },
-    candidates,
-  };
+  );
 }

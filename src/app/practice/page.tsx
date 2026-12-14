@@ -3,10 +3,12 @@ import Link from "next/link";
 
 import { EntitlementBanner } from "@/components/billing/EntitlementBanner";
 import { getLearnerEntitlements } from "@/data/billing";
-import { getPracticeSetupData } from "@/data/practice";
+import { SectionTabs } from "@/components/practice/SectionTabs";
+import { parseSection, TEAS7_SECTION_META } from "@/lib/practice/contracts";
+import { getPracticeSetupData, getReviewQueue } from "@/data/practice";
 import { getServerEnvironment } from "@/lib/env/server";
 
-import { PracticeSetupForm } from "./practice-setup-form";
+import { PracticeSetupForm, ReviewStartForm } from "./practice-setup-form";
 
 export const metadata: Metadata = {
   title: "Topic practice",
@@ -15,10 +17,18 @@ export const metadata: Metadata = {
 export default async function PracticeSetupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ skill?: string }>;
+  searchParams: Promise<{ skill?: string; section?: string }>;
 }) {
-  const { skill } = await searchParams;
-  const data = await getPracticeSetupData();
+  const { skill, section: rawSection } = await searchParams;
+  const section = parseSection(rawSection);
+  const data = await getPracticeSetupData(section);
+  const queue = await getReviewQueue(data.identity.subject, section);
+  const sectionLabel =
+    TEAS7_SECTION_META.find((meta) => meta.code === section)?.label ??
+    (data.availability.every((item) => item.section === "MATH")
+      ? "Math"
+      : "practice");
+  const suffix = section ? `?section=${section}` : "";
   const entitlements = await getLearnerEntitlements(
     data.identity,
     getServerEnvironment(),
@@ -32,22 +42,23 @@ export default async function PracticeSetupPage({
   return (
     <div>
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <section>
+        <section className="min-w-0">
           <p className="text-xs font-bold tracking-[0.14em] text-[#116b65] uppercase">
             Topic practice
           </p>
           <h1 className="mt-3 max-w-2xl font-serif text-4xl tracking-[-0.035em] sm:text-5xl">
-            Build a focused Math session.
+            Build a focused {sectionLabel} session.
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-[#587073]">
             Choose what to work on and how you want to pace it. Only explicitly
             published question versions can enter a learner session.
           </p>
 
+          <SectionTabs path="/practice" section={section} />
           <EntitlementBanner entitlements={entitlements} />
 
           <Link
-            href="/practice/diagnostic"
+            href={`/practice/diagnostic${suffix}`}
             className="mt-7 grid gap-4 rounded-2xl border border-[#9fc9bd] bg-[#e8f2ee] p-5 shadow-sm transition hover:border-[#4f9185] sm:grid-cols-[1fr_auto] sm:items-center sm:p-6"
           >
             <span>
@@ -55,7 +66,7 @@ export default async function PracticeSetupPage({
                 New learner
               </span>
               <strong className="mt-2 block font-serif text-2xl">
-                Take the Math diagnostic
+                Take the diagnostic
               </strong>
               <span className="mt-2 block text-sm leading-6 text-[#47615f]">
                 Sample the current skill coverage and get a conservative
@@ -68,7 +79,7 @@ export default async function PracticeSetupPage({
           </Link>
 
           <Link
-            href="/practice/adaptive"
+            href={`/practice/adaptive${suffix}`}
             className="mt-4 grid gap-4 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm transition hover:border-[#85afa6] sm:grid-cols-[1fr_auto] sm:items-center sm:p-6"
           >
             <span>
@@ -89,7 +100,7 @@ export default async function PracticeSetupPage({
           </Link>
 
           <Link
-            href="/practice/test"
+            href={`/practice/test${suffix}`}
             className="mt-4 grid gap-4 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm transition hover:border-[#85afa6] sm:grid-cols-[1fr_auto] sm:items-center sm:p-6"
           >
             <span>
@@ -97,11 +108,11 @@ export default async function PracticeSetupPage({
                 Exam rehearsal
               </span>
               <strong className="mt-2 block font-serif text-2xl">
-                Take a full timed Math test
+                Take a timed section or full mock
               </strong>
               <span className="mt-2 block text-sm leading-6 text-[#47615f]">
-                Check the reviewed bank against the versioned 38-question,
-                57-minute blueprint before starting.
+                Check the reviewed bank against each section’s blueprint before
+                starting.
               </span>
             </span>
             <span className="text-sm font-bold text-[#116b65]">
@@ -110,7 +121,7 @@ export default async function PracticeSetupPage({
           </Link>
 
           <Link
-            href="/practice/progress"
+            href={`/practice/progress${suffix}`}
             className="mt-4 grid gap-4 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm transition hover:border-[#85afa6] sm:grid-cols-[1fr_auto] sm:items-center sm:p-6"
           >
             <span>
@@ -133,6 +144,8 @@ export default async function PracticeSetupPage({
           <div className="mt-8 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:p-7">
             {entitlements.canPracticeMoreToday ? (
               <PracticeSetupForm
+                key={section ?? "all"}
+                section={section}
                 skills={data.availability}
                 totalAvailable={data.totalAvailable}
                 defaultSkillCode={defaultSkillCode}
@@ -140,24 +153,38 @@ export default async function PracticeSetupPage({
             ) : (
               <p className="text-sm leading-6">
                 You’ve reached your daily Free practice limit. You can still
-                take the Math diagnostic.
+                take the diagnostic.
               </p>
             )}
           </div>
-
-          {data.totalAvailable === 0 && (
-            <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
-              No question has cleared every validation, approval, and
-              publication gate in this database. Use the{" "}
-              <Link href="/review" className="font-bold underline">
-                owner review queue
-              </Link>{" "}
-              to prepare development content.
-            </div>
-          )}
         </section>
 
-        <aside className="space-y-5">
+        <aside className="min-w-0 space-y-5">
+          <section className="rounded-2xl border border-[#9fc9bd] bg-[#e8f2ee] p-5">
+            <h2 className="font-serif text-2xl">
+              Review Due &amp; Missed Skills
+            </h2>
+            <p className="mt-2 text-sm">
+              {queue.dueQuestionIds.length} questions due from completed
+              sessions across {queue.dueSkills.length} skills.
+            </p>
+            <ul className="mt-3 space-y-2 text-sm">
+              {queue.dueSkills.slice(0, 3).map((item) => (
+                <li key={item.skillCode}>
+                  <strong>
+                    {data.availability.find(
+                      (skill) => skill.skillCode === item.skillCode,
+                    )?.skillTitle ?? item.skillCode}
+                  </strong>{" "}
+                  {item.reason}
+                </li>
+              ))}
+            </ul>
+            {entitlements.canPracticeMoreToday &&
+              queue.dueQuestionIds.length > 0 && (
+                <ReviewStartForm section={section} />
+              )}
+          </section>
           <section className="rounded-2xl bg-[#15383a] p-5 text-white shadow-sm">
             <p className="text-[11px] font-bold tracking-[0.12em] text-[#acd7cc] uppercase">
               {data.identity.mode === "authenticated"

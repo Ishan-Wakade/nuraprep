@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { QuestionStimulus } from "@/components/question-stimulus";
 import { getPracticeSessionView } from "@/data/practice";
+import { TEAS7_SECTION_META } from "@/lib/practice/contracts";
 
 import { AnswerForm } from "./answer-form";
 import { PracticeTestControls } from "./practice-test-controls";
@@ -32,15 +33,68 @@ export default async function PracticeSessionPage({
   if (!view) notFound();
 
   const { session, item: question } = view;
+  const sectionLabel =
+    TEAS7_SECTION_META.find((section) => section.code === question.section)
+      ?.label ?? label(question.section);
+  const isPracticeTest = session.mode === "PRACTICE_TEST";
+  const isFullMock = isPracticeTest && session.filters.fullMock === true;
+  const hidesCorrectness = isPracticeTest && session.status === "IN_PROGRESS";
   const isLast = question.position === session.actualQuestionCount;
   const sessionLabel =
     session.mode === "DIAGNOSTIC"
-      ? "Math diagnostic"
+      ? `${sectionLabel} diagnostic`
       : session.mode === "ADAPTIVE"
         ? "Adaptive practice"
-        : session.mode === "PRACTICE_TEST"
-          ? "Timed Math test"
-          : "Topic practice";
+        : isFullMock
+          ? "Full 4-Section TEAS Mock"
+          : isPracticeTest
+            ? `Timed ${sectionLabel} test`
+            : "Topic practice";
+
+  const questionProgress = (
+    <div
+      role="navigation"
+      aria-label="Question progress"
+      className="flex flex-wrap gap-2"
+    >
+      {view.positions.map((position) => {
+        const result = hidesCorrectness ? null : position.correct;
+        const status =
+          result === true
+            ? "correct"
+            : result === false
+              ? "incorrect"
+              : position.answered
+                ? "answered"
+                : "unanswered";
+        return (
+          <Link
+            key={position.position}
+            href={`/practice/${session.id}?item=${position.position}`}
+            aria-current={
+              position.position === question.position ? "step" : undefined
+            }
+            aria-label={`Question ${position.position}, ${position.flagged ? "marked for review, " : ""}${status}`}
+            className={`grid size-9 place-items-center rounded-lg border text-xs font-bold ${
+              position.position === question.position
+                ? "border-[#116b65] bg-[#116b65] text-white"
+                : position.flagged
+                  ? "border-amber-400 bg-amber-50 text-amber-900"
+                  : result === true
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                    : result === false
+                      ? "border-orange-300 bg-orange-50 text-orange-800"
+                      : position.answered
+                        ? "border-[#85afa6] bg-[#e8f2ee] text-[#15383a]"
+                        : "border-[#cfd8d1] bg-[#fffdf8]"
+            }`}
+          >
+            {position.position}
+          </Link>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -65,31 +119,16 @@ export default async function PracticeSessionPage({
         />
       </div>
 
-      <nav aria-label="Question progress" className="mt-6 flex flex-wrap gap-2">
-        {view.positions.map((position) => (
-          <Link
-            key={position.position}
-            href={`/practice/${session.id}?item=${position.position}`}
-            aria-current={
-              position.position === question.position ? "step" : undefined
-            }
-            aria-label={`Question ${position.position}${position.flagged ? ", marked for review" : ""}`}
-            className={`grid h-9 w-9 place-items-center rounded-lg border text-xs font-bold ${
-              position.position === question.position
-                ? "border-[#116b65] bg-[#116b65] text-white"
-                : position.flagged
-                  ? "border-amber-400 bg-amber-50 text-amber-900"
-                  : position.correct === true
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                    : position.correct === false
-                      ? "border-orange-300 bg-orange-50 text-orange-800"
-                      : "border-[#cfd8d1] bg-[#fffdf8]"
-            }`}
-          >
-            {position.position}
-          </Link>
-        ))}
-      </nav>
+      {isFullMock ? (
+        <details className="mt-6 rounded-xl border border-[#d6ddd7] bg-[#fffdf8] p-4">
+          <summary className="cursor-pointer font-bold text-[#116b65]">
+            Browse all questions
+          </summary>
+          <div className="mt-3">{questionProgress}</div>
+        </details>
+      ) : (
+        <div className="mt-6">{questionProgress}</div>
+      )}
 
       {session.mode === "PRACTICE_TEST" && session.status === "IN_PROGRESS" && (
         <PracticeTestControls
@@ -104,9 +143,12 @@ export default async function PracticeSessionPage({
       <section className="mt-6 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2 text-[11px] font-bold tracking-wide uppercase">
+            <Badge>{sectionLabel}</Badge>
             <Badge>{question.skillTitle}</Badge>
             <Badge>{label(question.questionType)}</Badge>
-            <Badge>{label(question.calculatorPolicy)}</Badge>
+            {question.section === "MATH" && (
+              <Badge>Calculator {label(question.calculatorPolicy)}</Badge>
+            )}
           </div>
           <span className="text-xs text-[#52676a]">
             Internal target: {question.estimatedSeconds} sec
@@ -296,7 +338,7 @@ function Feedback({
 
 function Badge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full bg-[#e7efeb] px-2.5 py-1 text-[#47615f]">
+    <span className="max-w-full rounded-full bg-[#e7efeb] px-2.5 py-1 break-words text-[#47615f]">
       {children}
     </span>
   );

@@ -4,7 +4,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { connection } from "next/server";
 
-import { ensureLearnerProfile } from "@/data/practice";
+import { visibleAttemptCondition, ensureLearnerProfile } from "@/data/practice";
 import { getDatabase } from "@/db/client";
 import {
   attempts,
@@ -25,14 +25,15 @@ import {
   type AdaptiveCandidate,
   type AdaptivePrerequisite,
 } from "@/lib/practice/adaptive";
+import type { PracticeSection } from "@/lib/practice/contracts";
 
 const prerequisiteSkills = alias(skills, "prerequisite_skills");
 
-export async function getAdaptiveSetupData() {
+export async function getAdaptiveSetupData(section?: PracticeSection) {
   await connection();
   const identity = await requireLearner();
   const learner = await ensureLearnerProfile(identity);
-  const planningData = await loadAdaptivePlanningData(learner.id);
+  const planningData = await loadAdaptivePlanningData(learner.id, section);
   const plan = selectAdaptiveQuestions({
     ...planningData,
     count: 5,
@@ -71,13 +72,18 @@ export async function getAdaptiveSetupData() {
 export async function buildAdaptivePlanForLearner(
   learnerId: string,
   count: number,
+  section?: PracticeSection,
 ) {
-  const planningData = await loadAdaptivePlanningData(learnerId);
+  const planningData = await loadAdaptivePlanningData(learnerId, section);
   return selectAdaptiveQuestions({ ...planningData, count });
 }
 
-async function loadAdaptivePlanningData(learnerId: string) {
+async function loadAdaptivePlanningData(
+  learnerId: string,
+  section?: PracticeSection,
+) {
   const database = getDatabase();
+  const sectionCondition = section ? eq(skills.section, section) : undefined;
   const [candidateRows, attemptRows, prerequisiteRows] = await Promise.all([
     database
       .select({
@@ -101,6 +107,7 @@ async function loadAdaptivePlanningData(learnerId: string) {
           isNull(questionPublications.retiredAt),
           eq(questions.lifecycle, "ACTIVE"),
           learnerSafePublicationCondition(),
+          sectionCondition,
         ),
       ),
     database
@@ -128,7 +135,13 @@ async function loadAdaptivePlanningData(learnerId: string) {
         eq(questionVersions.id, practiceSessionItems.questionVersionId),
       )
       .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
-      .where(eq(practiceSessions.learnerId, learnerId))
+      .where(
+        and(
+          visibleAttemptCondition(),
+          eq(practiceSessions.learnerId, learnerId),
+          sectionCondition,
+        ),
+      )
       .orderBy(desc(attempts.submittedAt)),
     database
       .select({
@@ -141,6 +154,12 @@ async function loadAdaptivePlanningData(learnerId: string) {
       .innerJoin(
         prerequisiteSkills,
         eq(prerequisiteSkills.id, skillPrerequisites.prerequisiteSkillId),
+      )
+      .where(
+        and(
+          sectionCondition,
+          section ? eq(prerequisiteSkills.section, section) : undefined,
+        ),
       ),
   ]);
 

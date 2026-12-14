@@ -16,15 +16,15 @@ const principles = [
 ];
 
 const topics = [
-  "Arithmetic",
-  "Fractions & decimals",
-  "Percentages",
-  "Ratios & proportions",
+  "Math",
+  "Reading",
+  "Science",
+  "English & Language Usage",
   "Algebra",
-  "Measurement",
-  "Geometry",
-  "Data interpretation",
-  "Probability & statistics",
+  "Reading comprehension",
+  "Anatomy & physiology",
+  "Scientific reasoning",
+  "Grammar & usage",
 ];
 
 const qualityChecks = [
@@ -74,12 +74,12 @@ export default function Home() {
               N
             </span>
             <span>NuraPrep</span>
-            <span className="beta-badge">Math</span>
+            <span className="beta-badge">TEAS 7</span>
           </Link>
           <nav aria-label="Primary navigation">
             <a href="#approach">Approach</a>
             <a href="#quality">Question quality</a>
-            <a href="#scope">Math scope</a>
+            <a href="#scope">Exam scope</a>
           </nav>
           <a className="nav-cta" href="#roadmap">
             Follow the build
@@ -92,22 +92,21 @@ export default function Home() {
           <div className="hero-copy">
             <div className="eyebrow">
               <span />
-              Independent TEAS Math preparation
+              Independent TEAS 7 preparation
             </div>
-            <h1>Your Tool to Master the TEAS Math Section</h1>
+            <h1>Prepare for all four sections of the TEAS 7</h1>
             <p className="hero-lede">
-              Uses adaptive learning to diagnose weak skills, explain every
-              answer, and make practice as personalized as possible.
+              Build your skills with adaptive practice, reviewed questions, and
+              explanations that help you learn from each answer.
             </p>
             <div className="hero-actions">
               <Link className="button button-primary" href="/practice">
-                Open Math practice <ArrowIcon />
+                Open practice <ArrowIcon />
               </Link>
             </div>
             <p className="build-note">
               <span aria-hidden="true" />
-              Currently in active development · Math first · No affiliation with
-              ATI
+              In active development · No affiliation with ATI
             </p>
           </div>
 
@@ -199,9 +198,9 @@ export default function Home() {
           <div>
             <span className="trust-symbol">∑</span>
             <p>
-              <strong>Math first</strong>
+              <strong>Four-section roadmap</strong>
               <br />
-              Expanding to other sections
+              More practice as reviewed questions are published
             </p>
           </div>
           <div>
@@ -324,15 +323,18 @@ export default function Home() {
       <section className="section shell" id="scope">
         <div className="scope-grid">
           <div className="section-heading">
-            <span className="section-label">Deliberately focused</span>
-            <h2>Math, before everything else.</h2>
+            <span className="section-label">Exam coverage</span>
+            <h2>Four TEAS 7 sections</h2>
             <p>
-              The first release is narrow in order to ensure questions can be
-              thoroughly reviewed and accurate to the TEAS exam. Our goal is to
-              ensure that your learning will be as perfect as possible.
+              Math practice is available now. Practice for Reading, Science, and
+              English &amp; Language Usage opens as reviewed questions are
+              published.
             </p>
           </div>
-          <div className="topic-cloud" aria-label="Planned Math topics">
+          <div
+            className="topic-cloud"
+            aria-label="TEAS 7 sections and example topics"
+          >
             {topics.map((topic, index) => (
               <span
                 className={index < 4 ? "topic active" : "topic"}
@@ -369,10 +371,7 @@ export default function Home() {
               </span>
               <span>NuraPrep</span>
             </Link>
-            <p>
-              Thoughtful preparation for the Math skills behind nursing-school
-              readiness.
-            </p>
+            <p>Thoughtful TEAS 7 preparation for nursing-school readiness.</p>
           </div>
           <div className="footer-links">
             <a href="https://github.com/Ishan-Wakade/nuraprep">GitHub</a>

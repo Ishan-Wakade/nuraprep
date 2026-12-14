@@ -68,4 +68,117 @@ describe("QuestionStimulus", () => {
       }),
     ).toBeInTheDocument();
   });
+
+  it("renders a labeled, collapsible passage with paragraph-specific highlights", () => {
+    const literalMarkup = '<img src="x" onerror="alert(1)">';
+    render(
+      <QuestionStimulus
+        stimulus={{
+          type: "passage",
+          title: "A garden for everyone",
+          genre: "Informational",
+          paragraphs: [
+            {
+              id: "p1",
+              label: "Opening",
+              text: `The garden opened. ${literalMarkup}`,
+            },
+            { id: "p2", text: "The garden closed." },
+          ],
+          highlightedSpans: [
+            { paragraphId: "p1", quote: "garden" },
+            { paragraphId: "p1", quote: literalMarkup },
+            { paragraphId: "p2", quote: "absent quote" },
+          ],
+          authorNote: "Adapted for the local newsletter.",
+        }}
+      />,
+    );
+
+    const passage = screen.getByRole("article", {
+      name: "A garden for everyone",
+    });
+    expect(passage.querySelector("details")).toHaveAttribute("open");
+    expect(passage.querySelector("summary")).toHaveTextContent(
+      "A garden for everyone",
+    );
+    expect(within(passage).getByText("Informational")).toBeInTheDocument();
+    expect(within(passage).getByText("Opening").closest("p")).toHaveTextContent(
+      `The garden opened. ${literalMarkup}`,
+    );
+    expect(within(passage).getByText("2.").closest("p")).toHaveTextContent(
+      "The garden closed.",
+    );
+    expect(
+      Array.from(passage.querySelectorAll("mark"), (mark) => mark.textContent),
+    ).toEqual(["garden", literalMarkup]);
+    expect(passage.querySelector("img")).toBeNull();
+    expect(
+      within(passage).getByText(/adapted for the local newsletter/i),
+    ).toBeInTheDocument();
+  });
+
+  it("renders a named diagram figure with a description, callouts and row headers", () => {
+    render(
+      <QuestionStimulus
+        stimulus={{
+          type: "diagram_figure",
+          title: "A plant cell",
+          kind: "anatomy",
+          accessibleDescription:
+            "Two labels point to structures in a plant cell.",
+          labels: [
+            { id: "a", text: "Cell wall", detail: "The outer rigid layer." },
+            { id: "b", text: "Nucleus" },
+          ],
+          rows: [{ key: "Specimen", value: "Onion" }],
+        }}
+      />,
+    );
+
+    const figure = screen.getByRole("figure", { name: "A plant cell" });
+    expect(figure).toHaveAccessibleDescription(
+      "Two labels point to structures in a plant cell.",
+    );
+    expect(within(figure).getByText("Anatomy")).toBeInTheDocument();
+    expect(within(figure).getAllByRole("listitem")).toHaveLength(2);
+    expect(
+      within(figure).getByText("Cell wall").closest("li"),
+    ).toHaveTextContent("The outer rigid layer.");
+    const table = within(figure).getByRole("table", {
+      name: "A plant cell data",
+    });
+    expect(
+      within(table).getByRole("rowheader", { name: "Specimen" }),
+    ).toHaveAttribute("scope", "row");
+    expect(
+      within(table).getByRole("cell", { name: "Onion" }),
+    ).toBeInTheDocument();
+  });
+
+  it("renders the sentence excerpt in order with an underlined edit and an assistive hint", () => {
+    render(
+      <QuestionStimulus
+        stimulus={{
+          type: "inline_text_edit",
+          sentenceLabel: "Sentence 3",
+          contextBefore: "The students ",
+          underlinedSpan: "was reading",
+          contextAfter: " quietly.",
+        }}
+      />,
+    );
+
+    const excerpt = screen.getByRole("region", { name: "Sentence excerpt" });
+    expect(within(excerpt).getByText("Sentence 3")).toBeInTheDocument();
+    const edit = within(excerpt).getByText("was reading");
+    expect(edit.tagName).toBe("MARK");
+    expect(edit).toHaveClass("underline");
+    expect(edit.closest("p")).toHaveTextContent(
+      "The students was reading (underlined portion) quietly.",
+    );
+    expect(within(excerpt).getByText("(underlined portion)")).toHaveClass(
+      "sr-only",
+    );
+  });
 });

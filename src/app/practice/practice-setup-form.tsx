@@ -2,15 +2,18 @@
 
 import { useActionState } from "react";
 
+import type { PracticeSection } from "@/lib/practice/contracts";
 import { startPracticeSession } from "./actions";
 
 const initialState = { status: "idle" as const, message: "" };
 
 export function PracticeSetupForm({
+  section,
   skills,
   totalAvailable,
   defaultSkillCode,
 }: {
+  section?: PracticeSection;
   skills: { skillCode: string; skillTitle: string; availableCount: number }[];
   totalAvailable: number;
   defaultSkillCode?: string;
@@ -22,6 +25,7 @@ export function PracticeSetupForm({
 
   return (
     <form action={action} className="space-y-6">
+      {section && <input type="hidden" name="section" value={section} />}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Topic">
           <select
@@ -131,7 +135,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="text-sm font-bold">
+    <label className="min-w-0 text-sm font-bold">
       {label}
       <span className="mt-2 block">{children}</span>
     </label>
@@ -172,3 +176,27 @@ function RadioCard({
 
 const controlClass =
   "w-full rounded-xl border border-[#cdd7d0] bg-white px-3 py-3 text-sm font-normal text-[#15383a]";
+
+export function ReviewStartForm({ section }: { section?: PracticeSection }) {
+  const [state, action, pending] = useActionState(
+    startPracticeSession,
+    initialState,
+  );
+  return (
+    <form action={action} className="mt-4">
+      {section && <input type="hidden" name="section" value={section} />}
+      <input type="hidden" name="reviewDue" value="true" />
+      <input type="hidden" name="skillCode" value="" />
+      <input type="hidden" name="questionType" value="" />
+      <input type="hidden" name="difficulty" value="" />
+      <input type="hidden" name="questionCount" value="5" />
+      <input type="hidden" name="timingMode" value="UNTIMED" />
+      <button className="button button-primary" disabled={pending}>
+        {pending ? "Starting…" : "Start review"}
+      </button>
+      <p aria-live="polite" className="text-sm text-red-800">
+        {state.message}
+      </p>
+    </form>
+  );
+}

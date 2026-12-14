@@ -2,24 +2,32 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { EntitlementBanner } from "@/components/billing/EntitlementBanner";
+import { SectionPracticeStartForm } from "@/components/practice/SectionPracticeStartForm";
+import { SectionTabs } from "@/components/practice/SectionTabs";
 import { getAdaptiveSetupData } from "@/data/adaptive";
 import { getLearnerEntitlements } from "@/data/billing";
 import { requireLearner } from "@/lib/auth/learner";
 import { getServerEnvironment } from "@/lib/env/server";
+import { parseSection, type PracticeSection } from "@/lib/practice/contracts";
 
 import { AdaptiveStartForm } from "./adaptive-start-form";
 
 export const metadata: Metadata = {
-  title: "Adaptive Math practice",
+  title: "Adaptive TEAS practice",
 };
 
-export default async function AdaptivePracticePage() {
+export default async function AdaptivePracticePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ section?: string | string[] }>;
+}) {
+  const section = parseSection((await searchParams).section);
   const entitlements = await getLearnerEntitlements(
     await requireLearner(),
     getServerEnvironment(),
   );
   const data = entitlements.canUseAdaptiveStudyPlan
-    ? await getAdaptiveSetupData()
+    ? await getAdaptiveSetupData(section)
     : null;
 
   return (
@@ -28,7 +36,7 @@ export default async function AdaptivePracticePage() {
         ← Practice home
       </Link>
       <p className="mt-7 text-xs font-bold tracking-[0.14em] text-[#116b65] uppercase">
-        Adaptive Math practice
+        Adaptive TEAS practice
       </p>
       <h1 className="mt-3 max-w-3xl font-serif text-4xl tracking-[-0.035em] sm:text-5xl">
         Practice where the evidence points.
@@ -41,9 +49,12 @@ export default async function AdaptivePracticePage() {
       </p>
 
       <EntitlementBanner entitlements={entitlements} />
+      <SectionTabs path="/practice/adaptive" section={section} />
 
       {data ? (
-        <AdaptivePracticeDetails data={data} />
+        data.availableQuestionCount > 0 && (
+          <AdaptivePracticeDetails data={data} section={section} />
+        )
       ) : (
         <p className="mt-8 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 text-sm leading-6 shadow-sm">
           Adaptive practice and personalized study plans are included with Pro.
@@ -55,8 +66,10 @@ export default async function AdaptivePracticePage() {
 
 function AdaptivePracticeDetails({
   data,
+  section,
 }: {
   data: Awaited<ReturnType<typeof getAdaptiveSetupData>>;
+  section?: PracticeSection;
 }) {
   return (
     <>
@@ -69,9 +82,18 @@ function AdaptivePracticeDetails({
               {data.totalAttemptCount} saved attempts informing this plan
             </p>
           </div>
-          <AdaptiveStartForm
-            availableQuestionCount={data.availableQuestionCount}
-          />
+          {section ? (
+            <SectionPracticeStartForm
+              key={section}
+              mode="adaptive"
+              section={section}
+              availableCount={data.availableQuestionCount}
+            />
+          ) : (
+            <AdaptiveStartForm
+              availableQuestionCount={data.availableQuestionCount}
+            />
+          )}
         </div>
       </section>
 
@@ -79,15 +101,22 @@ function AdaptivePracticeDetails({
         <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-950">
           There is no learner history yet. The first session prioritizes unseen
           coverage and uncertainty. For a broader starting signal, take the{" "}
-          <Link href="/practice/diagnostic" className="font-bold underline">
-            Math diagnostic
+          <Link
+            href={
+              section
+                ? `/practice/diagnostic?section=${section}`
+                : "/practice/diagnostic"
+            }
+            className="font-bold underline"
+          >
+            diagnostic
           </Link>
           .
         </div>
       )}
 
       <section className="mt-7">
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold tracking-[0.12em] text-[#116b65] uppercase">
               Inspectable priorities
@@ -103,7 +132,7 @@ function AdaptivePracticeDetails({
               key={priority.skillCode}
               className="rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm"
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <p className="text-xs font-bold text-[#116b65]">
                     Priority {index + 1}

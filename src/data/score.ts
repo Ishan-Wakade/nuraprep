@@ -1,11 +1,11 @@
 import "server-only";
 
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { connection } from "next/server";
 import { z } from "zod";
 
-import { ensureLearnerProfile } from "@/data/practice";
+import { visibleAttemptCondition, ensureLearnerProfile } from "@/data/practice";
 import { getDatabase } from "@/db/client";
 import {
   attempts,
@@ -22,6 +22,7 @@ import {
   studyPlans,
 } from "@/db/schema";
 import { requireLearner } from "@/lib/auth/learner";
+import type { PracticeSection } from "@/lib/practice/contracts";
 import { learnerSafePublicationCondition } from "@/lib/questions/publication";
 import {
   estimateMathReadiness,
@@ -30,11 +31,50 @@ import {
 
 const domainSkills = alias(skills, "score_domain_skills");
 
-export async function getScoreDashboardData(selectedEstimateId?: string) {
+export async function getScoreDashboardData(
+  selectedEstimateId?: string,
+  section?: PracticeSection,
+) {
   await connection();
   const identity = await requireLearner();
   const learner = await ensureLearnerProfile(identity);
   const database = getDatabase();
+  const [activity] = await database
+    .select({
+      attemptCount: count(),
+      correctCount:
+        sql<number>`count(*) filter (where ${attempts.correct})`.mapWith(
+          Number,
+        ),
+    })
+    .from(attempts)
+    .innerJoin(
+      practiceSessionItems,
+      eq(practiceSessionItems.id, attempts.sessionItemId),
+    )
+    .innerJoin(
+      practiceSessions,
+      eq(practiceSessions.id, practiceSessionItems.sessionId),
+    )
+    .innerJoin(
+      questionVersions,
+      eq(questionVersions.id, practiceSessionItems.questionVersionId),
+    )
+    .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
+    .where(
+      and(
+        eq(practiceSessions.learnerId, learner.id),
+        visibleAttemptCondition(),
+        section ? eq(skills.section, section) : undefined,
+      ),
+    );
+  const progress = activity ?? { attemptCount: 0, correctCount: 0 };
+
+  // Existing readiness estimates use the Math model and have no section field.
+  if (section && section !== "MATH") {
+    return { identity, progress, estimate: null, plan: null, history: [] };
+  }
+
   const estimateConditions = [eq(scoreEstimates.learnerId, learner.id)];
   const parsedEstimateId = z.uuid().safeParse(selectedEstimateId);
   if (parsedEstimateId.success) {
@@ -64,7 +104,7 @@ export async function getScoreDashboardData(selectedEstimateId?: string) {
     .limit(10);
 
   if (!estimate) {
-    return { identity, estimate: null, plan: null, history };
+    return { identity, progress, estimate: null, plan: null, history };
   }
 
   const [plan] = await database
@@ -96,6 +136,7 @@ export async function getScoreDashboardData(selectedEstimateId?: string) {
 
   return {
     identity,
+    progress,
     estimate: {
       ...estimate,
       createdAt: estimate.createdAt.toISOString(),
@@ -148,6 +189,7 @@ export async function calculateLearnerScoreEstimate(learnerId: string) {
         timingMode: practiceSessions.timingMode,
         sessionStatus: practiceSessions.status,
         sessionQuestionCount: practiceSessions.requestedQuestionCount,
+        fullMock: sql<boolean>`coalesce(${practiceSessions.filters}->'fullMock' = 'true'::jsonb, false)`,
         elapsedMilliseconds: attempts.elapsedMilliseconds,
         estimatedSeconds: questionVersions.estimatedSeconds,
         submittedAt: attempts.submittedAt,
@@ -173,7 +215,11 @@ export async function calculateLearnerScoreEstimate(learnerId: string) {
       .innerJoin(skills, eq(skills.id, questionVersions.primarySkillId))
       .innerJoin(domainSkills, eq(domainSkills.id, skills.parentSkillId))
       .where(
-        and(eq(learnerProfiles.id, learnerId), eq(questions.section, "MATH")),
+        and(
+          visibleAttemptCondition(),
+          eq(learnerProfiles.id, learnerId),
+          eq(questions.section, "MATH"),
+        ),
       )
       .orderBy(desc(attempts.submittedAt)),
     database
@@ -205,6 +251,37 @@ export async function calculateLearnerScoreEstimate(learnerId: string) {
       (answeredBySession.get(attempt.sessionId) ?? 0) + 1,
     );
   }
+  const fullMockIds = [
+    ...new Set(
+      attemptRows
+        .filter((attempt) => attempt.fullMock)
+        .map((attempt) => attempt.sessionId),
+    ),
+  ];
+  // The estimator compares Math answers against the Math portion of a mock.
+  const fullMockMathCounts = fullMockIds.length
+    ? await database
+        .select({
+          sessionId: practiceSessionItems.sessionId,
+          questionCount: count(),
+        })
+        .from(practiceSessionItems)
+        .innerJoin(
+          questionVersions,
+          eq(questionVersions.id, practiceSessionItems.questionVersionId),
+        )
+        .innerJoin(questions, eq(questions.id, questionVersions.questionId))
+        .where(
+          and(
+            inArray(practiceSessionItems.sessionId, fullMockIds),
+            eq(questions.section, "MATH"),
+          ),
+        )
+        .groupBy(practiceSessionItems.sessionId)
+    : [];
+  const fullMockMathCountBySession = new Map(
+    fullMockMathCounts.map((row) => [row.sessionId, row.questionCount]),
+  );
   const evidence: ScoreAttemptEvidence[] = attemptRows.map((attempt) => ({
     sessionId: attempt.sessionId,
     questionId: attempt.questionId,
@@ -217,7 +294,9 @@ export async function calculateLearnerScoreEstimate(learnerId: string) {
     timingMode: attempt.timingMode,
     sessionCompleted: attempt.sessionStatus === "COMPLETED",
     sessionAnsweredCount: answeredBySession.get(attempt.sessionId) ?? 0,
-    sessionQuestionCount: attempt.sessionQuestionCount,
+    sessionQuestionCount:
+      fullMockMathCountBySession.get(attempt.sessionId) ??
+      attempt.sessionQuestionCount,
     elapsedMilliseconds: attempt.elapsedMilliseconds,
     estimatedSeconds: attempt.estimatedSeconds,
     submittedAt: attempt.submittedAt,

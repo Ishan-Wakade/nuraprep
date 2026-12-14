@@ -1,16 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { EntitlementBanner } from "@/components/billing/EntitlementBanner";
+import { SectionPracticeStartForm } from "@/components/practice/SectionPracticeStartForm";
+import { SectionTabs } from "@/components/practice/SectionTabs";
+import { getLearnerEntitlements } from "@/data/billing";
 import { getPracticeSetupData } from "@/data/practice";
+import { requireLearner } from "@/lib/auth/learner";
+import { getServerEnvironment } from "@/lib/env/server";
+import { parseSection } from "@/lib/practice/contracts";
 
 import { DiagnosticStartForm } from "./diagnostic-start-form";
 
 export const metadata: Metadata = {
-  title: "Math diagnostic",
+  title: "TEAS diagnostic",
 };
 
-export default async function DiagnosticStartPage() {
-  const data = await getPracticeSetupData();
+export default async function DiagnosticStartPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ section?: string | string[] }>;
+}) {
+  const section = parseSection((await searchParams).section);
+  const [data, entitlements] = await Promise.all([
+    getPracticeSetupData(section),
+    getLearnerEntitlements(await requireLearner(), getServerEnvironment()),
+  ]);
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -18,18 +33,21 @@ export default async function DiagnosticStartPage() {
         ← Practice home
       </Link>
       <p className="mt-7 text-xs font-bold tracking-[0.14em] text-[#116b65] uppercase">
-        Math diagnostic
+        TEAS diagnostic
       </p>
       <h1 className="mt-3 max-w-3xl font-serif text-4xl tracking-[-0.035em] sm:text-5xl">
         Find a defensible starting point.
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-7 text-[#587073]">
-        This short check samples one current published question from each
-        available Math skill, up to six. It produces an early topic signal—not
-        an official ATI score or a validated TEAS prediction.
+        This short check samples one current published question per available
+        skill, up to six. Use the results to choose what to practice next.
+        NuraPrep results are independent of ATI scoring.
       </p>
 
-      <section className="mt-8 grid gap-5 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:grid-cols-[1fr_auto] sm:items-center sm:p-7">
+      <EntitlementBanner entitlements={entitlements} />
+      <SectionTabs path="/practice/diagnostic" section={section} />
+
+      <section className="mt-8 grid gap-5 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:grid-cols-2 sm:items-center sm:p-7">
         <div>
           <h2 className="font-serif text-2xl">Current coverage</h2>
           <p className="mt-2 text-sm leading-6 text-[#587073]">
@@ -47,7 +65,16 @@ export default async function DiagnosticStartPage() {
             ))}
           </ul>
         </div>
-        <DiagnosticStartForm skillCount={data.availability.length} />
+        {section ? (
+          <SectionPracticeStartForm
+            key={section}
+            mode="diagnostic"
+            section={section}
+            availableCount={data.availability.length}
+          />
+        ) : (
+          <DiagnosticStartForm skillCount={data.availability.length} />
+        )}
       </section>
 
       <section className="mt-6 rounded-2xl border border-[#d6ddd7] bg-[#edf3ef] p-5 sm:p-7">

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { EntitlementBanner } from "@/components/billing/EntitlementBanner";
+import { SectionTabs } from "@/components/practice/SectionTabs";
 import { ReadinessTrend } from "@/components/readiness-trend";
 import { getLearnerEntitlements } from "@/data/billing";
 import { getScoreDashboardData } from "@/data/score";
 import { getServerEnvironment } from "@/lib/env/server";
+import { parseSection, TEAS7_SECTION_META } from "@/lib/practice/contracts";
 
 import {
   GenerateEstimateButton,
@@ -20,10 +22,16 @@ export const metadata: Metadata = {
 export default async function ProgressPage({
   searchParams,
 }: {
-  searchParams: Promise<{ estimate?: string }>;
+  searchParams: Promise<{ estimate?: string; section?: string | string[] }>;
 }) {
-  const { estimate: selectedEstimateId } = await searchParams;
-  const data = await getScoreDashboardData(selectedEstimateId);
+  const { estimate: selectedEstimateId, section: selectedSection } =
+    await searchParams;
+  const section = parseSection(selectedSection);
+  const sectionLabel = TEAS7_SECTION_META.find(
+    (item) => item.code === section,
+  )?.label;
+  const showMathReadiness = !section || section === "MATH";
+  const data = await getScoreDashboardData(selectedEstimateId, section);
   const entitlements = await getLearnerEntitlements(
     data.identity,
     getServerEnvironment(),
@@ -48,18 +56,45 @@ export default async function ProgressPage({
       </div>
 
       <EntitlementBanner entitlements={entitlements} />
+      <SectionTabs path="/practice/progress" section={section} />
 
-      {!canEditPlan && (
+      <section className="mt-8 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:p-7">
+        <h2 className="font-serif text-2xl">
+          {sectionLabel
+            ? `${sectionLabel} practice activity`
+            : "Practice activity across all sections"}
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-[#587073]">
+          {data.progress.attemptCount > 0
+            ? `${data.progress.correctCount} correct out of ${data.progress.attemptCount} saved attempts.`
+            : "No attempts recorded yet."}
+        </p>
+        {!showMathReadiness && (
+          <p className="mt-2 text-sm leading-6 text-[#587073]">
+            Blueprint-weighted readiness estimates and saved study plans are
+            currently available under{" "}
+            <Link
+              href="/practice/progress?section=MATH"
+              className="font-bold text-[#116b65] underline"
+            >
+              Math
+            </Link>
+            .
+          </p>
+        )}
+      </section>
+
+      {showMathReadiness && !canEditPlan && (
         <p className="mt-4 text-sm leading-6">
           New score estimates and study plan edits are included with Pro. Any
           saved estimates and plans remain available to view.
         </p>
       )}
 
-      {!data.estimate ? (
+      {showMathReadiness && !data.estimate && (
         <section className="mt-8 rounded-3xl border border-[#d6ddd7] bg-[#fffdf8] p-7 shadow-sm sm:p-10">
           <p className="text-xs font-bold tracking-[0.12em] text-[#116b65] uppercase">
-            No saved estimate
+            No saved Math estimate
           </p>
           <h2 className="mt-2 font-serif text-3xl">
             {canEditPlan ? "Create an honest baseline." : "Score history"}
@@ -75,9 +110,8 @@ export default async function ProgressPage({
             </div>
           )}
         </section>
-      ) : (
-        <EstimateView data={data} canEditPlan={canEditPlan} />
       )}
+      {data.estimate && <EstimateView data={data} canEditPlan={canEditPlan} />}
     </div>
   );
 }

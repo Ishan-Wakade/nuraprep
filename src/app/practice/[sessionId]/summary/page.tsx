@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { getPracticeSessionSummary } from "@/data/practice";
+import { TEAS7_SECTION_META } from "@/lib/practice/contracts";
 
 export const metadata: Metadata = {
   title: "Practice results",
@@ -21,11 +22,23 @@ export default async function PracticeSummaryPage({
   if (!data) notFound();
 
   const { session } = data;
+  const isDiagnostic = session.mode === "DIAGNOSTIC";
+  const isPracticeTest = session.mode === "PRACTICE_TEST";
+  if (isPracticeTest && session.status === "IN_PROGRESS") {
+    redirect(`/practice/${session.id}`);
+  }
+
+  const sectionLabel = TEAS7_SECTION_META.find(
+    (section) => section.code === data.sections[0]?.section,
+  )?.label;
+  const testLabel = session.filters.fullMock
+    ? "Full 4-Section TEAS Mock results"
+    : sectionLabel
+      ? `Timed ${sectionLabel} test results`
+      : "Timed test results";
   const accuracy = session.answeredCount
     ? Math.round((session.correctCount / session.answeredCount) * 100)
     : 0;
-  const isDiagnostic = session.mode === "DIAGNOSTIC";
-  const isPracticeTest = session.mode === "PRACTICE_TEST";
   const displayedSkills = data.diagnostic
     ? data.diagnostic.signals.map((skill) => ({
         ...skill,
@@ -43,7 +56,7 @@ export default async function PracticeSummaryPage({
           {isDiagnostic
             ? "Diagnostic results"
             : isPracticeTest
-              ? "Timed Math test results"
+              ? testLabel
               : "Session summary"}
         </p>
         <div className="mt-4 grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
@@ -93,6 +106,35 @@ export default async function PracticeSummaryPage({
             </Link>
           </section>
         )}
+
+      {(isPracticeTest || data.sections.length > 1) && (
+        <section className="mt-6 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:p-6">
+          <h2 className="font-serif text-2xl">By section</h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {data.sections.map(({ section, total, answered, correct }) => (
+              <li
+                key={section}
+                className="rounded-xl border border-[#d6ddd7] bg-[#edf3ef] p-4"
+              >
+                <h3 className="font-bold">
+                  {
+                    TEAS7_SECTION_META.find((entry) => entry.code === section)
+                      ?.label
+                  }
+                </h3>
+                <p className="mt-2 text-sm text-[#52676a]">
+                  {answered} of {total} answered
+                </p>
+                <p className="text-sm text-[#52676a]">
+                  {answered
+                    ? `${correct} of ${answered} correct`
+                    : "No answers to score"}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {isPracticeTest && data.pacing && (
         <section className="mt-6 rounded-2xl border border-[#d6ddd7] bg-[#edf3ef] p-6 shadow-sm">

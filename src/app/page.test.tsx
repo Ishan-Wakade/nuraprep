@@ -10,12 +10,12 @@ describe("Home", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /your tool to master the teas math section/i,
+        name: /prepare for all four sections of the teas 7/i,
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /uses adaptive learning to diagnose weak skills, explain every answer, and make practice as personalized as possible/i,
+        /build your skills with adaptive practice, reviewed questions, and explanations that help you learn from each answer/i,
       ),
     ).toBeInTheDocument();
     expect(
@@ -28,7 +28,7 @@ describe("Home", () => {
       container.querySelector(".roadmap-card a[href*='github.com']"),
     ).toHaveAttribute("href", "https://github.com/Ishan-Wakade/nuraprep");
     expect(
-      screen.getByRole("link", { name: /open math practice/i }),
+      screen.getByRole("link", { name: /open practice/i }),
     ).toHaveAttribute("href", "/practice");
     expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute(
       "href",
@@ -38,9 +38,15 @@ describe("Home", () => {
       "href",
       "/terms",
     );
+    expect(screen.getByRole("link", { name: "Security" })).toHaveAttribute(
+      "href",
+      "https://github.com/Ishan-Wakade/nuraprep/blob/main/SECURITY.md",
+    );
     expect(screen.queryByText(/one section, done carefully/i)).toBeNull();
     expect(
-      screen.getByText(/expanding to other sections/i),
+      screen.getByText(
+        /math practice is available now\. practice for reading, science, and english & language usage opens as reviewed questions are published/i,
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/honest score predictions using evidence/i),

@@ -8,7 +8,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { buildAdaptivePlanForLearner } from "@/data/adaptive";
-import { ensureLearnerProfile } from "@/data/practice";
+import {
+  visibleAttemptCondition,
+  ensureLearnerProfile,
+  getReviewQueue,
+} from "@/data/practice";
 import { buildPracticeTest } from "@/data/practice-test";
 import { getDatabase } from "@/db/client";
 import {
@@ -38,6 +42,8 @@ import {
 } from "@/lib/questions/validation";
 import { learnerSafePublicationCondition } from "@/lib/questions/publication";
 import {
+  timedTestCounts,
+  practiceSectionSchema,
   learnerQuestionReportSchema,
   practiceSessionFiltersSchema,
 } from "@/lib/practice/contracts";
@@ -57,11 +63,12 @@ const startSessionInputSchema = z.object({
   skillCode: z.string(),
   difficulty: z.string(),
   questionType: z.string(),
-  questionCount: z.string(),
+  questionCount: z.coerce.number().int().min(1).max(20),
   timingMode: z.string(),
 });
 
 const startAdaptiveInputSchema = z.object({
+  section: practiceSectionSchema.optional(),
   questionCount: z.coerce.number().int().min(1).max(10),
 });
 
@@ -81,6 +88,8 @@ export async function startPracticeSession(
   }
 
   const parsed = practiceSessionFiltersSchema.safeParse({
+    section: formData.get("section") ?? undefined,
+    reviewDue: formData.get("reviewDue") === "true",
     skillCode: raw.data.skillCode || undefined,
     difficulty: raw.data.difficulty || undefined,
     questionType: raw.data.questionType || undefined,
@@ -107,7 +116,14 @@ export async function startPracticeSession(
   const database = getDatabase();
   const learner = await ensureLearnerProfile(identity);
   const filters = parsed.data;
+  const dueIds = filters.reviewDue
+    ? (
+        await getReviewQueue(identity.subject, filters.section)
+      ).dueQuestionIds.slice(0, filters.questionCount)
+    : undefined;
   const conditions = [
+    dueIds ? inArray(questions.id, dueIds) : undefined,
+    filters.section ? eq(skills.section, filters.section) : undefined,
     isNull(questionPublications.retiredAt),
     eq(questions.lifecycle, "ACTIVE"),
     learnerSafePublicationCondition(),
@@ -140,35 +156,41 @@ export async function startPracticeSession(
     .orderBy(sql`random()`)
     .limit(200);
 
-  const priorAttempts = allCandidates.length
-    ? await database
-        .select({
-          questionId: questionVersions.questionId,
-          correct: attempts.correct,
-        })
-        .from(attempts)
-        .innerJoin(
-          practiceSessionItems,
-          eq(practiceSessionItems.id, attempts.sessionItemId),
-        )
-        .innerJoin(
-          practiceSessions,
-          eq(practiceSessions.id, practiceSessionItems.sessionId),
-        )
-        .innerJoin(
-          questionVersions,
-          eq(questionVersions.id, practiceSessionItems.questionVersionId),
-        )
-        .where(
-          and(
-            eq(practiceSessions.learnerId, learner.id),
-            inArray(
-              questionVersions.questionId,
-              allCandidates.map((candidate) => candidate.questionId),
+  if (dueIds)
+    allCandidates.sort(
+      (a, b) => dueIds.indexOf(a.questionId) - dueIds.indexOf(b.questionId),
+    );
+  const priorAttempts =
+    (filters.newOnly || filters.missedOnly) && allCandidates.length
+      ? await database
+          .select({
+            questionId: questionVersions.questionId,
+            correct: attempts.correct,
+          })
+          .from(attempts)
+          .innerJoin(
+            practiceSessionItems,
+            eq(practiceSessionItems.id, attempts.sessionItemId),
+          )
+          .innerJoin(
+            practiceSessions,
+            eq(practiceSessions.id, practiceSessionItems.sessionId),
+          )
+          .innerJoin(
+            questionVersions,
+            eq(questionVersions.id, practiceSessionItems.questionVersionId),
+          )
+          .where(
+            and(
+              eq(practiceSessions.learnerId, learner.id),
+              visibleAttemptCondition(),
+              inArray(
+                questionVersions.questionId,
+                allCandidates.map((candidate) => candidate.questionId),
+              ),
             ),
-          ),
-        )
-    : [];
+          )
+      : [];
   const attemptedIds = new Set(
     priorAttempts.map((attempt) => attempt.questionId),
   );
@@ -235,7 +257,7 @@ export async function startDiagnosticSession(
   _formData: FormData,
 ): Promise<PracticeActionState> {
   void _previousState;
-  void _formData;
+
   const identity = await requireLearner();
   const rateLimit = await enforceLearnerRateLimit(
     identity.subject,
@@ -244,6 +266,12 @@ export async function startDiagnosticSession(
   if (rateLimit) return rateLimit;
   const database = getDatabase();
   const learner = await ensureLearnerProfile(identity);
+  const choice = practiceSectionSchema
+    .optional()
+    .safeParse(_formData.get("section") ?? undefined);
+  if (!choice.success)
+    return { status: "error", message: "Choose a valid section." };
+  const section = choice.data;
   const candidates = await database
     .select({
       questionVersionId: questionVersions.id,
@@ -261,6 +289,7 @@ export async function startDiagnosticSession(
         isNull(questionPublications.retiredAt),
         eq(questions.lifecycle, "ACTIVE"),
         learnerSafePublicationCondition(),
+        section ? eq(skills.section, section) : undefined,
       ),
     )
     .orderBy(sql`random()`);
@@ -278,7 +307,7 @@ export async function startDiagnosticSession(
     return {
       status: "error",
       message:
-        "The diagnostic needs published questions across at least four Math skills. Review and publish more coverage first.",
+        "The diagnostic needs published questions across at least four skills. Review and publish more coverage first.",
     };
   }
 
@@ -291,6 +320,7 @@ export async function startDiagnosticSession(
         timingMode: "UNTIMED",
         requestedQuestionCount: selected.length,
         filters: {
+          section,
           questionCount: selected.length,
           timingMode: "UNTIMED",
           newOnly: false,
@@ -306,7 +336,7 @@ export async function startDiagnosticSession(
         questionVersionId: candidate.questionVersionId,
         position: index + 1,
         selectionReason:
-          "Diagnostic coverage sample: one current published item per available Math skill.",
+          "Diagnostic coverage sample: one current published item per available skill.",
       })),
     );
     return session.id;
@@ -346,6 +376,7 @@ export async function startAdaptiveSession(
   const plan = await buildAdaptivePlanForLearner(
     learner.id,
     parsed.data.questionCount,
+    parsed.data.section,
   );
   if (!plan.selected.length) {
     return {
@@ -364,6 +395,7 @@ export async function startAdaptiveSession(
         timingMode: "UNTIMED",
         requestedQuestionCount: parsed.data.questionCount,
         filters: {
+          section: parsed.data.section,
           questionCount: parsed.data.questionCount,
           timingMode: "UNTIMED",
           newOnly: false,
@@ -392,7 +424,7 @@ export async function startPracticeTestSession(
   _formData: FormData,
 ): Promise<PracticeActionState> {
   void _previousState;
-  void _formData;
+
   const identity = await requireLearner();
   const rateLimit = await enforceLearnerRateLimit(
     identity.subject,
@@ -409,11 +441,21 @@ export async function startPracticeTestSession(
 
   const database = getDatabase();
   const learner = await ensureLearnerProfile(identity);
-  const test = await buildPracticeTest(randomUUID());
+  const choice = z
+    .object({
+      section: practiceSectionSchema.optional(),
+      fullMock: z.literal("true").optional(),
+    })
+    .safeParse(Object.fromEntries(_formData));
+  if (!choice.success || (choice.data.fullMock && choice.data.section))
+    return { status: "error", message: "Choose one section or the full mock." };
+  const fullMock = choice.data.fullMock === "true";
+  const section = fullMock ? undefined : (choice.data.section ?? "MATH");
+  const test = await buildPracticeTest(randomUUID(), section ?? "FULL");
   if (!test) {
     return {
       status: "error",
-      message: "No verified Math exam specification is available.",
+      message: "No verified exam specification is available.",
     };
   }
   if (!test.assembly.ready) {
@@ -434,8 +476,10 @@ export async function startPracticeTestSession(
         learnerId: learner.id,
         mode: "PRACTICE_TEST",
         timingMode: "TIMED",
-        requestedQuestionCount: test.specification.totalQuestions,
+        requestedQuestionCount: timedTestCounts(section).requestedQuestionCount,
         filters: {
+          section,
+          fullMock,
           questionCount: test.specification.totalQuestions,
           timingMode: "TIMED",
           newOnly: false,
@@ -1039,6 +1083,7 @@ function describeSelection(
       ? filters.questionType.toLocaleLowerCase("en-US")
       : "mixed response formats",
   ];
+  if (filters.reviewDue) parts.push("due for review");
   if (filters.newOnly) parts.push("not attempted before");
   if (filters.missedOnly) parts.push("previously missed");
   return `Selected for ${parts.join(", ")}.`;

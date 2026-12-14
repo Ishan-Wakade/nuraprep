@@ -1,6 +1,29 @@
+import { useId } from "react";
+
 import type { QuestionStimulus as QuestionStimulusValue } from "@/lib/questions/contracts";
 
 type BarGraphStimulus = Extract<QuestionStimulusValue, { type: "graph" }>;
+type PassageStimulus = Extract<QuestionStimulusValue, { type: "passage" }>;
+type DiagramStimulus = Extract<
+  QuestionStimulusValue,
+  { type: "diagram_figure" }
+>;
+type InlineTextEditStimulus = Extract<
+  QuestionStimulusValue,
+  { type: "inline_text_edit" }
+>;
+
+const diagramKindLabels: Record<DiagramStimulus["kind"], string> = {
+  anatomy: "Anatomy",
+  chemistry: "Chemistry",
+  biology_process: "Biology process",
+  data_plot: "Data plot",
+};
+
+const stimulusPanel =
+  "mt-5 min-w-0 rounded-xl border border-[#d8ded9] bg-white p-3 wrap-anywhere sm:p-5";
+const stimulusBadge =
+  "rounded-full bg-[#edf3ef] px-2 py-1 text-xs font-semibold text-[#405b5e]";
 
 const chart = {
   width: 640,
@@ -22,8 +45,16 @@ export function QuestionStimulus({
     return <BarGraph stimulus={stimulus} />;
   }
 
-  if (stimulus.type !== "table") {
-    return null;
+  if (stimulus.type === "passage") {
+    return <Passage stimulus={stimulus} />;
+  }
+
+  if (stimulus.type === "diagram_figure") {
+    return <DiagramFigure stimulus={stimulus} />;
+  }
+
+  if (stimulus.type === "inline_text_edit") {
+    return <InlineTextEdit stimulus={stimulus} />;
   }
 
   return (
@@ -65,6 +96,155 @@ export function QuestionStimulus({
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function Passage({ stimulus }: { stimulus: PassageStimulus }) {
+  return (
+    <article aria-label={stimulus.title} className={stimulusPanel}>
+      <details open>
+        <summary className="min-h-6 cursor-pointer font-bold text-[#15383a]">
+          {stimulus.title}
+        </summary>
+        <div className="mt-4 max-w-prose space-y-4 text-sm leading-relaxed text-[#15383a]">
+          {stimulus.genre && (
+            <span className={stimulusBadge}>{stimulus.genre}</span>
+          )}
+          {stimulus.paragraphs.map((paragraph, index) => {
+            const quotes = (stimulus.highlightedSpans ?? [])
+              .filter((span) => span.paragraphId === paragraph.id)
+              .map((span) => span.quote);
+
+            return (
+              <p key={paragraph.id}>
+                <span className="mr-2 font-semibold text-[#405b5e]">
+                  {paragraph.label ?? `${index + 1}.`}
+                </span>{" "}
+                {highlightQuotes(paragraph.text, quotes)}
+              </p>
+            );
+          })}
+          {stimulus.authorNote && (
+            <p className="border-t border-[#d8ded9] pt-3 text-[#405b5e]">
+              <strong className="mr-1">Author note</strong>{" "}
+              {stimulus.authorNote}
+            </p>
+          )}
+        </div>
+      </details>
+    </article>
+  );
+}
+
+function highlightQuotes(text: string, quotes: string[]) {
+  const matches: { start: number; end: number }[] = [];
+  for (const quote of new Set(quotes)) {
+    if (!quote) continue;
+    let start = text.indexOf(quote);
+    while (start !== -1) {
+      matches.push({ start, end: start + quote.length });
+      start = text.indexOf(quote, start + 1);
+    }
+  }
+  matches.sort((a, b) => a.start - b.start);
+
+  const ranges: typeof matches = [];
+  for (const match of matches) {
+    const previous = ranges.at(-1);
+    if (previous && match.start < previous.end) {
+      previous.end = Math.max(previous.end, match.end);
+    } else {
+      ranges.push(match);
+    }
+  }
+
+  let cursor = 0;
+  const parts = ranges.flatMap(({ start, end }) => {
+    const prefix = text.slice(cursor, start);
+    cursor = end;
+    return [
+      prefix,
+      <mark key={start} className="bg-[#f8ebbd] text-[#15383a]">
+        {text.slice(start, end)}
+      </mark>,
+    ];
+  });
+  return [...parts, text.slice(cursor)];
+}
+
+function DiagramFigure({ stimulus }: { stimulus: DiagramStimulus }) {
+  const descriptionId = useId();
+
+  return (
+    <figure
+      aria-label={stimulus.title}
+      aria-describedby={descriptionId}
+      className={stimulusPanel}
+    >
+      <figcaption className="flex flex-wrap items-center gap-2">
+        <span className="font-bold text-[#15383a]">{stimulus.title}</span>
+        <span className={stimulusBadge}>
+          {diagramKindLabels[stimulus.kind]}
+        </span>
+      </figcaption>
+      <p
+        id={descriptionId}
+        className="mt-3 max-w-prose text-sm leading-relaxed text-[#405b5e]"
+      >
+        {stimulus.accessibleDescription}
+      </p>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        {stimulus.labels.map((label) => (
+          <li
+            key={label.id}
+            className="rounded-lg border border-[#d8ded9] bg-[#edf3ef] p-3 text-sm text-[#15383a]"
+          >
+            <span className="font-semibold">{label.text}</span>
+            {label.detail && <p className="mt-1">{label.detail}</p>}
+          </li>
+        ))}
+      </ul>
+      {!!stimulus.rows?.length && (
+        <table className="mt-4 w-full table-fixed border-collapse text-left text-sm text-[#15383a]">
+          <caption className="sr-only">{stimulus.title} data</caption>
+          <tbody>
+            {stimulus.rows.map((row, index) => (
+              <tr key={index}>
+                <th
+                  scope="row"
+                  className="w-2/5 border border-[#d8ded9] bg-[#edf3ef] px-3 py-2"
+                >
+                  {row.key}
+                </th>
+                <td className="border border-[#d8ded9] px-3 py-2">
+                  {row.value}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </figure>
+  );
+}
+
+function InlineTextEdit({ stimulus }: { stimulus: InlineTextEditStimulus }) {
+  return (
+    <div role="region" aria-label="Sentence excerpt" className={stimulusPanel}>
+      {stimulus.sentenceLabel && (
+        <p className="mb-2 text-sm font-semibold text-[#405b5e]">
+          {stimulus.sentenceLabel}
+        </p>
+      )}
+      <p className="max-w-prose whitespace-pre-wrap leading-relaxed text-[#15383a]">
+        {stimulus.contextBefore}
+        <mark className="bg-[#f8ebbd] text-[#15383a] underline decoration-2 underline-offset-4">
+          {stimulus.underlinedSpan}
+        </mark>
+        <span className="sr-only"> (underlined portion)</span>
+        {stimulus.contextAfter}
+      </p>
     </div>
   );
 }
