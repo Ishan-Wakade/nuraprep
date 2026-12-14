@@ -66,3 +66,39 @@ variable "monthly_budget_usd" {
     error_message = "monthly_budget_usd must be between 1 and 5."
   }
 }
+
+variable "ecr_max_image_count" {
+  description = "Newest images to keep per repository."
+  type        = number
+  default     = 1
+  nullable    = false
+
+  validation {
+    condition     = contains([1, 2, 3], var.ecr_max_image_count)
+    error_message = "Keep 1, 2 or 3 images per repository."
+  }
+}
+
+variable "cloudfront_enabled" {
+  type     = bool
+  default  = false
+  nullable = false
+}
+
+variable "maintenance_schedule_enabled" {
+  type     = bool
+  default  = false
+  nullable = false
+}
+
+variable "maintenance_image_uri" {
+  description = "Digest-pinned worker image that reads NURAPREP_RUNTIME_PARAMETER from SSM."
+  type        = string
+  default     = null
+  nullable    = true
+
+  validation {
+    condition     = var.maintenance_image_uri == null || can(regex("^[^@[:space:]]+@sha256:[a-f0-9]{64}$", var.maintenance_image_uri))
+    error_message = "maintenance_image_uri must be null or pinned by sha256 digest."
+  }
+}

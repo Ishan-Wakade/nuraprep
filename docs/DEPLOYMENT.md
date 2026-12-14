@@ -118,13 +118,19 @@ docker run --rm \
 
 ## Lowest-idle-cost AWS mirror: deployed and verified
 
-[`infra/serverless`](../infra/serverless) packages the Next.js 16 standalone server with AWS's Lambda Web Adapter, retains Neon PostgreSQL, and exposes a generated Lambda Function URL. Provisioned and reserved concurrency are disabled; the new account's regional quota of 10 is the current hard ceiling because AWS requires all 10 executions to remain unreserved. The runtime role reads one exact SSM SecureString; Terraform state contains no database, authentication, or OAuth secret. ECR retains three immutable scanned images, CloudWatch logs expire after seven days, and an optional account budget defaults to $1.
+[`infra/serverless`](../infra/serverless) packages the Next.js 16 standalone server with AWS's Lambda Web Adapter, retains Neon PostgreSQL, and exposes a generated Lambda Function URL. Provisioned and reserved concurrency are disabled; the new account's regional quota of 10 is the current hard ceiling because AWS requires all 10 executions to remain unreserved. The runtime role reads one exact SSM SecureString; Terraform state contains no database, authentication, or OAuth secret. The Terraform default retains one immutable scanned image per ECR repository, CloudWatch logs expire after seven days, and an optional account budget defaults to $1.
 
 This route avoids the NAT Gateway, Application Load Balancer, Fargate, and RDS resources that create the commercial design's material idle bill. It is still usage-priced. At deployment time, the AWS Free account plan prevented charges and the private ECR footprint remained below its 500 MB introductory allowance; an upgrade to a paid plan or future usage beyond allowances changes that risk. Budget notifications lag and do not stop resources. The AWS-generated URL is adequate for a portfolio mirror, so a domain is not required.
 
 AWS Amplify is intentionally not used for this mirror because its current managed SSR documentation supports Next.js only through version 15, while NuraPrep uses Next.js 16. The Lambda Web Adapter is maintained by AWS and runs ordinary HTTP applications without replacing Next.js routing.
 
 The applied mirror uses a single-platform `linux/amd64` distroless image pinned by digest. Its September 14, 2026 ECR enhanced scan completed with no reported findings; that is point-in-time evidence, not a guarantee about future vulnerability data. Live checks proved database-aware health, public rendering, protected practice, and a complete Google OAuth round trip. The Lambda policy contains only AWS's two Function URL statements, runtime IAM reads one exact SSM parameter, and the application secret values remain outside Terraform state. The two-pass release procedure is documented in [`infra/serverless/README.md`](../infra/serverless/README.md).
+
+### Serverless options and GitHub OIDC releases
+
+Enable `cloudfront_enabled` with the app to use CloudFront's Always Free allowance. Set the build origin, runtime origin and OAuth callback to match `cloudfront_url`. Only Next.js static assets and the icon are cached. SSR, authentication and webhook requests bypass caching. Keep `ecr_max_image_count=1` and monitor combined storage against the introductory 500 MB allowance. A permanent $0 bill is not guaranteed.
+
+After [bootstrap and OIDC setup](../infra/serverless/README.md#github-actions-deployment-via-oidc), dispatch **Deploy AWS serverless** on main or enable main pushes with `AWS_SERVERLESS_DEPLOY_ENABLED=true`. The workflow pushes a commit-tagged image, optionally runs migrations with `DIRECT_URL`, deploys by digest and checks for HTTP 200 at `/api/health`. The optional 15-minute schedule requires a separate SSM-compatible worker. Enable `AWS_MAINTENANCE_DEPLOY_ENABLED` only after provisioning it and setting `AWS_MAINTENANCE_IMAGE_URI`.
 
 ## Commercial AWS infrastructure: validated, not applied
 

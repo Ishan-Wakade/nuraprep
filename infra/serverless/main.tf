@@ -34,6 +34,16 @@ locals {
 resource "terraform_data" "guardrails" {
   lifecycle {
     precondition {
+      condition     = !var.cloudfront_enabled || var.deployment_enabled
+      error_message = "CloudFront requires deployment_enabled."
+    }
+
+    precondition {
+      condition     = !var.maintenance_schedule_enabled || (var.deployment_enabled && var.maintenance_image_uri != null)
+      error_message = "Scheduled maintenance requires deployment_enabled and a digest-pinned maintenance_image_uri."
+    }
+
+    precondition {
       condition     = !var.deployment_enabled || var.app_image_uri != null
       error_message = "deployment_enabled requires a digest-pinned app_image_uri."
     }
@@ -64,11 +74,11 @@ resource "aws_ecr_lifecycle_policy" "app" {
     rules = [
       {
         rulePriority = 1
-        description  = "Retain only the three newest release images"
+        description  = "Retain only the configured number of newest release images"
         selection = {
           tagStatus   = "any"
           countType   = "imageCountMoreThan"
-          countNumber = 3
+          countNumber = var.ecr_max_image_count
         }
         action = { type = "expire" }
       }
@@ -215,4 +225,101 @@ output "application_url" {
 output "runtime_parameter_name" {
   description = "Create this exact SecureString outside Terraform so no secret enters state."
   value       = var.runtime_parameter_name
+}
+
+locals {
+  all_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+  caching_disabled       = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
+  all_viewer_except_host = "b689b0a8-53d0-40ab-baf2-68738e2966ac"
+}
+
+# Lambda needs its origin Host, but Next.js checks Server Action origins
+# against the viewer host. Overwrite any client-supplied forwarded value.
+resource "aws_cloudfront_function" "viewer_host" {
+  count   = var.cloudfront_enabled && var.deployment_enabled ? 1 : 0
+  name    = "${local.name}-viewer-host"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = <<-JS
+    function handler(event) {
+      var request = event.request;
+      request.headers['x-forwarded-host'] = { value: request.headers.host.value };
+      return request;
+    }
+  JS
+}
+
+resource "aws_cloudfront_distribution" "app" {
+  count        = var.cloudfront_enabled && var.deployment_enabled ? 1 : 0
+  enabled      = true
+  price_class  = "PriceClass_100"
+  http_version = "http2and3"
+
+  origin {
+    origin_id   = local.name
+    domain_name = trimsuffix(replace(aws_lambda_function_url.app[0].function_url, "https://", ""), "/")
+
+    custom_origin_config {
+      http_port              = 80
+      https_port             = 443
+      origin_protocol_policy = "https-only"
+      origin_ssl_protocols   = ["TLSv1.2"]
+    }
+  }
+
+  default_cache_behavior {
+    target_origin_id         = local.name
+    viewer_protocol_policy   = "redirect-to-https"
+    allowed_methods          = local.all_methods
+    cached_methods           = ["GET", "HEAD"]
+    cache_policy_id          = local.caching_disabled
+    origin_request_policy_id = local.all_viewer_except_host
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.viewer_host[0].arn
+    }
+  }
+
+  ordered_cache_behavior {
+    path_pattern             = "/api/*"
+    target_origin_id         = local.name
+    viewer_protocol_policy   = "redirect-to-https"
+    allowed_methods          = local.all_methods
+    cached_methods           = ["GET", "HEAD"]
+    cache_policy_id          = local.caching_disabled
+    origin_request_policy_id = local.all_viewer_except_host
+
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.viewer_host[0].arn
+    }
+  }
+
+  dynamic "ordered_cache_behavior" {
+    for_each = ["/_next/static/*", "/icon.svg"]
+    content {
+      path_pattern           = ordered_cache_behavior.value
+      target_origin_id       = local.name
+      viewer_protocol_policy = "redirect-to-https"
+      allowed_methods        = ["GET", "HEAD"]
+      cached_methods         = ["GET", "HEAD"]
+      cache_policy_id        = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+      compress               = true
+    }
+  }
+
+  restrictions {
+    geo_restriction {
+      restriction_type = "none"
+    }
+  }
+
+  viewer_certificate {
+    cloudfront_default_certificate = true
+  }
+}
+
+output "cloudfront_url" {
+  value = var.cloudfront_enabled && var.deployment_enabled ? "https://${aws_cloudfront_distribution.app[0].domain_name}" : null
 }
