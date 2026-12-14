@@ -55,6 +55,32 @@ export default async function PracticeSetupPage({
           </p>
 
           <SectionTabs path="/practice" section={section} />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-[#d6ddd7] bg-[#fffdf8] p-3.5 shadow-sm">
+              <span className="block text-[11px] font-bold tracking-wide text-[#405b5e] uppercase">
+                Published items
+              </span>
+              <strong className="mt-1 block font-serif text-2xl text-[#15383a]">
+                {data.totalAvailable}
+              </strong>
+            </div>
+            <div className="rounded-xl border border-[#d6ddd7] bg-[#fffdf8] p-3.5 shadow-sm">
+              <span className="block text-[11px] font-bold tracking-wide text-[#405b5e] uppercase">
+                Covered skills
+              </span>
+              <strong className="mt-1 block font-serif text-2xl text-[#15383a]">
+                {data.availability.length}
+              </strong>
+            </div>
+            <div className="col-span-2 rounded-xl border border-[#d6ddd7] bg-[#fffdf8] p-3.5 shadow-sm sm:col-span-1">
+              <span className="block text-[11px] font-bold tracking-wide text-[#405b5e] uppercase">
+                Due for review
+              </span>
+              <strong className="mt-1 block font-serif text-2xl text-[#116b65]">
+                {queue.dueQuestionIds.length}
+              </strong>
+            </div>
+          </div>
           <EntitlementBanner entitlements={entitlements} />
 
           <Link

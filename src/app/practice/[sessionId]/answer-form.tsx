@@ -29,13 +29,82 @@ export function AnswerForm({
     submitPracticeAnswer,
     initialState,
   );
+  const formRef = useRef<HTMLFormElement>(null);
   const startedAt = useRef<number | null>(null);
   const elapsedInput = useRef<HTMLInputElement>(null);
   const [orderedChoices, setOrderedChoices] = useState(choices ?? []);
+  const [eliminatedIds, setEliminatedIds] = useState<string[]>([]);
+  const [showShortcuts, setShowShortcuts] = useState(false);
 
   useEffect(() => {
     startedAt.current = Date.now();
   }, []);
+
+  useEffect(() => {
+    if (
+      questionType !== "SINGLE_CHOICE" &&
+      questionType !== "MULTIPLE_SELECT"
+    ) {
+      return;
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest('[data-teas-calculator="true"]') ||
+        target?.tagName === "INPUT" ||
+        target?.tagName === "TEXTAREA" ||
+        target?.tagName === "SELECT"
+      ) {
+        if (
+          event.key === "Enter" &&
+          event.shiftKey &&
+          formRef.current &&
+          target?.closest("form") === formRef.current
+        ) {
+          event.preventDefault();
+          formRef.current.requestSubmit();
+        }
+        return;
+      }
+
+      if (event.key === "Enter" && event.shiftKey && formRef.current) {
+        event.preventDefault();
+        formRef.current.requestSubmit();
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      const map: Record<string, number> = {
+        a: 0,
+        b: 1,
+        c: 2,
+        d: 3,
+        "1": 0,
+        "2": 1,
+        "3": 2,
+        "4": 3,
+      };
+      const index = map[key];
+      if (index === undefined || !choices?.[index] || !formRef.current) return;
+      const input = formRef.current.querySelector<HTMLInputElement>(
+        `input[name="choiceId"][value="${CSS.escape(choices[index].id)}"]`,
+      );
+      if (!input) return;
+      event.preventDefault();
+      input.click();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [choices, questionType]);
+
+  function toggleEliminated(choiceId: string) {
+    setEliminatedIds((current) =>
+      current.includes(choiceId)
+        ? current.filter((id) => id !== choiceId)
+        : [...current, choiceId],
+    );
+  }
 
   function prepareSubmission() {
     if (elapsedInput.current) {
@@ -55,8 +124,16 @@ export function AnswerForm({
     });
   }
 
+  const supportsElimination =
+    questionType === "SINGLE_CHOICE" || questionType === "MULTIPLE_SELECT";
+
   return (
-    <form action={action} onSubmit={prepareSubmission} className="mt-7">
+    <form
+      ref={formRef}
+      action={action}
+      onSubmit={prepareSubmission}
+      className="mt-7"
+    >
       <input type="hidden" name="sessionId" value={sessionId} />
       <input type="hidden" name="sessionItemId" value={sessionItemId} />
       <input
@@ -65,6 +142,33 @@ export function AnswerForm({
         name="elapsedMilliseconds"
         defaultValue="0"
       />
+
+      {supportsElimination && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#405b5e]">
+          <span>
+            Use <strong>Cross out</strong> to rule out distractors without
+            locking your choice.
+          </span>
+          <button
+            type="button"
+            aria-expanded={showShortcuts}
+            onClick={() => setShowShortcuts((value) => !value)}
+            className="rounded-lg border border-[#cad5ce] bg-[#f7faf8] px-2.5 py-1 font-semibold text-[#116b65] hover:border-[#116b65]"
+          >
+            {showShortcuts ? "Hide shortcuts" : "Shortcuts"}
+          </button>
+        </div>
+      )}
+
+      {showShortcuts && supportsElimination && (
+        <p className="mb-3 rounded-lg border border-[#d4ddd7] bg-[#f7faf8] px-3 py-2 text-xs text-[#405b5e]">
+          Press <kbd className="font-mono font-bold">A</kbd>–
+          <kbd className="font-mono font-bold">D</kbd> or{" "}
+          <kbd className="font-mono font-bold">1</kbd>–
+          <kbd className="font-mono font-bold">4</kbd> to select an answer, and{" "}
+          <kbd className="font-mono font-bold">Shift+Enter</kbd> to submit.
+        </p>
+      )}
 
       {questionType === "SINGLE_CHOICE" && (
         <fieldset>
@@ -76,6 +180,8 @@ export function AnswerForm({
                 choice={choice}
                 displayLabel={getAnswerChoiceDisplayLabel(index)}
                 type="radio"
+                eliminated={eliminatedIds.includes(choice.id)}
+                onToggleEliminate={() => toggleEliminated(choice.id)}
               />
             ))}
           </div>
@@ -84,7 +190,7 @@ export function AnswerForm({
 
       {questionType === "MULTIPLE_SELECT" && (
         <fieldset>
-          <legend className="mb-3 text-xs font-semibold text-[#52676a]">
+          <legend className="mb-3 text-xs font-semibold text-[#405b5e]">
             Select every answer that applies.
           </legend>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -94,6 +200,8 @@ export function AnswerForm({
                 choice={choice}
                 displayLabel={getAnswerChoiceDisplayLabel(index)}
                 type="checkbox"
+                eliminated={eliminatedIds.includes(choice.id)}
+                onToggleEliminate={() => toggleEliminated(choice.id)}
               />
             ))}
           </div>
@@ -210,23 +318,56 @@ function ChoiceControl({
   choice,
   displayLabel,
   type,
+  eliminated,
+  onToggleEliminate,
 }: {
   choice: QuestionChoice;
   displayLabel: string;
   type: "radio" | "checkbox";
+  eliminated: boolean;
+  onToggleEliminate: () => void;
 }) {
   return (
-    <label className="group flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border border-[#d4ddd7] bg-white px-4 py-3 has-checked:border-[#116b65] has-checked:bg-[#edf6f2]">
-      <input
-        type={type}
-        name="choiceId"
-        value={choice.id}
-        className="h-4 w-4 accent-[#116b65]"
-      />
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#edf1ee] text-xs font-bold text-[#47615f] group-has-checked:bg-[#116b65] group-has-checked:text-white">
-        {displayLabel}
-      </span>
-      <span className="text-sm leading-6">{choice.content}</span>
-    </label>
+    <div
+      className={`flex min-h-16 items-stretch gap-2 rounded-xl border bg-white p-1.5 transition ${
+        eliminated ? "border-[#dce2dd] bg-[#f7f7f4]" : "border-[#d4ddd7]"
+      }`}
+    >
+      <label className="group flex flex-1 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 has-checked:bg-[#edf6f2]">
+        <input
+          type={type}
+          name="choiceId"
+          value={choice.id}
+          className="h-4 w-4 shrink-0 accent-[#116b65]"
+        />
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#edf1ee] text-xs font-bold text-[#47615f] group-has-checked:bg-[#116b65] group-has-checked:text-white">
+          {displayLabel}
+        </span>
+        <span
+          className={`min-w-0 flex-1 text-sm leading-6 ${
+            eliminated ? "line-through opacity-55" : ""
+          }`}
+        >
+          {choice.content}
+        </span>
+      </label>
+      <button
+        type="button"
+        onClick={onToggleEliminate}
+        aria-pressed={eliminated}
+        aria-label={
+          eliminated
+            ? `Restore option ${displayLabel}`
+            : `Cross out option ${displayLabel}`
+        }
+        className={`shrink-0 self-center rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition ${
+          eliminated
+            ? "border-[#116b65] bg-[#e8f2ee] text-[#116b65]"
+            : "border-[#d4ddd7] bg-[#f8faf8] text-[#405b5e] hover:border-[#9fc9bd]"
+        }`}
+      >
+        {eliminated ? "Restore" : "Cross out"}
+      </button>
+    </div>
   );
 }

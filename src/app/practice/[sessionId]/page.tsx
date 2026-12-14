@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { TeasCalculator } from "@/components/practice/TeasCalculator";
 import { QuestionStimulus } from "@/components/question-stimulus";
 import { getPracticeSessionView } from "@/data/practice";
 import { TEAS7_SECTION_META } from "@/lib/practice/contracts";
@@ -40,6 +41,13 @@ export default async function PracticeSessionPage({
   const isFullMock = isPracticeTest && session.filters.fullMock === true;
   const hidesCorrectness = isPracticeTest && session.status === "IN_PROGRESS";
   const isLast = question.position === session.actualQuestionCount;
+  const isPassageSplit = question.stimulus?.type === "passage";
+  const completionPercent = Math.min(
+    100,
+    Math.round(
+      (session.answeredCount / Math.max(1, session.actualQuestionCount)) * 100,
+    ),
+  );
   const sessionLabel =
     session.mode === "DIAGNOSTIC"
       ? `${sectionLabel} diagnostic`
@@ -130,6 +138,33 @@ export default async function PracticeSessionPage({
         <div className="mt-6">{questionProgress}</div>
       )}
 
+      <div className="mt-4 rounded-xl border border-[#d6ddd7] bg-[#fffdf8] px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#405b5e]">
+          <span>
+            Session progress: {session.answeredCount} of{" "}
+            {session.actualQuestionCount} answered ({completionPercent}%)
+          </span>
+          <span>
+            {question.section === "MATH"
+              ? "Math rule: 4-function calculator enabled"
+              : `${sectionLabel} rule: no calculator allowed`}
+          </span>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Session completion"
+          aria-valuenow={completionPercent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="mt-2 h-2 overflow-hidden rounded-full bg-[#e6ece7]"
+        >
+          <div
+            className="h-full rounded-full bg-[#116b65] transition-all"
+            style={{ width: `${completionPercent}%` }}
+          />
+        </div>
+      </div>
+
       {session.mode === "PRACTICE_TEST" && session.status === "IN_PROGRESS" && (
         <PracticeTestControls
           sessionId={session.id}
@@ -141,7 +176,7 @@ export default async function PracticeSessionPage({
       )}
 
       <section className="mt-6 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-wrap gap-2 text-[11px] font-bold tracking-wide uppercase">
             <Badge>{sectionLabel}</Badge>
             <Badge>{question.skillTitle}</Badge>
@@ -150,71 +185,94 @@ export default async function PracticeSessionPage({
               <Badge>Calculator {label(question.calculatorPolicy)}</Badge>
             )}
           </div>
-          <span className="text-xs text-[#52676a]">
-            Internal target: {question.estimatedSeconds} sec
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-xs text-[#405b5e]">
+              Internal target: {question.estimatedSeconds} sec
+            </span>
+            {question.section === "MATH" && <TeasCalculator />}
+          </div>
         </div>
 
-        <h2 className="mt-6 max-w-3xl text-xl font-semibold leading-8 sm:text-2xl sm:leading-9">
-          {question.prompt}
-        </h2>
-        <QuestionStimulus stimulus={question.stimulus} />
+        <div
+          className={
+            isPassageSplit
+              ? "mt-6 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start lg:gap-8"
+              : ""
+          }
+        >
+          {isPassageSplit && (
+            <div className="min-w-0 lg:sticky lg:top-6 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto">
+              <QuestionStimulus stimulus={question.stimulus} />
+            </div>
+          )}
 
-        {session.mode === "ADAPTIVE" && (
-          <details
-            open
-            className="mt-5 rounded-xl border border-[#d6ddd7] bg-[#edf3ef] p-4 text-xs leading-5 text-[#52676a]"
-          >
-            <summary className="cursor-pointer font-bold text-[#116b65]">
-              Why this question?
-            </summary>
-            <p className="mt-2">{question.selectionReason}</p>
-          </details>
-        )}
-
-        {question.feedback ? (
-          <Feedback
-            feedback={question.feedback}
-            choices={question.choices ?? []}
-            skillTitle={question.skillTitle}
-            learningObjective={question.learningObjective}
-            questionVersionId={question.versionId}
-            reflectionPrompt={question.tutor?.reflectionPrompt ?? null}
-          />
-        ) : session.mode === "PRACTICE_TEST" && question.answered ? (
-          <div className="mt-7 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-950">
-            Answer saved. Correctness and explanations stay hidden until the
-            test is submitted.
-          </div>
-        ) : session.status === "IN_PROGRESS" ? (
-          <>
-            {question.tutor && session.mode !== "PRACTICE_TEST" && (
-              <TutorPanel
-                sessionId={session.id}
-                sessionItemId={question.itemId}
-                revealedSteps={question.tutor.revealedSteps}
-                remainingSteps={question.tutor.remainingSteps}
-              />
+          <div className="min-w-0">
+            <h2
+              className={`${isPassageSplit ? "" : "mt-6 "}max-w-3xl text-xl font-semibold leading-8 sm:text-2xl sm:leading-9`}
+            >
+              {question.prompt}
+            </h2>
+            {!isPassageSplit && (
+              <QuestionStimulus stimulus={question.stimulus} />
             )}
-            <AnswerForm
-              sessionId={session.id}
-              sessionItemId={question.itemId}
-              questionType={question.questionType}
-              choices={question.choices ?? null}
-              unitRequired={question.unitRequired}
-              submitLabel={
-                session.mode === "PRACTICE_TEST"
-                  ? "Save answer and continue"
-                  : "Check answer"
-              }
-            />
-          </>
-        ) : (
-          <div className="mt-7 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-            This session has ended. Review the session summary for your saved
-            results.
+
+            {session.mode === "ADAPTIVE" && (
+              <details
+                open
+                className="mt-5 rounded-xl border border-[#d6ddd7] bg-[#edf3ef] p-4 text-xs leading-5 text-[#52676a]"
+              >
+                <summary className="cursor-pointer font-bold text-[#116b65]">
+                  Why this question?
+                </summary>
+                <p className="mt-2">{question.selectionReason}</p>
+              </details>
+            )}
+
+            {question.feedback ? (
+              <Feedback
+                feedback={question.feedback}
+                choices={question.choices ?? []}
+                skillTitle={question.skillTitle}
+                learningObjective={question.learningObjective}
+                questionVersionId={question.versionId}
+                reflectionPrompt={question.tutor?.reflectionPrompt ?? null}
+              />
+            ) : session.mode === "PRACTICE_TEST" && question.answered ? (
+              <div className="mt-7 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-950">
+                Answer saved. Correctness and explanations stay hidden until the
+                test is submitted.
+              </div>
+            ) : session.status === "IN_PROGRESS" ? (
+              <>
+                {question.tutor && session.mode !== "PRACTICE_TEST" && (
+                  <TutorPanel
+                    sessionId={session.id}
+                    sessionItemId={question.itemId}
+                    revealedSteps={question.tutor.revealedSteps}
+                    remainingSteps={question.tutor.remainingSteps}
+                  />
+                )}
+                <AnswerForm
+                  sessionId={session.id}
+                  sessionItemId={question.itemId}
+                  questionType={question.questionType}
+                  choices={question.choices ?? null}
+                  unitRequired={question.unitRequired}
+                  submitLabel={
+                    session.mode === "PRACTICE_TEST"
+                      ? "Save answer and continue"
+                      : "Check answer"
+                  }
+                />
+              </>
+            ) : (
+              <div className="mt-7 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+                This session has ended. Review the session summary for your
+                saved results.
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </section>
 
       {question.feedback && (

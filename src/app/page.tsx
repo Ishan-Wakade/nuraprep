@@ -1,5 +1,50 @@
 import Link from "next/link";
 
+import { SectionPreviewShowcase } from "@/components/marketing/SectionPreviewShowcase";
+
+const teBlueprintSections = [
+  {
+    code: "READING",
+    label: "Reading",
+    questions: 45,
+    minutes: 55,
+    activeBank: 360,
+    calculator: "Not allowed",
+    summary:
+      "Key ideas, craft and structure, evaluating claims, and synthesizing clinical & informational passages.",
+  },
+  {
+    code: "MATH",
+    label: "Mathematics",
+    questions: 38,
+    minutes: 57,
+    activeBank: 470,
+    calculator: "4-function enabled",
+    summary:
+      "Fractions, percentages, ratios, dosage conversions, linear equations, geometry, and data interpretation.",
+  },
+  {
+    code: "SCIENCE",
+    label: "Science",
+    questions: 50,
+    minutes: 60,
+    activeBank: 489,
+    calculator: "Not allowed",
+    summary:
+      "Human anatomy & physiology, cell & molecular biology, chemistry, solutions/pH, and scientific reasoning.",
+  },
+  {
+    code: "ENGLISH_LANGUAGE_USAGE",
+    label: "English & Language Usage",
+    questions: 37,
+    minutes: 37,
+    activeBank: 385,
+    calculator: "Not allowed",
+    summary:
+      "Standard conventions, clause punctuation, grammar agreement, medical word parts, and formal clarity.",
+  },
+] as const;
+
 const principles = [
   {
     number: "01",
@@ -111,84 +156,11 @@ export default function Home() {
           </div>
 
           <div
-            className="preview-wrap"
+            className="preview-wrap min-w-0"
             aria-label="Illustrative NuraPrep dashboard preview"
           >
             <div className="preview-glow" />
-            <div className="preview-card">
-              <div className="preview-topbar">
-                <div>
-                  <span className="preview-kicker">Illustrative preview</span>
-                  <h2>Your TEAS study plan</h2>
-                </div>
-                <div className="avatar" aria-label="Example learner initials">
-                  IW
-                </div>
-              </div>
-              <div className="readiness-card">
-                <div className="readiness-copy">
-                  <span>Learning readiness</span>
-                  <strong>Building foundations</strong>
-                  <small>Example state · not an ATI score</small>
-                </div>
-                <div className="ring" aria-hidden="true">
-                  <span>68</span>
-                </div>
-              </div>
-              <div className="focus-heading">
-                <div>
-                  <span>Recommended focus</span>
-                  <strong>Fractions & percentages</strong>
-                </div>
-                <span className="time-pill">12 min</span>
-              </div>
-              <div className="skill-list">
-                <div className="skill-row">
-                  <span className="skill-icon fraction" aria-hidden="true">
-                    ¾
-                  </span>
-                  <div>
-                    <strong>Convert between forms</strong>
-                    <span>3 focused questions</span>
-                  </div>
-                  <span className="row-arrow" aria-hidden="true">
-                    →
-                  </span>
-                </div>
-                <div className="skill-row">
-                  <span className="skill-icon percent" aria-hidden="true">
-                    %
-                  </span>
-                  <div>
-                    <strong>Percent change</strong>
-                    <span>Review one misconception</span>
-                  </div>
-                  <span className="row-arrow" aria-hidden="true">
-                    →
-                  </span>
-                </div>
-              </div>
-              <div className="preview-footer">
-                <span>
-                  <i /> Review due today
-                </span>
-                <strong>2 skills</strong>
-              </div>
-            </div>
-            <div className="mini-card mini-card-top">
-              <span className="mini-icon">✓</span>
-              <div>
-                <strong>Answer verified</strong>
-                <span>Checked step by step</span>
-              </div>
-            </div>
-            <div className="mini-card mini-card-bottom">
-              <span className="mini-icon warm">↗</span>
-              <div>
-                <strong>Clear next step</strong>
-                <span>Chosen from skill evidence</span>
-              </div>
-            </div>
+            <SectionPreviewShowcase />
           </div>
         </div>
       </section>
@@ -329,6 +301,10 @@ export default function Home() {
               Practice Reading, Math, Science, and English &amp; Language Usage
               with reviewed questions and worked explanations.
             </p>
+            <p className="mt-3 text-sm font-semibold text-[#116b65]">
+              Full 170-question, 209-minute TEAS 7 blueprint · 1,704 verified
+              questions across all 42 skills
+            </p>
           </div>
           <div
             className="topic-cloud"
@@ -343,6 +319,40 @@ export default function Home() {
               </span>
             ))}
           </div>
+        </div>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {teBlueprintSections.map((item) => (
+            <article
+              key={item.code}
+              className="flex flex-col justify-between rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-[11px] font-bold tracking-wider text-[#116b65] uppercase">
+                  <span>
+                    {item.questions} Qs · {item.minutes} min
+                  </span>
+                  <span className="rounded-full bg-[#e8f2ee] px-2.5 py-0.5 text-[#123136]">
+                    {item.activeBank} active
+                  </span>
+                </div>
+                <h3 className="mt-3 font-serif text-xl text-[#123136]">
+                  {item.label}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-[#405b5e]">
+                  {item.summary}
+                </p>
+              </div>
+              <div className="mt-4 flex items-center justify-between border-t border-[#e7ece8] pt-3 text-xs font-semibold text-[#405b5e]">
+                <span>Calculator: {item.calculator}</span>
+                <Link
+                  href={`/practice?section=${item.code}`}
+                  className="text-[#116b65] underline"
+                >
+                  Practice →
+                </Link>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
