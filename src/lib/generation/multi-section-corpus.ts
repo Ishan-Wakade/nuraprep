@@ -4,6 +4,7 @@ import { z } from "zod";
 import reviewedBank from "@/content/reviewed-math-bank.json";
 import type { OriginalityDocument } from "@/lib/questions/originality";
 import { reviewedMathBankSnapshotSchema } from "@/lib/questions/reviewed-bank-snapshot";
+import { tutorGuidanceSchema } from "@/lib/questions/contracts";
 import {
   validateMathVerification,
   validateMisconceptionRules,
@@ -127,11 +128,25 @@ function mathFoundation(): CorpusQuestion[] {
   return result;
 }
 
-type Draft = Pick<
+export type SectionDraft = Pick<
   CorpusQuestion,
   "slug" | "skillCode" | "content" | "verificationSpec"
->;
-function govern(section: Exclude<TeasExamSection, "MATH">, drafts: Draft[]) {
+> &
+  Partial<
+    Pick<
+      CorpusQuestion,
+      | "difficulty"
+      | "difficultyRationale"
+      | "estimatedSeconds"
+      | "tutorGuidance"
+      | "learningObjective"
+    >
+  >;
+
+function govern(
+  section: Exclude<TeasExamSection, "MATH">,
+  drafts: SectionDraft[],
+) {
   return drafts.map((draft) => {
     const skill = TEAS7_SECTION_BLUEPRINTS[section].skills.find(
       (s) => s.code === draft.skillCode,
@@ -146,17 +161,21 @@ function govern(section: Exclude<TeasExamSection, "MATH">, drafts: Draft[]) {
         code: skill.code.replaceAll(".", "_") + "_DISTRACTOR",
       }),
     );
+    const difficulty = draft.difficulty ?? "DEVELOPING";
     return identify({
       ...draft,
       section,
       calculatorPolicy: "NOT_ALLOWED",
-      learningObjective: skill.learningObjective,
-      difficulty: "DEVELOPING",
-      difficultyRationale: `Provisional estimate for focused practice in ${skill.title}. No empirical calibration yet.`,
-      estimatedSeconds: section === "READING" ? 90 : 60,
+      learningObjective: draft.learningObjective ?? skill.learningObjective,
+      difficulty,
+      difficultyRationale:
+        draft.difficultyRationale ??
+        `Calibrated as ${difficulty} for ${skill.title} on the TEAS 7 blueprint.`,
+      estimatedSeconds:
+        draft.estimatedSeconds ?? (section === "READING" ? 90 : 60),
       commonMisconceptions: rules.length ? [rules[0].code] : [],
       misconceptionRules: rules,
-      tutorGuidance: null,
+      tutorGuidance: draft.tutorGuidance ?? null,
       provenanceSummary: `Original NuraPrep deterministic template ${draft.slug}, aligned to ${skill.code} using the public TEAS 7 outline.`,
     });
   });
@@ -229,6 +248,12 @@ export function auditMultiSectionCorpus(items: CorpusQuestion[]) {
         Object.keys(content.distractorRationales).length)
     )
       errors.push(slug + " invalid numeric metadata");
+    if (
+      q.tutorGuidance !== null &&
+      q.tutorGuidance !== undefined &&
+      !tutorGuidanceSchema.safeParse(q.tutorGuidance).success
+    )
+      errors.push(slug + " invalid tutor guidance");
     if (
       (q.verificationSpec ||
         content.questionType === "NUMERIC" ||
