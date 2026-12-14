@@ -34,6 +34,7 @@
     "questions:bank:audit": "tsx scripts/audit-published-math-bank.ts",
     "questions:bank:audit:all": "tsx scripts/audit-all-sections-bank.ts",
     "questions:all:release": "tsx scripts/release-all-sections-bank.ts",
+    "questions:judge:haiku": "tsx scripts/judge-questions-haiku.ts",
     "questions:bank:export": "tsx scripts/export-reviewed-math-bank.ts",
     "auth:bootstrap-admin": "tsx scripts/bootstrap-first-admin.ts",
     "aws:serverless:configure": "tsx scripts/configure-aws-serverless-runtime.ts",
