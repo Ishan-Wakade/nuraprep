@@ -329,11 +329,13 @@ function ChoiceControl({
 }) {
   return (
     <div
-      className={`flex min-h-16 items-stretch gap-2 rounded-xl border bg-white p-1.5 transition ${
-        eliminated ? "border-[#dce2dd] bg-[#f7f7f4]" : "border-[#d4ddd7]"
+      className={`flex min-h-16 items-stretch gap-2 rounded-xl border p-1.5 transition sm:p-2 has-checked:border-[#116b65] has-checked:bg-[#edf6f2] has-checked:ring-1 has-checked:ring-[#116b65] ${
+        eliminated
+          ? "border-[#dce2dd] bg-[#f7f7f4] hover:border-[#9fc9bd]"
+          : "border-[#d4ddd7] bg-white hover:border-[#9fc9bd]"
       }`}
     >
-      <label className="group flex flex-1 cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 has-checked:bg-[#edf6f2]">
+      <label className="group flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg px-2 py-2 sm:gap-3 sm:px-2.5">
         <input
           type={type}
           name="choiceId"
@@ -345,7 +347,7 @@ function ChoiceControl({
         </span>
         <span
           className={`min-w-0 flex-1 text-sm leading-6 ${
-            eliminated ? "line-through opacity-55" : ""
+            eliminated ? "text-[#405b5e] line-through" : ""
           }`}
         >
           {choice.content}

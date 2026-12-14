@@ -113,8 +113,12 @@ export default function Home() {
   return (
     <main id="main-content" tabIndex={-1}>
       <header className="site-header">
-        <div className="shell nav-row">
-          <Link className="brand" href="/" aria-label="NuraPrep home">
+        <div className="shell nav-row gap-1.5 sm:gap-4">
+          <Link
+            className="brand min-w-0 shrink-0"
+            href="/"
+            aria-label="NuraPrep home"
+          >
             <span className="brand-mark" aria-hidden="true">
               N
             </span>
@@ -126,9 +130,17 @@ export default function Home() {
             <a href="#quality">Question quality</a>
             <a href="#scope">Exam scope</a>
           </nav>
-          <a className="nav-cta" href="#roadmap">
-            Follow the build
-          </a>
+          <div className="flex min-w-0 items-center gap-1 sm:gap-3">
+            <Link
+              href="/sign-in"
+              className="rounded-lg px-1.5 py-1.5 text-[11px] font-semibold whitespace-nowrap text-[#123136] transition-colors hover:bg-white/60 hover:text-[#0b4c49] sm:px-3 sm:py-2 sm:text-[13px]"
+            >
+              Sign in
+            </Link>
+            <a className="nav-cta shrink-0 whitespace-nowrap" href="#roadmap">
+              Follow the build
+            </a>
+          </div>
         </div>
       </header>
 
@@ -327,11 +339,11 @@ export default function Home() {
               className="flex flex-col justify-between rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 text-[11px] font-bold tracking-wider text-[#116b65] uppercase">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold tracking-wider text-[#0f5c57] uppercase">
                   <span>
                     {item.questions} Qs · {item.minutes} min
                   </span>
-                  <span className="rounded-full bg-[#e8f2ee] px-2.5 py-0.5 text-[#123136]">
+                  <span className="shrink-0 rounded-full bg-[#e8f2ee] px-2.5 py-0.5 whitespace-nowrap text-[#123136]">
                     {item.activeBank} active
                   </span>
                 </div>
@@ -342,11 +354,11 @@ export default function Home() {
                   {item.summary}
                 </p>
               </div>
-              <div className="mt-4 flex items-center justify-between border-t border-[#e7ece8] pt-3 text-xs font-semibold text-[#405b5e]">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#e7ece8] pt-3 text-xs font-semibold text-[#405b5e]">
                 <span>Calculator: {item.calculator}</span>
                 <Link
                   href={`/practice?section=${item.code}`}
-                  className="text-[#116b65] underline"
+                  className="inline-flex shrink-0 items-center rounded-full bg-[#f2f7f4] px-3 py-1 font-bold whitespace-nowrap text-[#0b4c49] transition-colors hover:bg-[#e8f2ee] hover:text-[#123136]"
                 >
                   Practice →
                 </Link>
@@ -380,23 +392,50 @@ export default function Home() {
               </span>
               <span>NuraPrep</span>
             </Link>
-            <p>Thoughtful TEAS 7 preparation for nursing-school readiness.</p>
+            <p className="text-xs! leading-relaxed! text-[#364f52]!">
+              Thoughtful TEAS 7 preparation for nursing-school readiness.
+            </p>
           </div>
-          <div className="footer-links">
-            <a href="https://github.com/Ishan-Wakade/nuraprep">GitHub</a>
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
-            <a href="https://github.com/Ishan-Wakade/nuraprep/blob/main/SECURITY.md">
+          <div className="footer-links flex-wrap">
+            <a
+              className="text-xs font-semibold text-[#123136] underline-offset-4 hover:text-[#0b4c49]! hover:underline"
+              href="https://github.com/Ishan-Wakade/nuraprep"
+            >
+              GitHub
+            </a>
+            <Link
+              className="text-xs font-semibold text-[#123136] underline-offset-4 hover:text-[#0b4c49]! hover:underline"
+              href="/privacy"
+            >
+              Privacy
+            </Link>
+            <Link
+              className="text-xs font-semibold text-[#123136] underline-offset-4 hover:text-[#0b4c49]! hover:underline"
+              href="/terms"
+            >
+              Terms
+            </Link>
+            <a
+              className="text-xs font-semibold text-[#123136] underline-offset-4 hover:text-[#0b4c49]! hover:underline"
+              href="https://github.com/Ishan-Wakade/nuraprep/blob/main/SECURITY.md"
+            >
               Security
             </a>
-            <a href="https://github.com/Ishan-Wakade/nuraprep/blob/main/docs/CONTENT_SYSTEM.md">
+            <a
+              className="text-xs font-semibold text-[#123136] underline-offset-4 hover:text-[#0b4c49]! hover:underline"
+              href="https://github.com/Ishan-Wakade/nuraprep/blob/main/docs/CONTENT_SYSTEM.md"
+            >
               Content policy
             </a>
           </div>
         </div>
         <div className="shell legal-row">
-          <p>© 2026 Ishan Wakade. MIT licensed.</p>
-          <p>Independent project. Not affiliated with or endorsed by ATI.</p>
+          <p className="text-[11px]! text-[#364f52]!">
+            © 2026 Ishan Wakade. MIT licensed.
+          </p>
+          <p className="text-[11px]! text-[#364f52]!">
+            Independent project. Not affiliated with or endorsed by ATI.
+          </p>
         </div>
       </footer>
     </main>

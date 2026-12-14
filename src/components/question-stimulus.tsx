@@ -1,5 +1,6 @@
 import { useId } from "react";
 
+import { PassageReader } from "@/components/practice/PassageReader";
 import type { QuestionStimulus as QuestionStimulusValue } from "@/lib/questions/contracts";
 
 type BarGraphStimulus = Extract<QuestionStimulusValue, { type: "graph" }>;
@@ -102,38 +103,27 @@ export function QuestionStimulus({
 
 function Passage({ stimulus }: { stimulus: PassageStimulus }) {
   return (
-    <article aria-label={stimulus.title} className={stimulusPanel}>
-      <details open>
-        <summary className="min-h-6 cursor-pointer font-bold text-[#15383a]">
-          {stimulus.title}
-        </summary>
-        <div className="mt-4 max-w-prose space-y-4 text-sm leading-relaxed text-[#15383a]">
-          {stimulus.genre && (
-            <span className={stimulusBadge}>{stimulus.genre}</span>
-          )}
-          {stimulus.paragraphs.map((paragraph, index) => {
-            const quotes = (stimulus.highlightedSpans ?? [])
-              .filter((span) => span.paragraphId === paragraph.id)
-              .map((span) => span.quote);
+    <PassageReader title={stimulus.title} genre={stimulus.genre}>
+      {stimulus.paragraphs.map((paragraph, index) => {
+        const quotes = (stimulus.highlightedSpans ?? [])
+          .filter((span) => span.paragraphId === paragraph.id)
+          .map((span) => span.quote);
 
-            return (
-              <p key={paragraph.id}>
-                <span className="mr-2 font-semibold text-[#405b5e]">
-                  {paragraph.label ?? `${index + 1}.`}
-                </span>{" "}
-                {highlightQuotes(paragraph.text, quotes)}
-              </p>
-            );
-          })}
-          {stimulus.authorNote && (
-            <p className="border-t border-[#d8ded9] pt-3 text-[#405b5e]">
-              <strong className="mr-1">Author note</strong>{" "}
-              {stimulus.authorNote}
-            </p>
-          )}
-        </div>
-      </details>
-    </article>
+        return (
+          <p key={paragraph.id}>
+            <span className="mr-2 font-semibold text-[#405b5e]">
+              {paragraph.label ?? `${index + 1}.`}
+            </span>{" "}
+            {highlightQuotes(paragraph.text, quotes)}
+          </p>
+        );
+      })}
+      {stimulus.authorNote && (
+        <p className="border-t border-[#d8ded9] pt-3 text-[#405b5e]">
+          <strong className="mr-1">Author note</strong> {stimulus.authorNote}
+        </p>
+      )}
+    </PassageReader>
   );
 }
 

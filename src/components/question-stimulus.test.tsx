@@ -1,7 +1,15 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { QuestionStimulus } from "./question-stimulus";
+
+afterEach(cleanup);
 
 describe("QuestionStimulus", () => {
   it("renders a semantic data table", () => {
@@ -116,6 +124,43 @@ describe("QuestionStimulus", () => {
     expect(
       within(passage).getByText(/adapted for the local newsletter/i),
     ).toBeInTheDocument();
+  });
+
+  it("toggles passage text size between small, default, and large", () => {
+    render(
+      <QuestionStimulus
+        stimulus={{
+          type: "passage",
+          title: "Cellular respiration",
+          genre: "Science",
+          paragraphs: [{ id: "p1", text: "Cells convert glucose into ATP." }],
+        }}
+      />,
+    );
+
+    const body = screen.getByTestId("passage-body");
+    const smallBtn = screen.getByRole("button", { name: "Small passage text" });
+    const defaultBtn = screen.getByRole("button", {
+      name: "Default passage text",
+    });
+    const largeBtn = screen.getByRole("button", { name: "Large passage text" });
+
+    expect(defaultBtn).toHaveAttribute("aria-pressed", "true");
+    expect(body).toHaveClass("text-base", "leading-7");
+
+    fireEvent.click(smallBtn);
+    expect(smallBtn).toHaveAttribute("aria-pressed", "true");
+    expect(defaultBtn).toHaveAttribute("aria-pressed", "false");
+    expect(body).toHaveClass("text-sm", "leading-6");
+
+    fireEvent.click(largeBtn);
+    expect(largeBtn).toHaveAttribute("aria-pressed", "true");
+    expect(smallBtn).toHaveAttribute("aria-pressed", "false");
+    expect(body).toHaveClass("text-lg", "leading-8");
+
+    fireEvent.click(defaultBtn);
+    expect(defaultBtn).toHaveAttribute("aria-pressed", "true");
+    expect(body).toHaveClass("text-base", "leading-7");
   });
 
   it("renders a named diagram figure with a description, callouts and row headers", () => {

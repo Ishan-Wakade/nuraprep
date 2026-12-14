@@ -6,10 +6,13 @@ import { TeasCalculator } from "@/components/practice/TeasCalculator";
 import { QuestionStimulus } from "@/components/question-stimulus";
 import { getPracticeSessionView } from "@/data/practice";
 import { TEAS7_SECTION_META } from "@/lib/practice/contracts";
+import type { LearnerAnswer } from "@/lib/questions/contracts";
 
 import { AnswerForm } from "./answer-form";
 import { PracticeTestControls } from "./practice-test-controls";
 import { ProblemReportForm } from "./problem-report-form";
+import { QuestionNavigator } from "./QuestionNavigator";
+import { SessionKeyboardNav } from "./SessionKeyboardNav";
 import { SessionTimer } from "./session-timer";
 import { TutorPanel } from "./tutor-panel";
 
@@ -59,59 +62,27 @@ export default async function PracticeSessionPage({
             ? `Timed ${sectionLabel} test`
             : "Topic practice";
 
-  const questionProgress = (
-    <div
-      role="navigation"
-      aria-label="Question progress"
-      className="flex flex-wrap gap-2"
-    >
-      {view.positions.map((position) => {
-        const result = hidesCorrectness ? null : position.correct;
-        const status =
-          result === true
-            ? "correct"
-            : result === false
-              ? "incorrect"
-              : position.answered
-                ? "answered"
-                : "unanswered";
-        return (
-          <Link
-            key={position.position}
-            href={`/practice/${session.id}?item=${position.position}`}
-            aria-current={
-              position.position === question.position ? "step" : undefined
-            }
-            aria-label={`Question ${position.position}, ${position.flagged ? "marked for review, " : ""}${status}`}
-            className={`grid size-9 place-items-center rounded-lg border text-xs font-bold ${
-              position.position === question.position
-                ? "border-[#116b65] bg-[#116b65] text-white"
-                : position.flagged
-                  ? "border-amber-400 bg-amber-50 text-amber-900"
-                  : result === true
-                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                    : result === false
-                      ? "border-orange-300 bg-orange-50 text-orange-800"
-                      : position.answered
-                        ? "border-[#85afa6] bg-[#e8f2ee] text-[#15383a]"
-                        : "border-[#cfd8d1] bg-[#fffdf8]"
-            }`}
-          >
-            {position.position}
-          </Link>
-        );
-      })}
-    </div>
-  );
+  const prevHref =
+    question.position > 1
+      ? `/practice/${session.id}?item=${question.position - 1}`
+      : null;
+  const nextHref = isLast
+    ? `/practice/${session.id}/summary`
+    : `/practice/${session.id}?item=${question.position + 1}`;
 
   return (
     <div className="mx-auto max-w-5xl">
+      <SessionKeyboardNav
+        isAnswered={Boolean(question.feedback)}
+        prevHref={prevHref}
+        nextHref={nextHref}
+      />
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link href="/practice" className="text-sm font-bold text-[#116b65]">
             ← Practice home
           </Link>
-          <p className="mt-5 text-xs font-bold tracking-[0.12em] text-[#52676a] uppercase">
+          <p className="mt-5 text-xs font-bold tracking-[0.12em] text-[#405b5e] uppercase">
             {sessionLabel} · {question.skillTitle} ·{" "}
             {label(question.difficulty)}
           </p>
@@ -127,16 +98,14 @@ export default async function PracticeSessionPage({
         />
       </div>
 
-      {isFullMock ? (
-        <details className="mt-6 rounded-xl border border-[#d6ddd7] bg-[#fffdf8] p-4">
-          <summary className="cursor-pointer font-bold text-[#116b65]">
-            Browse all questions
-          </summary>
-          <div className="mt-3">{questionProgress}</div>
-        </details>
-      ) : (
-        <div className="mt-6">{questionProgress}</div>
-      )}
+      <div className="mt-6 rounded-xl border border-[#d6ddd7] bg-[#fffdf8] p-4 shadow-xs">
+        <QuestionNavigator
+          sessionId={session.id}
+          currentPosition={question.position}
+          positions={view.positions}
+          hidesCorrectness={hidesCorrectness}
+        />
+      </div>
 
       <div className="mt-4 rounded-xl border border-[#d6ddd7] bg-[#fffdf8] px-4 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#405b5e]">
@@ -276,14 +245,14 @@ export default async function PracticeSessionPage({
       </section>
 
       {question.feedback && (
-        <div className="mt-5 flex justify-end">
+        <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
+          <span className="hidden text-xs text-[#405b5e] sm:inline">
+            Press <kbd className="font-mono font-bold">Enter</kbd> or{" "}
+            <kbd className="font-mono font-bold">→</kbd>
+          </span>
           <Link
-            href={
-              isLast
-                ? `/practice/${session.id}/summary`
-                : `/practice/${session.id}?item=${question.position + 1}`
-            }
-            className="rounded-xl bg-[#15383a] px-6 py-3 text-sm font-bold text-white"
+            href={nextHref}
+            className="rounded-xl bg-[#15383a] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#116b65]"
           >
             {isLast ? "View session summary" : "Continue to next question →"}
           </Link>
@@ -311,6 +280,10 @@ function Feedback({
   reflectionPrompt: string | null;
 }) {
   if (!feedback) return null;
+  const learnerAnswerLabel = formatLearnerAnswer(
+    feedback.answerPayload,
+    choices,
+  );
 
   return (
     <div className="mt-7 space-y-5 border-t border-[#dce2dd] pt-7">
@@ -325,6 +298,26 @@ function Feedback({
             ? "Your reasoning landed on the right result."
             : `Correct answer: ${feedback.correctAnswer}`}
         </h3>
+        {learnerAnswerLabel && (
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+            <div className="min-w-0 rounded-lg border border-[#d6ddd7] bg-white/90 px-3.5 py-2.5 text-xs">
+              <span className="block font-bold tracking-wide text-[#405b5e] uppercase">
+                Your answer
+              </span>
+              <span className="mt-1 block font-semibold wrap-break-word text-[#15383a]">
+                {learnerAnswerLabel}
+              </span>
+            </div>
+            <div className="min-w-0 rounded-lg border border-emerald-200 bg-white/90 px-3.5 py-2.5 text-xs">
+              <span className="block font-bold tracking-wide text-emerald-900 uppercase">
+                Correct answer
+              </span>
+              <span className="mt-1 block font-semibold wrap-break-word text-[#15383a]">
+                {feedback.correctAnswer}
+              </span>
+            </div>
+          </div>
+        )}
         {feedback.evaluationReason && (
           <p className="mt-2 text-sm">
             Input note: {label(feedback.evaluationReason)}
@@ -404,4 +397,27 @@ function Badge({ children }: { children: React.ReactNode }) {
 
 function label(value: string) {
   return value.toLocaleLowerCase("en-US").replaceAll("_", " ");
+}
+
+function formatLearnerAnswer(
+  answer: LearnerAnswer | null | undefined,
+  choices: { id: string; content: string }[],
+): string | null {
+  if (!answer) return null;
+  if (answer.type === "numeric") {
+    return `${answer.value}${answer.unit ? ` ${answer.unit}` : ""}`;
+  }
+  const choiceText = (choiceId: string) => {
+    const match = choices.find((item) => item.id === choiceId);
+    return `${choiceId.toLocaleUpperCase("en-US")}. ${match?.content ?? "Selected option"}`;
+  };
+  if (answer.type === "single_choice") {
+    return choiceText(answer.choiceId);
+  }
+  if (answer.type === "multiple_select") {
+    return answer.choiceIds.map(choiceText).join("; ");
+  }
+  return answer.itemIds
+    .map((itemId, index) => `${index + 1}. ${choiceText(itemId)}`)
+    .join("; ");
 }

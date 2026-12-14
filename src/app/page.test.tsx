@@ -30,6 +30,13 @@ describe("Home", () => {
     expect(
       screen.getByRole("link", { name: /open teas practice/i }),
     ).toHaveAttribute("href", "/practice");
+    expect(
+      container.querySelector(".site-header a[href='/sign-in']"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      "/sign-in",
+    );
     expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute(
       "href",
       "/privacy",

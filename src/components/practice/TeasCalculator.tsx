@@ -59,7 +59,12 @@ export function TeasCalculator() {
   useEffect(() => {
     if (!open) return;
     function onKeyDown(event: KeyboardEvent) {
-      const target = event.target as HTMLElement | null;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      const target = event.target instanceof Element ? event.target : null;
       if (!target?.closest('[data-teas-calculator="true"]')) return;
       if (event.key >= "0" && event.key <= "9") {
         event.preventDefault();
@@ -81,13 +86,20 @@ export function TeasCalculator() {
       } else if (event.key === "Backspace") {
         event.preventDefault();
         pressBackspace();
-      } else if (event.key === "Escape") {
-        event.preventDefault();
+      }
+    }
+    function onMouseDown(event: MouseEvent) {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target?.closest('[data-teas-calculator="true"]')) {
         setOpen(false);
       }
     }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onMouseDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onMouseDown);
+    };
   }, [open]);
 
   function pressDigit(digit: string) {
@@ -303,7 +315,7 @@ export function TeasCalculator() {
         <section
           id="teas-four-function-calculator"
           aria-label="Four-function TEAS calculator"
-          className="mt-3 w-full max-w-[290px] rounded-2xl border border-[#b9d4cb] bg-[#f7faf8] p-4 shadow-md"
+          className="mt-3 w-full max-w-[296px] rounded-2xl border border-[#b9d4cb] bg-[#f7faf8] p-4 shadow-md sm:absolute sm:right-0 sm:top-full sm:z-30 sm:mt-2 sm:w-[296px] sm:shadow-xl"
         >
           <div className="mb-2 flex items-center justify-between text-[11px] font-bold tracking-wide text-[#405b5e] uppercase">
             <span>4-Function Calculator</span>
