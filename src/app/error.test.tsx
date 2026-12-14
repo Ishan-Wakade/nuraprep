@@ -20,7 +20,7 @@ describe("ApplicationError", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/database credentials/i)).not.toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /return to math practice/i }),
+      screen.getByRole("link", { name: /return to practice/i }),
     ).toHaveAttribute("href", "/practice");
 
     fireEvent.click(screen.getByRole("button", { name: /try again/i }));

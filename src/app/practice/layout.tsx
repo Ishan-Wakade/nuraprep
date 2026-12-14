@@ -7,7 +7,7 @@ import { requireLearner } from "@/lib/auth/learner";
 
 export const metadata: Metadata = {
   title: {
-    default: "Math practice",
+    default: "TEAS practice",
     template: "%s | NuraPrep",
   },
   robots: { index: false, follow: false },

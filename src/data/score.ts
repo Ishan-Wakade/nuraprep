@@ -22,14 +22,26 @@ import {
   studyPlans,
 } from "@/db/schema";
 import { requireLearner } from "@/lib/auth/learner";
-import type { PracticeSection } from "@/lib/practice/contracts";
+import {
+  TEAS7_SECTION_META,
+  type PracticeSection,
+} from "@/lib/practice/contracts";
 import { learnerSafePublicationCondition } from "@/lib/questions/publication";
 import {
+  estimateCompositeTeasReadiness,
   estimateMathReadiness,
+  SCORE_MODEL_VERSION,
   type ScoreAttemptEvidence,
 } from "@/lib/score/estimator";
+import { TEAS7_SECTION_BLUEPRINTS } from "@/lib/taxonomy/teas7-sections";
 
 const domainSkills = alias(skills, "score_domain_skills");
+
+export function scoreModelVersion(section: PracticeSection) {
+  return section === "MATH"
+    ? SCORE_MODEL_VERSION
+    : `${SCORE_MODEL_VERSION}:${section}`;
+}
 
 export async function getScoreDashboardData(
   selectedEstimateId?: string,
@@ -70,41 +82,57 @@ export async function getScoreDashboardData(
     );
   const progress = activity ?? { attemptCount: 0, correctCount: 0 };
 
-  // Existing readiness estimates use the Math model and have no section field.
-  if (section && section !== "MATH") {
-    return { identity, progress, estimate: null, plan: null, history: [] };
-  }
-
-  const estimateConditions = [eq(scoreEstimates.learnerId, learner.id)];
+  const activeSection = section ?? "MATH";
+  const sectionConditions = and(
+    eq(scoreEstimates.learnerId, learner.id),
+    eq(scoreEstimates.modelVersion, scoreModelVersion(activeSection)),
+  );
   const parsedEstimateId = z.uuid().safeParse(selectedEstimateId);
-  if (parsedEstimateId.success) {
-    estimateConditions.push(eq(scoreEstimates.id, parsedEstimateId.data));
-  }
 
-  const [estimate] = await database
-    .select()
-    .from(scoreEstimates)
-    .where(and(...estimateConditions))
-    .orderBy(desc(scoreEstimates.createdAt))
-    .limit(1);
-  const history = await database
-    .select({
-      id: scoreEstimates.id,
-      estimateBasisPoints: scoreEstimates.estimateBasisPoints,
-      lowerBasisPoints: scoreEstimates.lowerBasisPoints,
-      upperBasisPoints: scoreEstimates.upperBasisPoints,
-      evidenceLevel: scoreEstimates.evidenceLevel,
-      evidenceCount: scoreEstimates.evidenceCount,
-      modelVersion: scoreEstimates.modelVersion,
-      createdAt: scoreEstimates.createdAt,
-    })
-    .from(scoreEstimates)
-    .where(eq(scoreEstimates.learnerId, learner.id))
-    .orderBy(desc(scoreEstimates.createdAt))
-    .limit(10);
+  const [estimateRows, history, composite] = await Promise.all([
+    database
+      .select()
+      .from(scoreEstimates)
+      .where(
+        and(
+          sectionConditions,
+          parsedEstimateId.success
+            ? eq(scoreEstimates.id, parsedEstimateId.data)
+            : undefined,
+        ),
+      )
+      .orderBy(desc(scoreEstimates.createdAt))
+      .limit(1),
+    database
+      .select({
+        id: scoreEstimates.id,
+        estimateBasisPoints: scoreEstimates.estimateBasisPoints,
+        lowerBasisPoints: scoreEstimates.lowerBasisPoints,
+        upperBasisPoints: scoreEstimates.upperBasisPoints,
+        evidenceLevel: scoreEstimates.evidenceLevel,
+        evidenceCount: scoreEstimates.evidenceCount,
+        modelVersion: scoreEstimates.modelVersion,
+        createdAt: scoreEstimates.createdAt,
+      })
+      .from(scoreEstimates)
+      .where(sectionConditions)
+      .orderBy(desc(scoreEstimates.createdAt))
+      .limit(10),
+    section ? null : calculateCompositeReadiness(learner.id),
+  ]);
+  const [estimate] = estimateRows;
+  const dashboard = {
+    identity,
+    progress,
+    composite,
+    history: history.map((item) => ({
+      ...item,
+      createdAt: item.createdAt.toISOString(),
+    })),
+  };
 
   if (!estimate) {
-    return { identity, progress, estimate: null, plan: null, history };
+    return { ...dashboard, estimate: null, plan: null };
   }
 
   const [plan] = await database
@@ -135,8 +163,7 @@ export async function getScoreDashboardData(
     : [];
 
   return {
-    identity,
-    progress,
+    ...dashboard,
     estimate: {
       ...estimate,
       createdAt: estimate.createdAt.toISOString(),
@@ -149,14 +176,24 @@ export async function getScoreDashboardData(
           items,
         }
       : null,
-    history: history.map((item) => ({
-      ...item,
-      createdAt: item.createdAt.toISOString(),
-    })),
   };
 }
 
-export async function calculateLearnerScoreEstimate(learnerId: string) {
+async function calculateCompositeReadiness(learnerId: string) {
+  const sectionResults = await Promise.all(
+    TEAS7_SECTION_META.map(async ({ code: section }) => ({
+      section,
+      scoredWeight: TEAS7_SECTION_BLUEPRINTS[section].scoredQuestions,
+      result: (await calculateLearnerScoreEstimate(learnerId, section)).result,
+    })),
+  );
+  return estimateCompositeTeasReadiness({ sectionResults });
+}
+
+export async function calculateLearnerScoreEstimate(
+  learnerId: string,
+  section: PracticeSection = "MATH",
+) {
   const database = getDatabase();
   const [specification] = await database
     .select({
@@ -165,15 +202,19 @@ export async function calculateLearnerScoreEstimate(learnerId: string) {
     .from(examSpecifications)
     .where(
       and(
-        eq(examSpecifications.section, "MATH"),
+        eq(examSpecifications.section, section),
         eq(examSpecifications.verificationStatus, "VERIFIED"),
       ),
     )
     .orderBy(desc(examSpecifications.lastVerifiedAt))
     .limit(1);
-  if (!specification) {
-    throw new Error("No verified Math exam specification is available.");
-  }
+  const domainDistribution =
+    specification?.domainDistribution ??
+    Object.fromEntries(
+      TEAS7_SECTION_BLUEPRINTS[section].domains.map(
+        ({ title, scoredQuestions }) => [title, scoredQuestions],
+      ),
+    );
 
   const [attemptRows, publishedSkillRows] = await Promise.all([
     database
@@ -218,7 +259,7 @@ export async function calculateLearnerScoreEstimate(learnerId: string) {
         and(
           visibleAttemptCondition(),
           eq(learnerProfiles.id, learnerId),
-          eq(questions.section, "MATH"),
+          eq(questions.section, section),
         ),
       )
       .orderBy(desc(attempts.submittedAt)),
@@ -239,7 +280,7 @@ export async function calculateLearnerScoreEstimate(learnerId: string) {
         and(
           isNull(questionPublications.retiredAt),
           eq(questions.lifecycle, "ACTIVE"),
-          eq(questions.section, "MATH"),
+          eq(questions.section, section),
           learnerSafePublicationCondition(),
         ),
       ),
@@ -258,8 +299,8 @@ export async function calculateLearnerScoreEstimate(learnerId: string) {
         .map((attempt) => attempt.sessionId),
     ),
   ];
-  // The estimator compares Math answers against the Math portion of a mock.
-  const fullMockMathCounts = fullMockIds.length
+  // Compare each section's answers against its assigned portion of a full mock.
+  const fullMockSectionCounts = fullMockIds.length
     ? await database
         .select({
           sessionId: practiceSessionItems.sessionId,
@@ -274,13 +315,13 @@ export async function calculateLearnerScoreEstimate(learnerId: string) {
         .where(
           and(
             inArray(practiceSessionItems.sessionId, fullMockIds),
-            eq(questions.section, "MATH"),
+            eq(questions.section, section),
           ),
         )
         .groupBy(practiceSessionItems.sessionId)
     : [];
-  const fullMockMathCountBySession = new Map(
-    fullMockMathCounts.map((row) => [row.sessionId, row.questionCount]),
+  const fullMockSectionCountBySession = new Map(
+    fullMockSectionCounts.map((row) => [row.sessionId, row.questionCount]),
   );
   const evidence: ScoreAttemptEvidence[] = attemptRows.map((attempt) => ({
     sessionId: attempt.sessionId,
@@ -295,7 +336,7 @@ export async function calculateLearnerScoreEstimate(learnerId: string) {
     sessionCompleted: attempt.sessionStatus === "COMPLETED",
     sessionAnsweredCount: answeredBySession.get(attempt.sessionId) ?? 0,
     sessionQuestionCount:
-      fullMockMathCountBySession.get(attempt.sessionId) ??
+      fullMockSectionCountBySession.get(attempt.sessionId) ??
       attempt.sessionQuestionCount,
     elapsedMilliseconds: attempt.elapsedMilliseconds,
     estimatedSeconds: attempt.estimatedSeconds,
@@ -306,12 +347,13 @@ export async function calculateLearnerScoreEstimate(learnerId: string) {
       publishedSkillRows.map((skill) => [skill.skillCode, skill]),
     ).values(),
   ];
+  const result = estimateMathReadiness({
+    attempts: evidence,
+    domainDistribution,
+    availableSkills: uniqueSkills,
+  });
   return {
-    result: estimateMathReadiness({
-      attempts: evidence,
-      domainDistribution: specification.domainDistribution,
-      availableSkills: uniqueSkills,
-    }),
+    result: { ...result, features: { ...result.features, section } },
     skillIds: new Map(
       uniqueSkills.map((skill) => [skill.skillCode, skill.skillId]),
     ),

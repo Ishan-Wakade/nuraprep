@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 
+import type { PracticeSection } from "@/lib/practice/contracts";
+
 import {
   generateScoreEstimate,
   type ScoreActionState,
@@ -11,11 +13,13 @@ import {
 
 const initialState: ScoreActionState = { status: "idle", message: "" };
 const controlClass =
-  "rounded-lg border border-[#c8d3cc] bg-white px-3 py-2 text-sm";
+  "rounded-lg border border-[#647c78] bg-white px-3 py-2 text-sm";
 
 export function GenerateEstimateButton({
+  section,
   compact = false,
 }: {
+  section: PracticeSection;
   compact?: boolean;
 }) {
   const [state, action, pending] = useActionState(
@@ -24,11 +28,14 @@ export function GenerateEstimateButton({
   );
   return (
     <form action={action}>
+      <input type="hidden" name="section" value={section} />
       <button
         type="submit"
         disabled={pending}
         className={
-          compact ? "button button-secondary" : "button button-primary"
+          compact
+            ? "button border-[#647c78]! bg-[#fffdf8]"
+            : "button button-primary"
         }
       >
         {pending
@@ -139,14 +146,14 @@ export function StudyPlanPreferencesForm({
           maxLength={2000}
           defaultValue={learnerNotes ?? ""}
           placeholder="Add schedule constraints or a reminder for your next study session."
-          className={`mt-2 block w-full font-normal ${controlClass}`}
+          className={`mt-2 block w-full font-normal placeholder:text-[#52676a] ${controlClass}`}
         />
       </label>
       <div>
         <button
           type="submit"
           disabled={pending}
-          className="rounded-lg border border-[#aebdb6] bg-white px-4 py-2 text-sm font-bold disabled:opacity-50"
+          className="rounded-lg border border-[#647c78] bg-white px-4 py-2 text-sm font-bold disabled:opacity-50"
         >
           {pending ? "Saving…" : "Save plan preferences"}
         </button>

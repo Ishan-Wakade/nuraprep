@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
 
 const entryPoints = [
-  { path: "/", heading: "Your Tool to Master the TEAS Math Section" },
+  { path: "/", heading: "Prepare for all four sections of the TEAS 7" },
   { path: "/privacy", heading: "Privacy notice" },
   { path: "/terms", heading: "Terms of use" },
   { path: "/sign-in", heading: "Welcome to NuraPrep." },
-  { path: "/practice", heading: "Build a focused Math session." },
+  {
+    path: "/practice",
+    heading: /^Build a focused (Math|practice) session\.$/,
+  },
   { path: "/review", heading: "Question review queue" },
 ] as const;
 
@@ -15,7 +18,11 @@ test("renders critical entry points without horizontal overflow", async ({
   for (const entryPoint of entryPoints) {
     await page.goto(entryPoint.path);
     await expect(
-      page.getByRole("heading", { name: entryPoint.heading }),
+      page.getByRole("heading", {
+        level: 1,
+        name: entryPoint.heading,
+        exact: true,
+      }),
     ).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,
@@ -33,7 +40,11 @@ test("keeps critical entry points within a 320 CSS-pixel viewport", async ({
   for (const entryPoint of entryPoints) {
     await page.goto(entryPoint.path);
     await expect(
-      page.getByRole("heading", { name: entryPoint.heading }),
+      page.getByRole("heading", {
+        level: 1,
+        name: entryPoint.heading,
+        exact: true,
+      }),
     ).toBeVisible();
 
     const dimensions = await page.evaluate(() => ({

@@ -2,7 +2,7 @@
   "name": "nuraprep",
   "version": "0.1.0",
   "private": true,
-  "description": "An independent, open-source TEAS Math preparation platform with adaptive practice and reviewable question quality.",
+  "description": "Independent, open-source TEAS 7 prep for Reading, Math, Science, and English & Language Usage with 1,200+ questions, adaptive study plans, and worked explanations.",
   "license": "MIT",
   "engines": {
     "node": ">=24 <25"

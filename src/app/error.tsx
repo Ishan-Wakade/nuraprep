@@ -25,7 +25,7 @@ export default function ApplicationError({
         </h1>
         <p role="alert" className="mt-4 text-base leading-7 text-[#405b5e]">
           Your saved progress should still be available. Try the page again, or
-          return to Math practice and reopen the activity.
+          return to TEAS practice and reopen the activity.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <button
@@ -39,7 +39,7 @@ export default function ApplicationError({
             href="/practice"
             className="rounded-xl border border-[#b9c8c2] px-5 py-3 text-sm font-bold text-[#123136]"
           >
-            Return to Math practice
+            Return to practice
           </Link>
         </div>
       </section>

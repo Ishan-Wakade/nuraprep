@@ -79,12 +79,11 @@ export async function consumeApplicationRateLimit(
   const key = createHash("sha256")
     .update(`nuraprep-rate-limit-v1\0${policy.scope}\0${principal}`)
     .digest("hex");
-  const result = await getDatabasePool().query<{
-    allowed: boolean;
-    count: number;
-    expires_at: Date;
-  }>(
-    `WITH pruned AS (
+  const pool = getDatabasePool();
+  type WindowRow = { count: number; expires_at: Date };
+  const consume = () =>
+    pool.query<WindowRow & { allowed: boolean }>(
+      `WITH pruned AS (
        DELETE FROM application_rate_limits
        WHERE key IN (
          SELECT key
@@ -127,10 +126,24 @@ export async function consumeApplicationRateLimit(
      WHERE current_limit.key = $1
        AND NOT EXISTS (SELECT 1 FROM consumed)
      LIMIT 1`,
-    [key, policy.scope, policy.windowSeconds, policy.limit],
-  );
+      [key, policy.scope, policy.windowSeconds, policy.limit],
+    );
 
-  const row = result.rows[0];
+  let row = (await consume()).rows[0];
+  // A concurrent first insert can block the upsert yet remain invisible
+  // to the UNION's statement snapshot. Read again with a fresh snapshot.
+  for (let attempt = 0; !row && attempt < 2; attempt++) {
+    const { rows } = await pool.query<WindowRow>(
+      "SELECT count, expires_at FROM application_rate_limits WHERE key = $1",
+      [key],
+    );
+    const current = rows[0];
+    if (current && current.expires_at.getTime() > Date.now()) {
+      row = { ...current, allowed: false };
+    } else if (attempt === 0) {
+      row = (await consume()).rows[0];
+    }
+  }
   if (!row) throw new Error("Rate-limit decision could not be persisted.");
 
   return {

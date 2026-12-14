@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { getDatabase } from "@/db/client";
+import { canUseLocalBankSync } from "@/data/reviewer";
+import { getDatabase, getDatabasePool } from "@/db/client";
 import {
   questionPublications,
   questions,
@@ -19,8 +20,9 @@ import {
   validationRuns,
   validatorRules,
 } from "@/db/schema";
-import { requireReviewer } from "@/lib/auth/reviewer";
+import { requireAdmin, requireReviewer } from "@/lib/auth/reviewer";
 import { getServerEnvironment } from "@/lib/env/server";
+import { publishAllSectionsCorpus } from "@/lib/generation/publish-all-sections";
 import {
   mathVerificationSpecSchema,
   misconceptionCodesSchema,
@@ -47,6 +49,58 @@ export type ReviewerActionState = {
 };
 
 const versionIdSchema = z.object({ versionId: z.uuid() });
+
+export async function syncAllSectionsBankAction(
+  _previousState: ReviewerActionState,
+  formData: FormData,
+): Promise<ReviewerActionState> {
+  const reviewer = await requireReviewer();
+  if (!canUseLocalBankSync(reviewer)) await requireAdmin();
+
+  if (formData.get("ownerAuthorization") !== "confirmed") {
+    return {
+      status: "error",
+      message: "Confirm owner authorization before syncing the bank.",
+    };
+  }
+
+  let result: Awaited<ReturnType<typeof publishAllSectionsCorpus>>;
+  try {
+    const client = await getDatabasePool().connect();
+    let discardClient = false;
+    try {
+      await client.query("BEGIN");
+      result = await publishAllSectionsCorpus(client, {
+        verifyMathBaseline: false,
+      });
+      await client.query("COMMIT");
+    } catch (error) {
+      try {
+        await client.query("ROLLBACK");
+      } catch (rollbackError) {
+        discardClient = true;
+        console.error("Bank sync rollback failed", rollbackError);
+      }
+      throw error;
+    } finally {
+      client.release(discardClient);
+    }
+  } catch (error) {
+    console.error("Bank sync failed", error);
+    return {
+      status: "error",
+      message: "Bank sync failed. Check the server logs for details.",
+    };
+  }
+
+  revalidatePath("/review");
+  revalidatePath("/practice");
+  revalidatePath("/practice/test");
+  return {
+    status: "success",
+    message: `Bank sync complete. ${result.created} created, ${result.upgraded} upgraded, ${result.skipped} skipped.`,
+  };
+}
 
 export async function runDeterministicValidation(
   _previousState: ReviewerActionState,

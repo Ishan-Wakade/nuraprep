@@ -2,25 +2,26 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 
+const title = "NuraPrep | Full-Spectrum TEAS 7 Practice";
+const description =
+  "Prepare for Reading, Math, Science, and English & Language Usage on the TEAS 7 with adaptive study plans and worked explanations. NuraPrep is not affiliated with or endorsed by ATI.";
+
 export const metadata: Metadata = {
   title: {
-    default: "NuraPrep | Thoughtful TEAS Math Practice",
+    default: title,
     template: "%s | NuraPrep",
   },
-  description:
-    "An independent TEAS Math preparation platform for focused practice, clear explanations, and transparent progress.",
+  description,
   applicationName: "NuraPrep",
   authors: [{ name: "Ishan Wakade" }],
   keywords: [
-    "TEAS Math",
+    "TEAS 7 practice",
     "nursing school preparation",
     "adaptive practice",
-    "math practice",
   ],
   openGraph: {
-    title: "NuraPrep | Thoughtful TEAS Math Practice",
-    description:
-      "Focused practice, clear explanations, and honest progress for TEAS Math.",
+    title,
+    description,
     type: "website",
   },
 };

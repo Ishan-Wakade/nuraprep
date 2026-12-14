@@ -1,3 +1,5 @@
+import type { PracticeSection } from "@/lib/practice/contracts";
+
 export type ScoreEvidenceLevel = "LOW" | "DEVELOPING" | "SUBSTANTIAL";
 
 export type ScoreDomainFeature = {
@@ -19,6 +21,7 @@ export type ScoreSkillFeature = {
 };
 
 export type ScoreFeatureSnapshot = {
+  section?: PracticeSection;
   generatedAt: string;
   evidenceWindowDays: number;
   uniqueQuestionCount: number;

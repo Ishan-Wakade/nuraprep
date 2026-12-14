@@ -28,7 +28,7 @@ describe("Home", () => {
       container.querySelector(".roadmap-card a[href*='github.com']"),
     ).toHaveAttribute("href", "https://github.com/Ishan-Wakade/nuraprep");
     expect(
-      screen.getByRole("link", { name: /open practice/i }),
+      screen.getByRole("link", { name: /open teas practice/i }),
     ).toHaveAttribute("href", "/practice");
     expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute(
       "href",
@@ -45,7 +45,7 @@ describe("Home", () => {
     expect(screen.queryByText(/one section, done carefully/i)).toBeNull();
     expect(
       screen.getByText(
-        /math practice is available now\. practice for reading, science, and english & language usage opens as reviewed questions are published/i,
+        /practice reading, math, science, and english & language usage with reviewed questions and worked explanations/i,
       ),
     ).toBeInTheDocument();
     expect(

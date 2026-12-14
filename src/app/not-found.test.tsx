@@ -11,7 +11,7 @@ describe("NotFound", () => {
       screen.getByRole("heading", { name: /isn't part of nuraprep/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /open math practice/i }),
+      screen.getByRole("link", { name: /open teas practice/i }),
     ).toHaveAttribute("href", "/practice");
     expect(screen.getByRole("link", { name: /return home/i })).toHaveAttribute(
       "href",

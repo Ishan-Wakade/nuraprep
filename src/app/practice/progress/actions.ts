@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { ensureLearnerProfile } from "@/data/practice";
-import { calculateLearnerScoreEstimate } from "@/data/score";
+import { calculateLearnerScoreEstimate, scoreModelVersion } from "@/data/score";
 import { getDatabase } from "@/db/client";
 import {
   learnerProfiles,
@@ -18,6 +18,7 @@ import { getLearnerEntitlements } from "@/data/billing";
 import { getServerEnvironment } from "@/lib/env/server";
 import { proRequiredMessage } from "@/lib/practice/entitlements";
 import { requireLearner } from "@/lib/auth/learner";
+import { parseSection } from "@/lib/practice/contracts";
 import { STUDY_PLAN_MODEL_VERSION } from "@/lib/score/estimator";
 import {
   APPLICATION_RATE_LIMITS,
@@ -32,10 +33,9 @@ export type ScoreActionState = {
 
 export async function generateScoreEstimate(
   _previousState: ScoreActionState,
-  _formData: FormData,
+  formData: FormData,
 ): Promise<ScoreActionState> {
   void _previousState;
-  void _formData;
   const identity = await requireLearner();
   const entitlements = await getLearnerEntitlements(
     identity,
@@ -43,6 +43,11 @@ export async function generateScoreEstimate(
   );
   if (!entitlements.canUseAdaptiveStudyPlan) {
     return { status: "error", message: proRequiredMessage() };
+  }
+  const requestedSection = formData.get("section");
+  const section = parseSection(requestedSection ?? "MATH");
+  if (!section) {
+    return { status: "error", message: "Choose a valid TEAS section." };
   }
   const rateLimit = await consumeApplicationRateLimit(
     identity.subject,
@@ -52,7 +57,10 @@ export async function generateScoreEstimate(
     return { status: "error", message: rateLimitMessage(rateLimit) };
   }
   const learner = await ensureLearnerProfile(identity);
-  const { result, skillIds } = await calculateLearnerScoreEstimate(learner.id);
+  const { result, skillIds } = await calculateLearnerScoreEstimate(
+    learner.id,
+    section,
+  );
   const database = getDatabase();
 
   const estimateId = await database.transaction(async (transaction) => {
@@ -60,7 +68,7 @@ export async function generateScoreEstimate(
       .insert(scoreEstimates)
       .values({
         learnerId: learner.id,
-        modelVersion: result.modelVersion,
+        modelVersion: scoreModelVersion(section),
         estimateBasisPoints: toBasisPoints(result.estimate),
         lowerBasisPoints: toBasisPoints(result.lowerBound),
         upperBasisPoints: toBasisPoints(result.upperBound),
@@ -110,7 +118,8 @@ export async function generateScoreEstimate(
     return estimate.id;
   });
 
-  redirect(`/practice/progress?estimate=${estimateId}`);
+  revalidatePath("/practice/progress");
+  redirect(`/practice/progress?estimate=${estimateId}&section=${section}`);
 }
 
 const itemUpdateSchema = z.object({

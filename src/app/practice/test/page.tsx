@@ -7,7 +7,11 @@ import { getLearnerEntitlements } from "@/data/billing";
 import { getPracticeTestSetupData } from "@/data/practice-test";
 import { requireLearner } from "@/lib/auth/learner";
 import { getServerEnvironment } from "@/lib/env/server";
-import { parseSection, TEAS7_SECTION_META } from "@/lib/practice/contracts";
+import {
+  parseSection,
+  TEAS7_SECTION_META,
+  type PracticeSection,
+} from "@/lib/practice/contracts";
 
 import { PracticeTestStartForm } from "./practice-test-start-form";
 
@@ -19,8 +23,7 @@ export async function generateMetadata({
   searchParams,
 }: Props): Promise<Metadata> {
   const section = parseSection((await searchParams).section) ?? "MATH";
-  const label = TEAS7_SECTION_META.find(({ code }) => code === section)?.label;
-  return { title: `Timed ${label ?? "Math"} simulation` };
+  return { title: `Timed ${sectionLabel(section)} simulation` };
 }
 
 export default async function PracticeTestStartPage({ searchParams }: Props) {
@@ -34,7 +37,7 @@ export default async function PracticeTestStartPage({ searchParams }: Props) {
     getServerEnvironment(),
   );
   const selected = data.sections.find((entry) => entry.section === section);
-  const label = selected?.label ?? "Math";
+  const label = sectionLabel(section);
   const test = selected?.test;
   const sourceUrl = test ? httpsUrl(test.specification.sourceUrl) : undefined;
   const fullReady = data.sections.every((entry) => entry.test?.assembly.ready);
@@ -227,6 +230,12 @@ function Metric({ label, value }: { label: string; value: number }) {
       <dt className="text-[#52676a]">{label}</dt>
       <dd className="font-bold">{value}</dd>
     </div>
+  );
+}
+
+function sectionLabel(section: PracticeSection) {
+  return (
+    TEAS7_SECTION_META.find(({ code }) => code === section)?.label ?? "TEAS"
   );
 }
 

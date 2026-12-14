@@ -3,13 +3,13 @@ import { expect, test } from "@playwright/test";
 import { expectNoA11yViolations } from "./accessibility";
 
 const entrySurfaces = [
-  ["landing page", "/", "NuraPrep | Thoughtful TEAS Math Practice"],
+  ["landing page", "/", "NuraPrep | Full-Spectrum TEAS 7 Practice"],
   ["privacy notice", "/privacy", "Privacy | NuraPrep"],
   ["terms of use", "/terms", "Terms | NuraPrep"],
   ["sign-in", "/sign-in", "Sign in | NuraPrep"],
   ["practice home", "/practice", "Topic practice | NuraPrep"],
-  ["diagnostic setup", "/practice/diagnostic", "Math diagnostic | NuraPrep"],
-  ["adaptive setup", "/practice/adaptive", "Adaptive Math practice | NuraPrep"],
+  ["diagnostic setup", "/practice/diagnostic", "TEAS diagnostic | NuraPrep"],
+  ["adaptive setup", "/practice/adaptive", "Adaptive TEAS practice | NuraPrep"],
   ["timed-test setup", "/practice/test", "Timed Math simulation | NuraPrep"],
   ["progress", "/practice/progress", "Progress and study plan | NuraPrep"],
   ["account", "/account", "Account and data | NuraPrep"],

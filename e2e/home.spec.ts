@@ -6,11 +6,13 @@ test("presents the product accurately", async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: /your tool to master the teas math section/i,
+      name: /prepare for all four sections of the teas 7/i,
     }),
   ).toBeVisible();
   await expect(
-    page.getByText(/currently in active development/i),
+    page.getByText(
+      /practice reading, math, science, and english & language usage with reviewed questions and worked explanations/i,
+    ),
   ).toBeVisible();
   await expect(
     page.getByText(/not affiliated with or endorsed by ATI/i),
@@ -19,7 +21,7 @@ test("presents the product accurately", async ({ page }) => {
     page.getByRole("link", { name: /view on github/i }),
   ).toHaveAttribute("href", "https://github.com/Ishan-Wakade/nuraprep");
   await expect(
-    page.getByRole("link", { name: /open math practice/i }),
+    page.getByRole("link", { name: /open teas practice/i }),
   ).toHaveAttribute("href", "/practice");
 });
 
@@ -78,6 +80,6 @@ test("gives an unknown route a useful recovery path", async ({ page }) => {
     page.getByRole("heading", { name: /isn't part of nuraprep/i }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /open math practice/i }),
+    page.getByRole("link", { name: /open teas practice/i }),
   ).toHaveAttribute("href", "/practice");
 });

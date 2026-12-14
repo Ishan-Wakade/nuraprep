@@ -7,7 +7,12 @@ import { ReadinessTrend } from "@/components/readiness-trend";
 import { getLearnerEntitlements } from "@/data/billing";
 import { getScoreDashboardData } from "@/data/score";
 import { getServerEnvironment } from "@/lib/env/server";
-import { parseSection, TEAS7_SECTION_META } from "@/lib/practice/contracts";
+import {
+  parseSection,
+  TEAS7_SECTION_META,
+  type PracticeSection,
+} from "@/lib/practice/contracts";
+import type { CompositeTeasReadinessResult } from "@/lib/score/estimator";
 
 import {
   GenerateEstimateButton,
@@ -27,10 +32,8 @@ export default async function ProgressPage({
   const { estimate: selectedEstimateId, section: selectedSection } =
     await searchParams;
   const section = parseSection(selectedSection);
-  const sectionLabel = TEAS7_SECTION_META.find(
-    (item) => item.code === section,
-  )?.label;
-  const showMathReadiness = !section || section === "MATH";
+  const activeSection = section ?? "MATH";
+  const sectionLabel = getSectionLabel(activeSection);
   const data = await getScoreDashboardData(selectedEstimateId, section);
   const entitlements = await getLearnerEntitlements(
     data.identity,
@@ -52,15 +55,19 @@ export default async function ProgressPage({
             Turn practice evidence into a next step.
           </h1>
         </div>
-        {data.estimate && canEditPlan && <GenerateEstimateButton compact />}
+        {data.estimate && canEditPlan && (
+          <GenerateEstimateButton section={activeSection} compact />
+        )}
       </div>
 
       <EntitlementBanner entitlements={entitlements} />
       <SectionTabs path="/practice/progress" section={section} />
 
+      {data.composite && <CompositeReadinessCard composite={data.composite} />}
+
       <section className="mt-8 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:p-7">
         <h2 className="font-serif text-2xl">
-          {sectionLabel
+          {section
             ? `${sectionLabel} practice activity`
             : "Practice activity across all sections"}
         </h2>
@@ -69,32 +76,19 @@ export default async function ProgressPage({
             ? `${data.progress.correctCount} correct out of ${data.progress.attemptCount} saved attempts.`
             : "No attempts recorded yet."}
         </p>
-        {!showMathReadiness && (
-          <p className="mt-2 text-sm leading-6 text-[#587073]">
-            Blueprint-weighted readiness estimates and saved study plans are
-            currently available under{" "}
-            <Link
-              href="/practice/progress?section=MATH"
-              className="font-bold text-[#116b65] underline"
-            >
-              Math
-            </Link>
-            .
-          </p>
-        )}
       </section>
 
-      {showMathReadiness && !canEditPlan && (
+      {!canEditPlan && (
         <p className="mt-4 text-sm leading-6">
           New score estimates and study plan edits are included with Pro. Any
           saved estimates and plans remain available to view.
         </p>
       )}
 
-      {showMathReadiness && !data.estimate && (
+      {!data.estimate && (
         <section className="mt-8 rounded-3xl border border-[#d6ddd7] bg-[#fffdf8] p-7 shadow-sm sm:p-10">
           <p className="text-xs font-bold tracking-[0.12em] text-[#116b65] uppercase">
-            No saved Math estimate
+            No saved {sectionLabel} estimate
           </p>
           <h2 className="mt-2 font-serif text-3xl">
             {canEditPlan ? "Create an honest baseline." : "Score history"}
@@ -106,19 +100,85 @@ export default async function ProgressPage({
           </p>
           {canEditPlan && (
             <div className="mt-6">
-              <GenerateEstimateButton />
+              <GenerateEstimateButton section={activeSection} />
             </div>
           )}
         </section>
       )}
-      {data.estimate && <EstimateView data={data} canEditPlan={canEditPlan} />}
+      {data.estimate && (
+        <EstimateView
+          data={data}
+          canEditPlan={canEditPlan}
+          section={activeSection}
+        />
+      )}
     </div>
+  );
+}
+
+function CompositeReadinessCard({
+  composite,
+}: {
+  composite: CompositeTeasReadinessResult;
+}) {
+  return (
+    <section
+      aria-labelledby="composite-heading"
+      className="mt-8 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-5 shadow-sm sm:p-7"
+    >
+      <h2 id="composite-heading" className="font-serif text-3xl">
+        Composite TEAS 7 readiness
+      </h2>
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <strong className="font-serif text-4xl">
+          {formatPercent(composite.compositeEstimate)}
+        </strong>
+        <span className="text-sm font-semibold text-[#47615f]">
+          {label(composite.evidenceLevel)} evidence
+        </span>
+      </div>
+      <p className="mt-3 max-w-3xl text-sm leading-6 text-[#52676a]">
+        NuraPrep weights each section by the number of scored questions in the
+        TEAS 7 blueprint. Sections without eligible attempts use a 50% starting
+        value. This estimate is for practice planning. ATI provides the official
+        score.
+      </p>
+      <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {composite.sections.map((section) => (
+          <li
+            key={section.section}
+            className="min-w-0 rounded-xl bg-[#edf3ef] p-4"
+          >
+            <h3 className="font-semibold">
+              <Link
+                href={progressSectionUrl(section.section)}
+                className="text-[#116b65] underline underline-offset-4"
+              >
+                {getSectionLabel(section.section)}
+              </Link>
+            </h3>
+            <p className="mt-2 text-xl font-bold tabular-nums">
+              {formatPercent(section.estimate)}
+            </p>
+            <p className="mt-1 text-sm leading-5 text-[#47615f]">
+              {section.evidenceCount > 0
+                ? `${label(section.evidenceLevel)} evidence · ${section.evidenceCount} unique questions`
+                : "No eligible attempts yet"}
+            </p>
+            <p className="mt-1 text-xs text-[#52676a]">
+              {formatPercent(section.weight)} of composite
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 function EstimateView({
   data,
   canEditPlan,
+  section,
 }: {
   data: Awaited<ReturnType<typeof getScoreDashboardData>> & {
     estimate: NonNullable<
@@ -126,26 +186,28 @@ function EstimateView({
     >;
   };
   canEditPlan: boolean;
+  section: PracticeSection;
 }) {
   const { estimate, plan } = data;
   const features = estimate.featureSnapshot;
+  const sectionLabel = getSectionLabel(section);
   return (
     <>
       <section className="mt-8 rounded-3xl bg-[#15383a] p-7 text-white shadow-sm sm:p-10">
         <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
           <div>
-            <p className="text-xs font-bold tracking-[0.12em] text-[#acd7cc] uppercase">
-              NuraPrep Math readiness estimate
-            </p>
-            <h2 className="mt-3 font-serif text-5xl">
-              {formatBasisPoints(estimate.estimateBasisPoints)}
+            <h2 className="text-xs font-bold tracking-[0.12em] text-[#acd7cc] uppercase">
+              NuraPrep {sectionLabel} readiness estimate
             </h2>
+            <p className="mt-3 font-serif text-5xl">
+              {formatBasisPoints(estimate.estimateBasisPoints)}
+            </p>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-[#d1e2dd]">
               Internal uncertainty interval:{" "}
               {formatBasisPoints(estimate.lowerBasisPoints)}–
-              {formatBasisPoints(estimate.upperBasisPoints)}. This estimates
-              performance on NuraPrep&apos;s reviewed Math blueprint. It is not
-              an official ATI score, scaled-score conversion, or guarantee.
+              {formatBasisPoints(estimate.upperBasisPoints)}. NuraPrep uses the
+              reviewed {sectionLabel} blueprint to estimate readiness for study
+              planning. ATI provides the official score.
             </p>
           </div>
           <div className="rounded-2xl border border-[#4e7975] bg-[#214a4b] p-4 text-sm">
@@ -184,9 +246,11 @@ function EstimateView({
             <p className="text-xs font-bold tracking-[0.12em] text-[#116b65] uppercase">
               Blueprint-weighted evidence
             </p>
-            <h2 className="mt-2 font-serif text-3xl">By Math domain</h2>
+            <h2 className="mt-2 font-serif text-3xl">
+              By {sectionLabel} domain
+            </h2>
           </div>
-          <span className="text-xs text-[#52676a]">
+          <span className="min-w-0 wrap-anywhere text-xs text-[#52676a]">
             {estimate.modelVersion}
           </span>
         </div>
@@ -196,7 +260,7 @@ function EstimateView({
               key={domain.domainTitle}
               className="rounded-xl bg-[#edf3ef] p-5"
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                 <h3 className="font-serif text-2xl">{domain.domainTitle}</h3>
                 <strong>{formatPercent(domain.estimate)}</strong>
               </div>
@@ -282,9 +346,68 @@ function EstimateView({
         </p>
       </section>
 
-      <ReadinessTrend history={data.history} selectedEstimateId={estimate.id} />
+      {section === "MATH" ? (
+        <ReadinessTrend
+          history={data.history}
+          selectedEstimateId={estimate.id}
+        />
+      ) : (
+        <SectionEstimateHistory
+          history={data.history}
+          section={section}
+          selectedEstimateId={estimate.id}
+        />
+      )}
     </>
   );
+}
+
+function SectionEstimateHistory({
+  history,
+  section,
+  selectedEstimateId,
+}: {
+  history: Awaited<ReturnType<typeof getScoreDashboardData>>["history"];
+  section: PracticeSection;
+  selectedEstimateId: string;
+}) {
+  if (history.length < 2) return null;
+
+  return (
+    <section className="mt-6 rounded-2xl border border-[#d6ddd7] bg-[#fffdf8] p-6 shadow-sm">
+      <h2 className="font-serif text-3xl">Saved estimate history</h2>
+      <ul className="mt-4 divide-y divide-[#d6ddd7]">
+        {history.map((item) => (
+          <li
+            key={item.id}
+            className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-3 text-sm"
+          >
+            <Link
+              href={progressSectionUrl(section, item.id)}
+              aria-current={item.id === selectedEstimateId ? "page" : undefined}
+              className="font-semibold text-[#116b65] underline underline-offset-4"
+            >
+              {formatDate(item.createdAt)}
+            </Link>
+            <span>
+              {formatBasisPoints(item.estimateBasisPoints)} ·{" "}
+              {label(item.evidenceLevel)} evidence
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function progressSectionUrl(section: PracticeSection, estimateId?: string) {
+  const params = new URLSearchParams({ section });
+  if (estimateId) params.set("estimate", estimateId);
+  return `/practice/progress?${params}`;
+}
+
+function getSectionLabel(section: PracticeSection) {
+  return TEAS7_SECTION_META.find((item) => item.code === section)!.label;
 }
 
 function Metric({

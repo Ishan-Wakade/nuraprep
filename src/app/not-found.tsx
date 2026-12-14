@@ -30,7 +30,7 @@ export default function NotFound() {
             href="/practice"
             className="rounded-xl bg-[#116b65] px-5 py-3 text-sm font-bold text-white"
           >
-            Open Math practice
+            Open TEAS practice
           </Link>
           <Link
             href="/"

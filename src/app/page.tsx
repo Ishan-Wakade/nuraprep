@@ -101,12 +101,12 @@ export default function Home() {
             </p>
             <div className="hero-actions">
               <Link className="button button-primary" href="/practice">
-                Open practice <ArrowIcon />
+                Open TEAS practice <ArrowIcon />
               </Link>
             </div>
             <p className="build-note">
               <span aria-hidden="true" />
-              In active development · No affiliation with ATI
+              Practice for all four sections
             </p>
           </div>
 
@@ -119,7 +119,7 @@ export default function Home() {
               <div className="preview-topbar">
                 <div>
                   <span className="preview-kicker">Illustrative preview</span>
-                  <h2>Your Math plan</h2>
+                  <h2>Your TEAS study plan</h2>
                 </div>
                 <div className="avatar" aria-label="Example learner initials">
                   IW
@@ -198,9 +198,9 @@ export default function Home() {
           <div>
             <span className="trust-symbol">∑</span>
             <p>
-              <strong>Four-section roadmap</strong>
+              <strong>All four sections</strong>
               <br />
-              More practice as reviewed questions are published
+              Reviewed practice for every TEAS 7 section
             </p>
           </div>
           <div>
@@ -326,9 +326,8 @@ export default function Home() {
             <span className="section-label">Exam coverage</span>
             <h2>Four TEAS 7 sections</h2>
             <p>
-              Math practice is available now. Practice for Reading, Science, and
-              English &amp; Language Usage opens as reviewed questions are
-              published.
+              Practice Reading, Math, Science, and English &amp; Language Usage
+              with reviewed questions and worked explanations.
             </p>
           </div>
           <div
@@ -351,7 +350,7 @@ export default function Home() {
         <div className="shell roadmap-card">
           <div>
             <span className="section-label">Open development</span>
-            <h2>Follow the build from foundation to full practice.</h2>
+            <h2>Follow the open-source project.</h2>
           </div>
           <a
             className="button button-cream"

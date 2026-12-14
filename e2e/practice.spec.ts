@@ -18,7 +18,10 @@ test("completes a published topic-practice question with feedback", async ({
   await page.goto("/practice");
 
   await expect(
-    page.getByRole("heading", { name: "Build a focused Math session." }),
+    page.getByRole("heading", {
+      level: 1,
+      name: /^Build a focused (Math|practice) session\.$/,
+    }),
   ).toBeVisible();
   await expect(
     page.getByText(/38 published questions available/),
@@ -218,9 +221,9 @@ test("completes a coverage-aware diagnostic and recommends a starting skill", as
     ).toBeVisible();
     if (position === 1) {
       const sessionLabel =
-        (await page.getByText(/Math diagnostic ·/i).textContent()) ?? "";
+        (await page.getByText(/diagnostic ·/i).textContent()) ?? "";
       diagnosticWeakSkillTitle =
-        sessionLabel.match(/Math diagnostic · (.+) ·/i)?.[1] ?? "";
+        sessionLabel.match(/diagnostic · (.+) ·/i)?.[1] ?? "";
       expect(diagnosticWeakSkillTitle).toBeTruthy();
     }
     await answerReviewedQuestion(page, { forceIncorrect: position === 1 });
@@ -284,7 +287,9 @@ test("builds and completes an inspectable adaptive session", async ({
     await expect(
       page.getByRole("heading", { name: `Question ${position} of 3` }),
     ).toBeVisible();
-    const selectionDetails = page.locator("details");
+    const selectionDetails = page.locator("details").filter({
+      hasText: "Why this question?",
+    });
     await expect(selectionDetails).toHaveAttribute("open", "");
     await expect(
       selectionDetails.getByText(

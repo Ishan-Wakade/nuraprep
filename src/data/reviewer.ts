@@ -26,7 +26,7 @@ import {
   validationRuns,
   validatorRules,
 } from "@/db/schema";
-import { requireReviewer } from "@/lib/auth/reviewer";
+import { requireReviewer, type ReviewerIdentity } from "@/lib/auth/reviewer";
 import { getServerEnvironment } from "@/lib/env/server";
 import {
   buildDeterministicQualitySample,
@@ -37,8 +37,13 @@ import {
   REQUIRED_PUBLICATION_VALIDATORS,
   REVIEWER_QUALITY_VALIDATORS,
 } from "@/lib/questions/validation";
+import {
+  TEAS7_SECTION_BLUEPRINTS,
+  type TeasExamSection,
+} from "@/lib/taxonomy/teas7-sections";
 
 export type ReviewQueueFilters = {
+  section?: TeasExamSection;
   scope?: "CURRENT" | "HISTORY";
   query?: string;
   difficulty?: (typeof questionVersions.difficulty.enumValues)[number];
@@ -57,9 +62,15 @@ export type FeedbackOverviewFilters = {
   source?: "LEARNER" | "REVIEWER";
 };
 
+export function canUseLocalBankSync(reviewer: ReviewerIdentity) {
+  if (reviewer.mode !== "development") return false;
+  const hostname = new URL(getServerEnvironment().NEXT_PUBLIC_APP_URL).hostname;
+  return ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+}
+
 export async function getReviewQueue(filters: ReviewQueueFilters) {
   await connection();
-  await requireReviewer();
+  const reviewer = await requireReviewer();
   const database = getDatabase();
   const includeSyntheticEvidence = getServerEnvironment().APP_ENV === "test";
 
@@ -74,6 +85,7 @@ export async function getReviewQueue(filters: ReviewQueueFilters) {
       hasStimulus: sql<boolean>`${questionVersions.stimulus} IS NOT NULL`,
       questionType: questionVersions.questionType,
       difficulty: questionVersions.difficulty,
+      section: skills.section,
       skillCode: skills.code,
       skillTitle: skills.title,
       generationTemplateKey: generationTemplates.templateKey,
@@ -117,6 +129,7 @@ export async function getReviewQueue(filters: ReviewQueueFilters) {
         filters.questionType
           ? eq(questionVersions.questionType, filters.questionType)
           : undefined,
+        filters.section ? eq(skills.section, filters.section) : undefined,
         filters.skillCode ? eq(skills.code, filters.skillCode) : undefined,
       ),
     )
@@ -133,7 +146,7 @@ export async function getReviewQueue(filters: ReviewQueueFilters) {
     learnerReportRows,
     skillRows,
     coverageRows,
-    [examSpecification],
+    verifiedSpecifications,
   ] = await Promise.all([
     versionIds.length
       ? database
@@ -195,23 +208,33 @@ export async function getReviewQueue(filters: ReviewQueueFilters) {
           .where(inArray(learnerQuestionReports.questionVersionId, versionIds))
       : [],
     database
-      .select({ code: skills.code, title: skills.title })
+      .select({
+        code: skills.code,
+        title: skills.title,
+        section: skills.section,
+      })
       .from(skills)
-      .where(eq(skills.active, true))
+      .where(
+        and(
+          eq(skills.active, true),
+          filters.section ? eq(skills.section, filters.section) : undefined,
+        ),
+      )
       .orderBy(skills.title),
     database.execute<{
       skill_id: string;
       skill_code: string;
       skill_title: string;
+      section: TeasExamSection;
       candidate_families: number;
       published_families: number;
       published_formats: string[];
     }>(sql`
       WITH leaf_skills AS (
-        SELECT skill.id, skill.code, skill.title
+        SELECT skill.id, skill.code, skill.title, skill.section
         FROM skills AS skill
         WHERE skill.active = true
-          AND skill.section = 'MATH'
+          ${filters.section ? sql`AND skill.section = ${filters.section}` : sql``}
           AND NOT EXISTS (
             SELECT 1
             FROM skills AS child
@@ -223,6 +246,8 @@ export async function getReviewQueue(filters: ReviewQueueFilters) {
                count(DISTINCT version.question_id)::int AS candidate_families
         FROM question_versions AS version
         INNER JOIN questions AS question ON question.id = version.question_id
+        INNER JOIN leaf_skills AS leaf
+          ON leaf.id = version.primary_skill_id AND leaf.section = question.section
         WHERE question.internal_slug NOT LIKE 'e2e-%'
         GROUP BY version.primary_skill_id
       ), published_counts AS (
@@ -233,7 +258,10 @@ export async function getReviewQueue(filters: ReviewQueueFilters) {
         INNER JOIN question_versions AS version
           ON version.id = publication.question_version_id
         INNER JOIN questions AS question ON question.id = publication.question_id
+        INNER JOIN leaf_skills AS leaf
+          ON leaf.id = version.primary_skill_id AND leaf.section = question.section
         WHERE publication.retired_at IS NULL
+          AND question.lifecycle = 'ACTIVE'
           AND publication.published_by <> 'e2e-fixture-reviewer'
           AND (
             SELECT genuine_decision.decision
@@ -249,6 +277,7 @@ export async function getReviewQueue(filters: ReviewQueueFilters) {
       SELECT leaf.id AS skill_id,
              leaf.code AS skill_code,
              leaf.title AS skill_title,
+             leaf.section,
              coalesce(candidate.candidate_families, 0)::int AS candidate_families,
              coalesce(published.published_families, 0)::int AS published_families,
              coalesce(published.published_formats, ARRAY[]::text[]) AS published_formats
@@ -259,16 +288,27 @@ export async function getReviewQueue(filters: ReviewQueueFilters) {
                coalesce(candidate.candidate_families, 0), leaf.title
     `),
     database
-      .select({ totalQuestions: examSpecifications.totalQuestions })
+      .select({
+        section: examSpecifications.section,
+        totalQuestions: examSpecifications.totalQuestions,
+      })
       .from(examSpecifications)
       .where(
         and(
-          eq(examSpecifications.section, "MATH"),
+          filters.section
+            ? eq(examSpecifications.section, filters.section)
+            : undefined,
+          eq(
+            examSpecifications.examName,
+            TEAS7_SECTION_BLUEPRINTS.MATH.examName,
+          ),
+          eq(
+            examSpecifications.examVersion,
+            TEAS7_SECTION_BLUEPRINTS.MATH.examVersion,
+          ),
           eq(examSpecifications.verificationStatus, "VERIFIED"),
         ),
-      )
-      .orderBy(desc(examSpecifications.lastVerifiedAt))
-      .limit(1),
+      ),
   ]);
 
   const latestDecision = new Map<string, (typeof decisionRows)[number]>();
@@ -343,27 +383,47 @@ export async function getReviewQueue(filters: ReviewQueueFilters) {
     : filters.sampleMode === "DETERMINISTIC_UNREVIEWED"
       ? selectDeterministicReviewSample(filteredItems)
       : filteredItems;
+  const verifiedTargets = new Map(
+    verifiedSpecifications.map((specification) => [
+      specification.section,
+      specification.totalQuestions,
+    ]),
+  );
+  const coverageSections = Object.values(TEAS7_SECTION_BLUEPRINTS)
+    .filter(({ section }) => !filters.section || filters.section === section)
+    .map(({ section, shortLabel, totalQuestions }) => {
+      const rows = coverageRows.rows.filter((row) => row.section === section);
+      return {
+        section,
+        label: shortLabel,
+        publishedFamilies: rows.reduce(
+          (total, row) => total + row.published_families,
+          0,
+        ),
+        questionTarget: verifiedTargets.get(section) ?? totalQuestions,
+        skillsWithoutPublishedItems: rows.filter(
+          (row) => row.published_families === 0,
+        ).length,
+      };
+    });
+  const coverageSection = filters.section ?? "MATH";
 
   return {
     items,
     skills: skillRows,
+    canSyncBank: reviewer.role === "ADMIN" || canUseLocalBankSync(reviewer),
     bankCoverage: {
-      rows: coverageRows.rows.map((row) => ({
-        skillId: row.skill_id,
-        skillCode: row.skill_code,
-        skillTitle: row.skill_title,
-        candidateFamilies: row.candidate_families,
-        publishedFamilies: row.published_families,
-        publishedFormats: row.published_formats,
-      })),
-      publishedFamilies: coverageRows.rows.reduce(
-        (total, row) => total + row.published_families,
-        0,
-      ),
-      questionTarget: examSpecification?.totalQuestions ?? 0,
-      skillsWithoutPublishedItems: coverageRows.rows.filter(
-        (row) => row.published_families === 0,
-      ).length,
+      sections: coverageSections,
+      rows: coverageRows.rows
+        .filter((row) => row.section === coverageSection)
+        .map((row) => ({
+          skillId: row.skill_id,
+          skillCode: row.skill_code,
+          skillTitle: row.skill_title,
+          candidateFamilies: row.candidate_families,
+          publishedFamilies: row.published_families,
+          publishedFormats: row.published_formats,
+        })),
     },
     samplingReport: qualitySample
       ? {

@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { getReviewQueue, type ReviewQueueFilters } from "@/data/reviewer";
+import { parseSection } from "@/lib/practice/contracts";
+import { TEAS7_SECTION_BLUEPRINTS } from "@/lib/taxonomy/teas7-sections";
+
+import { BankSyncPanel } from "./bank-sync-panel";
 
 export const metadata: Metadata = {
   title: "Question queue",
@@ -38,6 +42,24 @@ function single(value: string | string[] | undefined) {
   return typeof value === "string" ? value : undefined;
 }
 
+function queueHref(filters: ReviewQueueFilters) {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries({
+    section: filters.section,
+    scope: filters.scope === "HISTORY" ? filters.scope : undefined,
+    q: filters.query,
+    difficulty: filters.difficulty,
+    questionType: filters.questionType,
+    status: filters.reviewStatus,
+    validation: filters.validationStatus,
+    sample: filters.sampleMode,
+    skill: filters.skillCode,
+  })) {
+    if (value) query.set(name, value);
+  }
+  return query.size ? `/review?${query}` : "/review";
+}
+
 export default async function ReviewQueuePage({
   searchParams,
 }: {
@@ -51,6 +73,7 @@ export default async function ReviewQueuePage({
   const validationStatus = single(params.validation);
   const sampleMode = single(params.sample);
   const filters: ReviewQueueFilters = {
+    section: parseSection(single(params.section)),
     scope: scopes.find((value) => value === scope) ?? "CURRENT",
     query: single(params.q)?.trim() || undefined,
     difficulty: difficulties.find((value) => value === difficulty),
@@ -63,6 +86,18 @@ export default async function ReviewQueuePage({
     skillCode: single(params.skill) || undefined,
   };
   const queue = await getReviewQueue(filters);
+  const coverageSection = filters.section ?? "MATH";
+  const coverageLabel = TEAS7_SECTION_BLUEPRINTS[coverageSection].shortLabel;
+  const coverage = queue.bankCoverage.sections.find(
+    ({ section }) => section === coverageSection,
+  );
+  const selectedSkill = queue.skills.find(
+    (skill) => skill.code === filters.skillCode,
+  );
+  const sectionOptions = [
+    { section: undefined, shortLabel: "All sections" },
+    ...Object.values(TEAS7_SECTION_BLUEPRINTS),
+  ];
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -91,6 +126,32 @@ export default async function ReviewQueuePage({
         </span>
       </div>
 
+      <nav aria-label="Exam sections" className="mt-5 flex flex-wrap gap-2">
+        {sectionOptions.map(({ section, shortLabel }) => (
+          <Link
+            key={section ?? "all"}
+            href={queueHref({
+              ...filters,
+              section,
+              skillCode:
+                !section || selectedSkill?.section === section
+                  ? filters.skillCode
+                  : undefined,
+            })}
+            aria-current={filters.section === section ? "page" : undefined}
+            className={`rounded-full border px-3 py-2 text-sm font-semibold ${
+              filters.section === section
+                ? "border-[#116b65] bg-[#116b65] text-white"
+                : "border-[#9cbcb3] bg-white text-[#116b65]"
+            }`}
+          >
+            {shortLabel}
+          </Link>
+        ))}
+      </nav>
+
+      {queue.canSyncBank && <BankSyncPanel />}
+
       <section
         className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-6"
         aria-label="Queue summary"
@@ -112,6 +173,33 @@ export default async function ReviewQueuePage({
         />
       </section>
 
+      {!filters.section && (
+        <section className="mt-7" aria-labelledby="section-coverage-heading">
+          <h2 id="section-coverage-heading" className="font-serif text-2xl">
+            Bank coverage by section
+          </h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {queue.bankCoverage.sections.map((section) => (
+              <Link
+                key={section.section}
+                href={queueHref({
+                  ...filters,
+                  section: section.section,
+                  skillCode: undefined,
+                })}
+                className="rounded-xl border border-[#d8ded9] bg-[#fffdf8] p-4 text-[#116b65] hover:underline"
+              >
+                <span className="block text-sm font-bold">{section.label}</span>
+                <span className="mt-1 block text-xs text-[#52676a]">
+                  {section.publishedFamilies} published ·{" "}
+                  {section.questionTarget} target
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="mt-7" aria-labelledby="bank-coverage-heading">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
@@ -119,14 +207,13 @@ export default async function ReviewQueuePage({
               Production readiness
             </p>
             <h2 id="bank-coverage-heading" className="mt-1 font-serif text-2xl">
-              Math question-bank coverage
+              {coverageLabel} question-bank coverage
             </h2>
           </div>
           <p className="text-xs text-[#52676a]">
-            {queue.bankCoverage.publishedFamilies}/
-            {queue.bankCoverage.questionTarget || "—"} current learner-safe
-            families · {queue.bankCoverage.skillsWithoutPublishedItems} leaf
-            skills without one
+            {coverage?.publishedFamilies ?? 0}/{coverage?.questionTarget ?? "—"}{" "}
+            current learner-safe families ·{" "}
+            {coverage?.skillsWithoutPublishedItems ?? 0} leaf skills without one
           </p>
         </div>
         <p className="mt-2 max-w-4xl text-xs leading-5 text-[#52676a]">
@@ -136,7 +223,7 @@ export default async function ReviewQueuePage({
         </p>
         <div
           role="region"
-          aria-label="Scrollable Math question-bank coverage"
+          aria-label={`Scrollable ${coverageLabel} question-bank coverage`}
           tabIndex={0}
           className="mt-3 overflow-x-auto rounded-2xl border border-[#d8ded9] bg-white"
         >
@@ -155,7 +242,7 @@ export default async function ReviewQueuePage({
                 <tr key={row.skillId} className="border-t border-[#e0e5e1]">
                   <td className="px-4 py-3">
                     <Link
-                      href={`/review?skill=${encodeURIComponent(row.skillCode)}`}
+                      href={queueHref({ ...filters, skillCode: row.skillCode })}
                       className="font-semibold text-[#116b65] underline"
                     >
                       {row.skillTitle}
@@ -185,6 +272,13 @@ export default async function ReviewQueuePage({
                   </td>
                 </tr>
               ))}
+              {queue.bankCoverage.rows.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-3 text-[#52676a]">
+                    No leaf skills are available for this section yet.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -197,13 +291,19 @@ export default async function ReviewQueuePage({
         </p>
         <div className="flex flex-wrap gap-2">
           <Link
-            href="/review?sample=DETERMINISTIC_UNREVIEWED"
+            href={queueHref({
+              section: filters.section,
+              sampleMode: "DETERMINISTIC_UNREVIEWED",
+            })}
             className="rounded-lg border border-[#9cbcb3] px-4 py-2 text-xs font-bold text-[#116b65]"
           >
             Open one-per-template sample
           </Link>
           <Link
-            href="/review?sample=DETERMINISTIC_QUALITY_SAMPLE"
+            href={queueHref({
+              section: filters.section,
+              sampleMode: "DETERMINISTIC_QUALITY_SAMPLE",
+            })}
             className="rounded-lg bg-[#116b65] px-4 py-2 text-xs font-bold text-white"
           >
             Open broader QA sample
@@ -212,6 +312,9 @@ export default async function ReviewQueuePage({
       </div>
 
       <form className="mt-3 grid gap-3 rounded-2xl border border-[#d8ded9] bg-[#fffdf8] p-4 shadow-sm md:grid-cols-2 lg:grid-cols-8">
+        {filters.section && (
+          <input type="hidden" name="section" value={filters.section} />
+        )}
         <label className="lg:col-span-2">
           <span className="mb-1.5 block text-xs font-bold text-[#52676a]">
             Search
@@ -286,7 +389,7 @@ export default async function ReviewQueuePage({
           </button>
           <Link
             className="rounded-lg border border-[#ccd5d0] px-5 py-2.5 text-sm font-bold"
-            href="/review"
+            href={queueHref({ section: filters.section })}
           >
             Clear
           </Link>
@@ -377,7 +480,9 @@ export default async function ReviewQueuePage({
                   {item.prompt}
                 </h2>
                 <p className="mt-2 text-xs text-[#52676a]">
-                  {item.skillTitle} · <code>{item.slug}</code>
+                  {TEAS7_SECTION_BLUEPRINTS[item.section].shortLabel} ·{" "}
+                  {item.skillTitle} ·{" "}
+                  <code className="wrap-anywhere">{item.slug}</code>
                 </p>
                 {filters.sampleMode && item.generationTemplateKey && (
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#116b65]">
