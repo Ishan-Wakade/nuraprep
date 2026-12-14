@@ -15,7 +15,7 @@ describe("governed TEAS 7 corpus", () => {
   const bank = generateMultiSectionCorpus();
 
   it("contains the unchanged reviewed Math foundation and all 42 blueprint skills", () => {
-    expect(bank.length).toBeGreaterThanOrEqual(1200);
+    expect(bank.length).toBeGreaterThanOrEqual(1650);
     const math = bank.filter((q) => q.section === "MATH");
     expect(math).toHaveLength(470);
     expect(math.slice(0, 38).map((q) => q.content)).toEqual(
@@ -23,13 +23,16 @@ describe("governed TEAS 7 corpus", () => {
     );
     expect(
       bank.filter((q) => q.section === "SCIENCE").length,
-    ).toBeGreaterThanOrEqual(260);
+    ).toBeGreaterThanOrEqual(450);
     expect(
       bank.filter((q) => q.section === "READING").length,
-    ).toBeGreaterThanOrEqual(220);
+    ).toBeGreaterThanOrEqual(350);
     expect(
       bank.filter((q) => q.section === "ENGLISH_LANGUAGE_USAGE").length,
-    ).toBeGreaterThanOrEqual(250);
+    ).toBeGreaterThanOrEqual(380);
+    for (const q of bank.filter((item) => item.section !== "MATH")) {
+      expect(q.tutorGuidance, q.slug).not.toBeNull();
+    }
     for (const spec of Object.values(TEAS7_SECTION_BLUEPRINTS)) {
       expect(
         new Set(

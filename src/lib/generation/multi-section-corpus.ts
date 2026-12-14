@@ -191,10 +191,10 @@ export function generateMultiSectionCorpus(): CorpusQuestion[] {
 }
 
 const minimum = {
-  READING: 220,
+  READING: 350,
   MATH: 470,
-  SCIENCE: 260,
-  ENGLISH_LANGUAGE_USAGE: 250,
+  SCIENCE: 450,
+  ENGLISH_LANGUAGE_USAGE: 380,
 };
 export function auditMultiSectionCorpus(items: CorpusQuestion[]) {
   const errors: string[] = [];
@@ -248,6 +248,8 @@ export function auditMultiSectionCorpus(items: CorpusQuestion[]) {
         Object.keys(content.distractorRationales).length)
     )
       errors.push(slug + " invalid numeric metadata");
+    if (q.section !== "MATH" && !q.tutorGuidance)
+      errors.push(slug + " missing required tutor guidance");
     if (
       q.tutorGuidance !== null &&
       q.tutorGuidance !== undefined &&
@@ -275,6 +277,18 @@ export function auditMultiSectionCorpus(items: CorpusQuestion[]) {
         errors.push(section + " count " + rows.length);
       if (missing.length)
         errors.push("Missing skills " + missing.map((s) => s.code).join(", "));
+      if (section !== "MATH") {
+        const difficulties = new Set(rows.map((q) => q.difficulty));
+        for (const tier of [
+          "FOUNDATIONAL",
+          "DEVELOPING",
+          "PROFICIENT",
+          "ADVANCED",
+        ] as const) {
+          if (!difficulties.has(tier))
+            errors.push(`${section} missing difficulty tier ${tier}`);
+        }
+      }
       return {
         section,
         questions: rows.length,
@@ -284,7 +298,7 @@ export function auditMultiSectionCorpus(items: CorpusQuestion[]) {
     },
   );
   const covered = sections.reduce((sum, s) => sum + s.covered, 0);
-  if (covered !== 42 || items.length < 1200)
+  if (covered !== 42 || items.length < 1650)
     errors.push("Incomplete TEAS 7 corpus");
   return {
     valid: errors.length === 0,
