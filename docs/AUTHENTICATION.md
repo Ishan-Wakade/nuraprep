@@ -137,6 +137,16 @@ The implementation is not complete until automated tests cover:
 - administrator-assisted pseudonymization, second-admin denial, and retained-attribution checks;
 - secure cookie attributes in a production-mode integration test.
 
+## Google OAuth consent screen & AWS origin checklist
+
+Before inviting external learners beyond test users:
+
+1. In Google Cloud Console -> **APIs & Services -> OAuth consent screen**, set User Type to **External** and publish the app (or keep Testing mode with explicit test-user emails while staging).
+2. Request only non-sensitive OpenID Connect identity scopes (`openid`, `email`, `profile`); do not add Drive, Gmail, or other sensitive API scopes.
+3. Set Authorized domains to your canonical domain (`vercel.app`, `lambda-url.us-east-1.on.aws`, `cloudfront.net`, or your custom domain) and verify ownership if using a custom domain.
+4. Add Privacy Policy (`<origin>/privacy`) and Terms of Service (`<origin>/terms`) links in the OAuth consent screen matching the deployed application origin.
+5. Register the exact Authorized redirect URI `<origin>/api/auth/callback/google` in the OAuth Web Client ID, and ensure `NEXT_PUBLIC_APP_URL` / SSM runtime parameter matches `<origin>` identically.
+
 ## Primary references
 
 - [Next.js 16 authentication guide](https://nextjs.org/docs/app/guides/authentication)

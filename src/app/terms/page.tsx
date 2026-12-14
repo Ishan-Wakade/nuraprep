@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Terms",
-  description: "Terms for using the NuraPrep Math MVP.",
+  description: "Terms for using NuraPrep.",
 };
 
 export default function TermsPage() {
@@ -14,12 +14,12 @@ export default function TermsPage() {
           ← Back to NuraPrep
         </Link>
         <h1>Terms of use</h1>
-        <p className="legal-updated">Effective September 12, 2026</p>
+        <p className="legal-updated">Effective December 14, 2026</p>
 
         <section>
           <h2>Independent educational tool</h2>
           <p>
-            NuraPrep is an independent TEAS Math preparation project. It is not
+            NuraPrep is an independent TEAS preparation project. It is not
             affiliated with, sponsored by, or endorsed by ATI. TEAS is a
             trademark of its owner. NuraPrep questions are original practice
             material and are not actual ATI exam questions.
@@ -48,13 +48,15 @@ export default function TermsPage() {
         </section>
 
         <section>
-          <h2>Accounts and availability</h2>
+          <h2>Accounts, subscriptions, and cancellation</h2>
           <p>
-            You are responsible for activity associated with your account.
-            Access may be limited when needed to protect learners or the
-            service. This is an actively developed MVP and features may change,
-            experience interruptions, or be withdrawn. The current release does
-            not process payments.
+            You are responsible for activity associated with your account. Free
+            access includes the diagnostic and a daily practice allowance; when
+            paid Pro subscriptions are enabled via Stripe-hosted checkout, you
+            may cancel anytime in the Stripe Customer Portal with access
+            continuing through the end of the current billing period. Refund
+            requests for billing errors or accidental renewals may be submitted
+            through the project contact channel within 14 days.
           </p>
         </section>
 
