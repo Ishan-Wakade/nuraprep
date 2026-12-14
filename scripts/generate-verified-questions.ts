@@ -137,8 +137,7 @@ async function generateSingleItem({
   const systemPrompt = [
     "Author ONE original ATI TEAS Version 7 practice question in NuraPrep GeneratedCandidate JSON format.",
     "Do NOT copy or imitate third-party questions.",
-    "Include content (questionType, prompt, optional stimulus, choices, answerSpec, explanation, distractorRationales),",
-    "verificationSpec (or null? wait: supply valid numeric_result or choice_equivalence or data_result verificationSpec if Math, else a simple placeholder? Wait: NuraPrep schemas validate MathVerificationSpec — for non-Math single_choice use a valid numeric_result expression [1, 1, 'add'] or supply exact content).",
+    "Include content (questionType, prompt, optional stimulus, choices, answerSpec, explanation, distractorRationales) and a valid verificationSpec matching MathVerificationSpec.",
     "Return ONLY valid JSON.",
   ].join(" ");
 
