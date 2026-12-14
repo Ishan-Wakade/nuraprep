@@ -41,7 +41,7 @@ const toneItems: Exercise[] = [
     "formalTone",
     "Which update keeps the booking in progress and removes unnecessary words?\n\nThe group is presently in the process of reserving Room 4.",
     "The group is reserving Room 4.",
-    "Is reserving preserves the action in progress.",
+    "“Is reserving” preserves the action in progress, while the completed-action and intent choices do not.",
     [
       "The group has reserved Room 4.",
       "Has reserved reports a completed booking.",
@@ -62,7 +62,7 @@ const toneItems: Exercise[] = [
     "Because retains the reason for the closure.",
     [
       "The valve leaked because the crew closed the line.",
-      "Because now makes the closure the cause of the leak.",
+      "This reverses the cause, making the closure the reason the valve leaked.",
     ],
     [
       "The valve leaked after the crew closed the line.",
@@ -93,7 +93,7 @@ const toneItems: Exercise[] = [
   ),
   direct(
     "formalTone",
-    "What can the registrar say without repeating the idea of possibility or overstating the decision?\n\nIt is possible that the session may be rescheduled.",
+    "Which revision removes the wordy phrase “It is possible that” while keeping the uncertainty of the change?\n\nIt is possible that the session may be rescheduled.",
     "The session may be rescheduled.",
     "May preserves the uncertainty of the change.",
     [
@@ -151,8 +151,8 @@ const toneItems: Exercise[] = [
     "Eighteen participants returned the survey.",
     "Returned specifies the action taken by those counted.",
     [
-      "Eighteen participants completed the survey.",
-      "Completion alone does not establish that participants sent the survey back.",
+      "Eighteen participants received the survey.",
+      "Receiving the survey reports distribution to participants, not any response.",
     ],
     [
       "Eighteen surveys were sent to participants.",
@@ -343,11 +343,11 @@ const toneItems: Exercise[] = [
   direct(
     "register",
     "What does the diagram show? Choose the clearest caption that stays within the original claim.\n\nThe diagram illustrates where the filter is located.",
-    "The diagram shows the filter's location.",
+    "The diagram shows the filter’s location.",
     "Location preserves the limited information the diagram provides.",
     [
       "The diagram shows the filter’s shape.",
-      "The caption identifies its position without describing its shape.",
+      "Shape is not part of the original claim, so this caption adds an unsupported detail.",
     ],
     [
       "The diagram shows how to install the filter.",
@@ -494,8 +494,8 @@ const toneItems: Exercise[] = [
       "Low gives an absolute description without the first measurement as a benchmark.",
     ],
     [
-      "The measurements fell by the second reading.",
-      "This suggests a broader trend rather than reporting a single comparison.",
+      "The second reading was equal to the first.",
+      "The original reports that the second measurement was lower, not equal to the first.",
     ],
     [
       "The first measurement was lower than the second.",

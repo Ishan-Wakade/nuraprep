@@ -127,6 +127,7 @@ export function quantitativeScienceVariants() {
   ];
   ions.forEach(([name, symbol, z, charge], idx) => {
     const electrons = z - charge;
+    const article = /^[aeiou]/i.test(name) ? "an" : "a";
     items.push(
       buildNumericScience({
         coaching: [
@@ -137,7 +138,7 @@ export function quantitativeScienceVariants() {
         ],
         slug: `science-atomic-electrons-${idx + 1}`,
         skillCode: skills.atomic,
-        prompt: `How many electrons does a ${name} ion (${symbol}, atomic number ${z}) contain?`,
+        prompt: `How many electrons does ${article} ${name} ion (${symbol}, atomic number ${z}) contain?`,
         value: electrons,
         explanation: `A neutral atom has ${z} electrons. Subtracting the ion charge (${charge}) gives ${z} - (${charge}) = ${electrons} electrons.`,
         expression: [z, charge, "subtract"],
@@ -244,7 +245,7 @@ export function quantitativeScienceVariants() {
         ],
         slug: `science-solution-molarity-${idx + 1}`,
         skillCode: skills.solution,
-        prompt: `A lab technician dissolves ${moles} moles of solute in water to make ${liters} L of solution. What is the molarity (M) of the solution?`,
+        prompt: `A lab technician dissolves ${moles} mole${moles === 1 ? "" : "s"} of solute in water to make ${liters} L of solution. What is the molarity (M) of the solution?`,
         value: molarity,
         tolerance: 0.01,
         unit: "M",
@@ -372,7 +373,7 @@ export function quantitativeScienceVariants() {
         prompt: `In a double-stranded DNA sample, adenine makes up ${adeninePct}% of the bases. What percentage of the bases are cytosine?`,
         value: cytosinePct,
         unit: "%",
-        explanation: `Because A = T and G = C in double-stranded DNA, A + C = 50%. Thus cytosine = 50% - ${adeninePct}% = ${cytosinePct}%.`,
+        explanation: `Chargaff's rules give A = T and G = C in double-stranded DNA, so A + G = 50% of the bases. Since G = C, cytosine = 50% - ${adeninePct}% = ${cytosinePct}%.`,
         expression: [50, adeninePct, "subtract"],
       }),
     );
@@ -604,11 +605,13 @@ export function quantitativeScienceVariants() {
       "mol/kg",
       0,
       2,
-      "boiling temp (°C)",
+      "boiling temperature (°C)",
       100,
       102,
     ],
   ];
+  const capitalize = (text: string) =>
+    text.charAt(0).toUpperCase() + text.slice(1);
   designTrials.forEach(
     (
       [
@@ -624,12 +627,24 @@ export function quantitativeScienceVariants() {
       ],
       idx,
     ) => {
+      const variableLabel = capitalize(variable);
+      const measureLabel = capitalize(measure);
+      const variableHeader =
+        unit === "pH" ? variableLabel : `${variableLabel} (${unit})`;
+      const comparisonSummary =
+        unit === "pH"
+          ? `pH ${controlVal} vs pH ${testVal}`
+          : `${controlVal} vs ${testVal} ${unit}`;
+      const [firstGroupLabel, secondGroupLabel] =
+        controlVal === 0
+          ? ["Control group", "Experimental group"]
+          : ["Group A", "Group B"];
       const tableStim = table(
         `Controlled ${subject} trial summary`,
-        ["Group", `${variable} (${unit})`, measure],
+        ["Group", variableHeader, measureLabel],
         [
-          ["Control group", controlVal, controlMeasure],
-          ["Experimental group", testVal, testMeasure],
+          [firstGroupLabel, controlVal, controlMeasure],
+          [secondGroupLabel, testVal, testMeasure],
         ],
       );
       items.push(
@@ -638,12 +653,12 @@ export function quantitativeScienceVariants() {
             `science-design-iv-${key}`,
             skills.design,
             `In the ${subject} table, which factor represents the independent variable manipulated by the researcher?`,
-            `${variable.charAt(0).toUpperCase() + variable.slice(1)}`,
-            `The researcher intentionally varied ${variable} (${controlVal} vs ${testVal} ${unit}) to observe its effect on ${measure}.`,
+            variableLabel,
+            `The researcher intentionally varied ${variable} (${comparisonSummary}) to observe its effect on ${measure}.`,
             [
               [
-                measure,
-                `${measure} is the measured dependent outcome, not the manipulated input.`,
+                measureLabel,
+                `${measureLabel} is the measured dependent outcome, not the manipulated input.`,
               ],
               [
                 "Container dimensions",
@@ -661,7 +676,7 @@ export function quantitativeScienceVariants() {
             "D",
             `What would you set differently before observing the ${subject} response?`,
             "Compare the assigned conditions across rows before examining the results.",
-            `How could you add a third level of ${variable} to this trial?`,
+            `How could you add a third level of the tested factor to this ${subject} trial while holding all other conditions constant?`,
           ],
         ),
       );
@@ -672,12 +687,12 @@ export function quantitativeScienceVariants() {
               `science-design-dv-${key}`,
               skills.design,
               `In the ${subject} investigation, which measurement is the dependent variable?`,
-              measure,
+              measureLabel,
               `The dependent variable is the observed response (${measure}), which changed from ${controlMeasure} to ${testMeasure}.`,
               [
                 [
-                  `${variable.charAt(0).toUpperCase() + variable.slice(1)}`,
-                  `${variable} is the independent variable adjusted by the researcher.`,
+                  variableLabel,
+                  `${variableLabel} is the independent variable adjusted by the researcher.`,
                 ],
                 [
                   "Number of replicate samples",
@@ -695,7 +710,7 @@ export function quantitativeScienceVariants() {
               "D",
               `What result must be recorded after setting the ${subject} conditions?`,
               "Distinguish an observed response from a condition specified in the protocol.",
-              `How could you improve the reliability of measurements of ${measure}?`,
+              "How could you improve the reliability of the measurements recorded in this trial?",
             ],
           ),
         );
@@ -749,7 +764,7 @@ export function quantitativeScienceVariants() {
         ],
         slug: `science-data-kelvin-${idx + 1}`,
         skillCode: skills.data,
-        prompt: `A temperature probe records ${celsius}°C. Convert this temperature to Kelvin (using K = °C + 273.15).`,
+        prompt: `A temperature probe records ${celsius}°C. Convert this temperature to kelvins.`,
         value: kelvin,
         tolerance: 0.01,
         unit: "K",

@@ -90,8 +90,8 @@ export const history: Book[] = [
           "The author questions what the name implies, rather than where the establishment stood.",
         ],
         [
-          "It raises doubts about whether Seacole welcomed overnight guests.",
-          "The opening focuses on the limitations of the name without investigating lodging arrangements.",
+          "It lists the prices Seacole charged for meals served to troops.",
+          "The passage gives no price list.",
         ],
         [
           "It sets up instructions for navigating to the museum exhibit.",
@@ -120,7 +120,7 @@ export const history: Book[] = [
       ],
       INFERENCE_CONCLUSIONS: [
         "PROFICIENT",
-        "Why is an army nursing roster an unlikely place to locate Seacole's wartime work?",
+        "Based on paragraph 2, why would Seacole's Balaklava enterprise be unlikely to appear in the army's nursing service?",
         "She worked through her own business.",
         "She traveled independently and established a business outside the official service.",
         [
@@ -156,20 +156,20 @@ export const history: Book[] = [
       ],
       MULTIPLE_SOURCES: [
         "PROFICIENT",
-        "London Museum draws on Seacole's memoir, while the National Army Museum describes her unsuccessful attempt to join the official nursing effort. What can the sources together help an exhibit visitor understand?",
+        "Paragraph 2 describes Seacole's failed attempt to join the army's nursing service, and paragraph 3 describes her 1857 memoir. Based on both paragraphs, what can a reader understand about her work?",
         "How Seacole described the work she pursued independently",
-        "The memoir offers her perspective, and the institutional history explains why her route was independent.",
+        "Paragraph 2 explains why her route was independent of the army's service, and paragraph 3 describes the memoir that gives her participant account.",
         [
           "How the army managed daily operations at the British Hotel",
-          "The unsuccessful application and independent work give no basis for army management.",
+          "Paragraph 2 states that the enterprise was outside the army's nursing service.",
         ],
         [
           "How many purchases were made by patients in each rank",
-          "Neither source summary includes a count broken down by rank.",
+          "Paragraph 3 raises a question about how soldiers of different ranks experienced the place, without counting purchases.",
         ],
         [
-          "How a dispute over her book divided the two museums",
-          "The source descriptions address different aspects of her work and identify no dispute.",
+          "How a dispute over her book divided the army's nursing service",
+          "Neither paragraph describes any dispute over her memoir within the nursing service.",
         ],
       ],
     },
@@ -277,7 +277,7 @@ export const history: Book[] = [
       ],
       VOCAB_CONTEXT: [
         "DEVELOPING",
-        "Experience Crumpler had accumulated was experience she had done what with?",
+        "In the phrase 'experience she had accumulated over years of work,' what does 'accumulated' most nearly mean?",
         "Built up over a period of time",
         "The reference to years of work indicates a gradual increase.",
         [
@@ -332,20 +332,20 @@ export const history: Book[] = [
       ],
       MULTIPLE_SOURCES: [
         "ADVANCED",
-        "The National Library of Medicine biography dates Crumpler's degree to 1864, while the book's title page identifies her as its author in 1883. What can a reader verify by putting these sources together?",
+        "Paragraph 1 gives the year Crumpler received her medical degree, and paragraph 2 gives the year her book was published. What can a reader verify by combining these two dates?",
         "Crumpler had earned her degree years before she published the book.",
-        "The degree date and publication date establish that sequence.",
+        "Paragraph 1 dates her degree to 1864 and paragraph 2 dates her book's publication to 1883, establishing that sequence.",
         [
           "The volume was widely read in Richmond before she moved there.",
-          "Neither publication date nor degree date gives that readership information.",
+          "Neither the 1864 degree date nor the 1883 publication date gives that readership information.",
         ],
         [
           "The college published the volume as part of her graduation.",
-          "The dates show that the volume appeared years after graduation.",
+          "Paragraph 1 and paragraph 2 show that the volume appeared nineteen years after graduation.",
         ],
         [
           "Crumpler covered the same subjects in college and in print.",
-          "The dates say nothing about her curriculum.",
+          "The dates in paragraphs 1 and 2 say nothing about her curriculum.",
         ],
       ],
     },
@@ -508,20 +508,20 @@ export const history: Book[] = [
       ],
       MULTIPLE_SOURCES: [
         "PROFICIENT",
-        "The National Park Service describes the Andersonville search, and a printed roll lists names whose whereabouts were being sought. Taken together, what do these sources illustrate?",
+        "Paragraph 2 describes checking names against prison records at Andersonville, and paragraph 3 describes circulating printed lists. Taken together, what do these paragraphs illustrate?",
         "Investigators worked from existing records and also invited new information.",
-        "The historical account describes checking records while the roll shows an appeal for leads.",
+        "Paragraph 2 describes checking existing prison death and hospital records, while paragraph 3 describes circulating printed rolls to invite leads.",
         [
           "Investigators copied only names that prison officials had already verified.",
-          "A missing-person roll sought information instead of listing only confirmed matches.",
+          "Paragraph 3 says the printed rolls sought responses from people who recognized a name, instead of listing only verified matches.",
         ],
         [
           "The public appeals made comparisons with hospital records unnecessary.",
-          "Both sources show distinct methods used in the investigation.",
+          "Paragraphs 2 and 3 describe distinct methods used in the investigation.",
         ],
         [
           "Families received only information printed by prison officials.",
-          "The office solicited public responses as another source.",
+          "Paragraph 3 says the office circulated printed lists to solicit public responses.",
         ],
       ],
     },
@@ -610,12 +610,12 @@ export const history: Book[] = [
       ],
       TONE_PURPOSE: [
         "PROFICIENT",
-        "The author says a single title can hide differences. What reading habit is that line encouraging?",
+        "The author says a single word can hide differences. What reading habit is that line encouraging?",
         "Examine the responsibilities behind a broad description.",
         "The author invites a closer look at what each form of reform work required.",
         [
-          "Set aside labels when a person's job title changes spelling.",
-          "The issue is meaning and authority, rather than spelling.",
+          "Judge a reformer's contribution by the number of titles she held.",
+          "The author compares the authority behind two roles rather than counting titles.",
         ],
         [
           "Read the earliest account as the most reliable one.",
@@ -684,20 +684,20 @@ export const history: Book[] = [
       ],
       MULTIPLE_SOURCES: [
         "PROFICIENT",
-        "The National Park Service biography identifies Dix's campaigns for state-funded care. A Union appointment notice names her superintendent of nurses. What does the appointment notice add to the biography's account of those campaigns?",
+        "Paragraph 2 says the Union appointed Dix Superintendent of Army Nurses. What does this add to the account of her campaigns in paragraph 1?",
         "Evidence of a formal government role separate from her legislative advocacy",
-        "The title documents delegated military authority, a different basis for action.",
+        "Paragraph 1 shows her pressing lawmakers to act, while paragraph 2 documents delegated military authority, a different basis for action.",
         [
           "Evidence that state legislators chose her to direct military hospitals",
-          "The notice is a Union appointment, and the role concerns nursing.",
+          "Paragraph 2 describes a Union appointment to recruit and assign army nurses, not a legislative choice to direct hospitals.",
         ],
         [
           "Evidence that the army ended its reliance on civilian nursing staff",
-          "The role was established to organize women serving as army nurses.",
+          "Paragraph 2 says the role involved recruiting and assigning women to work in military hospitals, without ending civilian service.",
         ],
         [
           "Evidence that her campaigns focused exclusively on wartime patients",
-          "The biography places the campaigns before the conflict.",
+          "Paragraph 1 places her campaigns for mental health care before she held an army title.",
         ],
       ],
     },
@@ -786,7 +786,7 @@ export const history: Book[] = [
       ],
       TONE_PURPOSE: [
         "PROFICIENT",
-        "What does the author signal by calling the findings more than a memorable breakthrough?",
+        "What does the author signal by saying the episode offers 'more than a memorable breakthrough'?",
         "The way the investigation was conducted deserves attention along with its result.",
         "The author proceeds to distinguish the roles of two forms of evidence.",
         [
@@ -818,7 +818,7 @@ export const history: Book[] = [
         ],
         [
           "A mistake in classifying the causes of death",
-          "Semmelweis used a contrast in duties to develop an explanation.",
+          "The passage never discusses how causes of death were classified; the discrepancy concerns autopsy duties.",
         ],
         "discrepancy",
       ],
@@ -860,20 +860,20 @@ export const history: Book[] = [
       ],
       MULTIPLE_SOURCES: [
         "PROFICIENT",
-        "A WHO history of hand hygiene describes the transition some students made from autopsy to patient care. A register compiled after the policy shows fewer deaths in the doctors' clinic. What can a historian draw from the pair?",
+        "Paragraph 2 describes the autopsy routine and the 1847 cleansing policy, while paragraph 3 explains the two comparisons Semmelweis used. Taken together, what do these details show?",
         "They connect a proposed route of exposure with an outcome observed after practice changed.",
-        "The first source gives the rationale and the second gives an outcome consistent with it.",
+        "Paragraph 2 gives the proposed autopsy exposure route and cleansing policy, and paragraph 3 connects that change to the fall in deaths.",
         [
           "They identify which individual student carried material to each patient.",
-          "Neither source traces individual transmissions.",
+          "Neither paragraph traces individual transmissions from a specific student to a patient.",
         ],
         [
           "They show that the midwives introduced a similar policy on the same date.",
-          "Neither source describes a new policy among the midwives.",
+          "Neither paragraph describes a new cleansing policy among the midwives.",
         ],
         [
           "They establish how often the practice was followed during every shift.",
-          "The outcome record does not track staff compliance.",
+          "The passage notes that mortality fell without tracking how often staff followed the practice during every shift.",
         ],
       ],
     },
@@ -1135,7 +1135,7 @@ export const history: Book[] = [
       ],
       TONE_PURPOSE: [
         "ADVANCED",
-        "What does the line This difference matters do in the final paragraph?",
+        "What does the line 'This difference matters' do in the final paragraph?",
         "It distinguishes seeing a pattern from getting an exact count.",
         "The line stresses the distinction introduced by the previous sentence.",
         [
@@ -1189,7 +1189,7 @@ export const history: Book[] = [
       EVALUATING_ARGUMENTS: [
         "ADVANCED",
         "Which supplement would best let readers check the accuracy of the area comparison between disease and wounds in one month?",
-        "A table listing recorded mortality rates by cause for each month",
+        "A table listing recorded death counts by cause for each month",
         "Matching numerical values would let readers check the relative magnitudes in corresponding sectors.",
         [
           "A reproduction of a later portrait of Nightingale",
@@ -1206,20 +1206,20 @@ export const history: Book[] = [
       ],
       MULTIPLE_SOURCES: [
         "ADVANCED",
-        "The diagram displays the prominence of disease deaths, and a Science Museum article places its use in Nightingale and Harriet Martineau's reform campaign. How does the article extend what the diagram shows?",
+        "Paragraphs 1 and 2 describe what Nightingale's diagram displays visually, while paragraph 3 notes its role in sanitary reform and its underlying figures. How does paragraph 3 extend what the visual description alone shows?",
         "It explains the policy context in which the mortality comparison was presented.",
-        "The diagram encodes the pattern while the article provides evidence of its use in advocacy.",
+        "Paragraphs 1 and 2 explain how the diagram displays the mortality pattern, while paragraph 3 provides context on its use in sanitary reform.",
         [
           "It gives reason to treat the disease category as a count of wounded soldiers.",
-          "The article treats disease and battle wounds as distinct categories.",
+          "Paragraph 1 explicitly distinguishes disease, wounds, and other causes as separate categories.",
         ],
         [
           "It shows that the monthly sectors represent votes for different reforms.",
-          "The source summaries identify death rates and a campaign rather than votes.",
+          "Paragraph 1 identifies monthly death counts by cause, and paragraph 3 refers to a sanitary reform campaign rather than votes.",
         ],
         [
           "It allows readers to identify the military unit of each person recorded.",
-          "Neither source as described names soldiers or identifies their units.",
+          "Neither the diagram description nor paragraph 3 names individual soldiers or identifies their military units.",
         ],
       ],
     },

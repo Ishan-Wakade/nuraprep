@@ -34,7 +34,7 @@ export const reports: Book[] = [
         "DEVELOPING",
         "Who actually received the library’s exit questionnaire?",
         "People who had already reached the library",
-        "Staff gave it to people leaving after a visit.",
+        "Paragraph two says the questionnaire was distributed only after people had reached the building, so it went to visitors who had already arrived.",
         [
           "Passengers waiting for the last Saturday bus",
           "No survey of passengers is described.",
@@ -52,14 +52,14 @@ export const reports: Book[] = [
         "PROFICIENT",
         "Which action comes between arranging the test service and comparing its results with the existing schedule?",
         "Record room entries during the test weekends.",
-        "The comparison requires entry counts under the pilot schedule.",
+        "The comparison requires entry counts from the test weekends, to set against the pilot counts.",
         [
           "Make the Saturday service permanent.",
-          "The pilot informs the later scheduling decision.",
+          "The permanent schedule is decided after the comparison, not between those steps.",
         ],
         [
           "Shorten the Friday opening hours.",
-          "The trial changes Saturday bus availability.",
+          "Nothing in the passage proposes changing Friday hours; the test adds a later Saturday bus and posts the room's hours.",
         ],
         [
           "Rank the exit surveys by length.",
@@ -142,12 +142,12 @@ export const reports: Book[] = [
       ],
       EVALUATING_ARGUMENTS: [
         "ADVANCED",
-        "A member says low Saturday attendance proves residents prefer to stay home. Which observation would most directly weaken that claim?",
-        "With later buses and similar weather, evening entries rise.",
-        "A rise when access improves supports an explanation involving transportation.",
+        "A member says low Saturday attendance proves residents prefer to stay home. Which finding, if observed, would most directly weaken that claim?",
+        "Evening entries rise when later buses run under similar weather.",
+        "A rise when transit access improves under similar weather supports an explanation involving transportation.",
         [
-          "The room records higher temperatures outdoors on Friday than Saturday.",
-          "That observation complicates the comparison without showing which preference residents hold.",
+          "The library uses the same visitor sign-in sheet on Friday and Saturday.",
+          "Identical sign-in sheets do not challenge the member's claim about why residents stayed away.",
         ],
         [
           "A visitor reports that the library has more seating than a neighboring site.",
@@ -155,7 +155,7 @@ export const reports: Book[] = [
         ],
         [
           "The room sees more Saturday visitors before noon than around midday.",
-          "Both times precede the access barrier discussed in the report.",
+          "Time-of-day counts alone do not show whether limited transit access, rather than preference, kept people away.",
         ],
       ],
       MULTIPLE_SOURCES: [
@@ -283,19 +283,16 @@ export const reports: Book[] = [
       VOCAB_CONTEXT: [
         "DEVELOPING",
         "Replace “isolate” in the third paragraph with the closest meaning.",
-        "Distinguish from other influences",
+        "Separate",
         "The comparison cannot separate the effects of calls and evening hours.",
+        ["Conceal", "The issue is interpretation, not hiding the effect."],
         [
-          "Conceal from other offices",
-          "The issue is interpretation, not disclosure.",
+          "Estimate",
+          "The totals count arrivals directly rather than estimating an effect from a sample.",
         ],
         [
-          "Estimate from a smaller sample",
-          "Sample size is not the reason given.",
-        ],
-        [
-          "Repeat under the same conditions",
-          "Repetition is different from separating influences.",
+          "Repeat",
+          "Repetition is different from separating overlapping influences.",
         ],
         "isolate",
       ],
@@ -342,7 +339,7 @@ export const reports: Book[] = [
         "The hours could benefit people regardless of reminder outcome.",
         [
           "They were a follow-up offered specifically to households with failed texts.",
-          "The memo says delivery status did not govern booking.",
+          "The front desk note says booking staff did not know a reminder's delivery status when they offered appointments.",
         ],
         [
           "They were introduced after the four-week evaluation ended.",
@@ -687,13 +684,13 @@ export const reports: Book[] = [
         "ADVANCED",
         "What should an editor verify before publishing the Brenner promise in the event notice?",
         "That the gym opens and the fountain works on Saturday",
-        "The draft promises Saturday access, which the weekday observations cannot establish.",
+        "The draft promises Saturday access, which the recorded visits do not cover.",
         [
           "That the event route can fit on a one-page flyer",
           "Page length does not support the fountain claim.",
         ],
         [
-          "That the survey crew visited the school before noon",
+          "That the survey crew visited the school before lunch",
           "The recorded morning visit alone cannot establish Saturday conditions.",
         ],
         [
@@ -709,7 +706,7 @@ export const reports: Book[] = [
     genre: "Public health data brief",
     paragraphs: [
       "The annual report for the Fairburn dental bus lists 340 appointments and 290 completed visits. The director asked whether the report could also say that 290 children had been served. An analyst opened the visit log and found that several children appeared multiple times, including once for an exam and again for follow-up work.",
-      "A visit is the unit counted when the board asks how much clinical time the bus used. The analyst proposed a separate count by participant identifier to answer questions about reach. Because each child keeps the same identifier, three completed visits can be credited to one participant while remaining three visits in the workload report.",
+      "A visit is the unit counted when the board asks how much clinical time the bus used. The analyst proposed a separate count by participant identifier to answer questions about reach. Because each child keeps the same identifier, three completed visits can be credited to one participant for reach, while all three remain in the workload report.",
       "The analyst drafted two panels. The first shows completed visits by month, so readers can see how work was spread across the year. The second shows the number of distinct children seen at least once during the full year. Adding the separate monthly counts of distinct children would inflate the annual total whenever a child returned in another month.",
       "Budget committee email. Next year’s report must show whether the bus met its goal of serving 200 different children. The committee will also examine the number of completed visits to decide whether to fund another day of staffing.",
     ],
@@ -789,7 +786,7 @@ export const reports: Book[] = [
       TONE_PURPOSE: [
         "ADVANCED",
         "What does “would inflate the annual total” convey about the writer’s position?",
-        "It warns that monthly sums may count children twice.",
+        "The writer warns that summing monthly counts of distinct children would count returning children twice.",
         "A child attending in two months would be counted twice.",
         [
           "The writer accuses the committee of deliberate deception.",
@@ -887,7 +884,7 @@ export const reports: Book[] = [
     paragraphs: [
       "The school travel committee counted people using two crossings on Ash Street. At Brook Lane, the crossing has a refuge island, a paved space where people can wait between lanes. Oak Avenue has a signal and an uninterrupted crossing. Volunteers were asked to tally anyone who stepped off either curb within the marked crossing.",
       "Observation record, Tuesday from 7:30 to 8:15 a.m. Brook Lane recorded 64 crossings and Oak Avenue recorded 41. Brook Lane also had a volunteer stationed at each curb. Oak Avenue had a single volunteer on the east curb, where parked delivery vehicles blocked the view of the opposite approach for several minutes.",
-      "The totals describe reported crossings during one morning period. A second round should standardize where observers stand and run for several comparable mornings. If delivery vans still block the far approach, the team recommends a separate post on that side so both directions are visible.",
+      "The totals describe reported crossings during one morning period. If delivery vans still block the far approach, the team recommends a separate post on that side so both directions are visible.",
       "Parent council newsletter draft. Brook Lane is used more often than Oak Avenue. Our count establishes which crossing families choose, so future staffing decisions can be made from Tuesday’s totals.",
     ],
     questions: {
@@ -1072,7 +1069,7 @@ export const reports: Book[] = [
         "DEVELOPING",
         "Which statement should lead a short account of the organizers’ findings?",
         "Radio informed some attendees, but language impact is unclear.",
-        "Unequal slots and an attendee-only sample limit comparisons.",
+        "The two recordings aired at different times (3:20 and 4:50 p.m.), and the attendee-only sample limits comparisons.",
         [
           "The fair moved because radio reached too few nearby listeners.",
           "The venue change prompted the publicity rather than resulting from it.",
@@ -1199,8 +1196,8 @@ export const reports: Book[] = [
       EVALUATING_ARGUMENTS: [
         "FOUNDATIONAL",
         "What evidence would most directly challenge the claim that language alone caused the English recording to be recalled more often?",
-        "With balanced airtimes, listeners better recall the later version.",
-        "A reversal depending on time points to scheduling rather than language alone.",
+        "Recall counts from a repeat in which each language airs once in each time slot.",
+        "Crossing language with time separates the effect of language from the effect of broadcast time.",
         [
           "A listener writes that the English and Somali recordings used the same address.",
           "Shared content does not show what caused different recall counts.",
@@ -1241,8 +1238,8 @@ export const reports: Book[] = [
     paragraphs: [
       "The Harrow garden board sent soil from six locations for laboratory testing. It wanted to replace a single check beside the entrance with a map of findings from the beds and footpaths. Volunteers marked their sampling locations before digging so the lab results could later be matched to exact spots.",
       "The laboratory sheet separated the raised beds from the strip beside the former fence. Sample values in the four beds were close together. Of the two fence-strip samples, one was similar to the bed values and the other was appreciably higher. The lab asked for additional, closely spaced samples near the higher reading to see how far that result extended.",
-      "The board decided to mark the one measured location on its internal map and delay drawing a boundary around it. A point tells staff where the crew collected soil. A boundary would imply that staff knew where the raised readings began and ended.",
-      "Volunteer sketch. A rectangle surrounds both fence-strip sampling locations. Its caption reads, “Area of higher readings.” Each raised bed is labeled individually, and the sketch shows no mark beyond the old fence.",
+      "The board decided to mark the higher-reading fence location on its internal map and delay drawing a boundary around it. A point tells staff where the crew collected soil. A boundary would imply that staff knew where the raised readings began and ended.",
+      "Volunteer sketch. A rectangle surrounds both fence-strip sampling locations. Its caption reads, “Area under review.” Each raised bed is labeled individually, and the sketch shows no mark beyond the old fence.",
     ],
     questions: {
       MAIN_IDEA: [
@@ -1302,7 +1299,7 @@ export const reports: Book[] = [
       TEXT_STRUCTURE: [
         "DEVELOPING",
         "Why does the writer define both a point and a boundary in Paragraph 3?",
-        "To contrast a sample site with a measured extent.",
+        "To contrast a sample site with an extent that has not been established.",
         "A point marks a sample site while a boundary claims knowledge of extent.",
         [
           "To explain why digging outside the sketch is prohibited.",

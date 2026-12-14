@@ -10,6 +10,12 @@ type Distractors = readonly [
   readonly [choice: string, whyWrong: string],
 ];
 
+export type TutorGuidanceOverride = {
+  question?: string;
+  hint?: string;
+  reflectionPrompt?: string;
+};
+
 export type Exercise = {
   prompt: string;
   answer: string;
@@ -17,7 +23,15 @@ export type Exercise = {
   distractors: Distractors;
   stimulus?: QuestionContent["stimulus"];
   strategy?: Strategy;
+  tutorGuidanceOverride?: TutorGuidanceOverride;
 };
+
+export function withGuidance(
+  item: Exercise,
+  tutorGuidanceOverride: TutorGuidanceOverride,
+): Exercise {
+  return { ...item, tutorGuidanceOverride };
+}
 
 export function exercise(
   topic: string,
@@ -105,6 +119,28 @@ export function toEnglishVariant(
   );
   const { difficulty, difficultyRationale, estimatedSeconds, tutorGuidance } =
     strategies[item.strategy ?? defaultStrategy(skill, item.prompt)];
+  const resolvedTutorGuidance = item.tutorGuidanceOverride
+    ? {
+        steps: [
+          {
+            id: "socratic-check" as const,
+            kind: "SOCRATIC_QUESTION" as const,
+            content:
+              item.tutorGuidanceOverride.question ??
+              tutorGuidance.steps[0].content,
+          },
+          {
+            id: "strategy-hint" as const,
+            kind: "HINT" as const,
+            content:
+              item.tutorGuidanceOverride.hint ?? tutorGuidance.steps[1].content,
+          },
+        ],
+        reflectionPrompt:
+          item.tutorGuidanceOverride.reflectionPrompt ??
+          tutorGuidance.reflectionPrompt,
+      }
+    : tutorGuidance;
 
   return {
     slug,
@@ -112,7 +148,7 @@ export function toEnglishVariant(
     difficulty,
     difficultyRationale,
     estimatedSeconds,
-    tutorGuidance,
+    tutorGuidance: resolvedTutorGuidance,
     content: {
       questionType: "SINGLE_CHOICE",
       prompt: item.prompt,
@@ -144,7 +180,7 @@ function defaultStrategy(skill: string, prompt: string): Strategy {
     case "SENTENCE_STRUCTURE":
       if (prompt.includes("parallel")) return "parallel";
       if (prompt.includes("opening action")) return "modifier";
-      if (prompt.includes("fragments")) return "clause";
+      if (prompt.includes("fragments")) return "fragmentClause";
       return "transition";
     case "CLARITY_TONE":
       return "register";

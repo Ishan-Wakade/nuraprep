@@ -2,7 +2,7 @@
 export const strategies = {
   MAIN_IDEA: [
     "distinguish the central point from a supporting example",
-    "What idea connects the opening to the final paragraph?",
+    "What central topic or purpose ties the main paragraphs together?",
     "Give each paragraph a short heading. Look for the choice that covers those headings without adding a new claim.",
     "Which detail seemed central at first but covered only part of the passage?",
   ],
@@ -21,7 +21,7 @@ export const strategies = {
   TEXT_STRUCTURE: [
     "connect the arrangement of details to the relationship they illustrate",
     "What job does each section do for the reader?",
-    "Label each shift in the writing. Look for a contrast, a sequence, an example or a cause.",
+    "Label each paragraph or sentence by the job it does for the reader, then check which option describes that role without adding a new claim.",
     "What connection would be harder to see if the sections changed places?",
   ],
   TONE_PURPOSE: [
@@ -44,8 +44,8 @@ export const strategies = {
   ],
   EVALUATING_ARGUMENTS: [
     "judge how directly the evidence bears on a claim",
-    "What specific claim is being tested?",
-    "Separate observations from interpretations. Ask whether the evidence addresses the same people, conditions and outcome as the claim.",
+    "What specific claim or question is being tested?",
+    "Separate observations from interpretations. Restate the claim in one sentence, then ask what kind of evidence would confirm or refute it.",
     "What observation could change your assessment of the argument?",
   ],
   MULTIPLE_SOURCES: [

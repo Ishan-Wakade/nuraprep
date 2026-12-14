@@ -21,7 +21,7 @@ export const digestive: Item[] = [
       "The tongue moves food into the pharynx before it enters the esophagus.",
     ],
     "How could the tube move food even when a person lies down?",
-    "Smooth muscle can squeeze a bolus forward in sequence.",
+    "Does the muscle just behind the bolus contract all at once, or does the squeeze travel along the tube?",
     "How do propulsion and mixing serve different purposes in digestion?",
   ],
   [
@@ -44,7 +44,7 @@ export const digestive: Item[] = [
       "Gastric lipase contributes to fat digestion.",
     ],
     "What must stay separated from the contents of the stomach?",
-    "A gel at the epithelial surface traps a buffer.",
+    "Consider which layer sits directly on the epithelium and what it must keep away from the cells.",
     "Why is protection useful even when acid secretion is normal?",
   ],
   [
@@ -104,7 +104,7 @@ export const digestive: Item[] = [
       "Hepatocytes produce bile, which enters the duodenum.",
     ],
     "How does the texture of intestinal contents change before elimination?",
-    "This segment reclaims a portion of the fluid left after small-intestinal absorption.",
+    "Compare the consistency of the contents entering this segment with the consistency of what is eventually eliminated.",
     "How might faster colonic transit affect stool consistency?",
   ],
   [
@@ -167,7 +167,7 @@ export const digestive: Item[] = [
       "Collecting ducts receive fluid from connecting tubules downstream.",
     ],
     "What surrounds the capillary tuft closely enough to catch fluid leaving it?",
-    "Filtrate enters a space surrounding the tuft before it reaches a tubule.",
+    "Think about what must sit around the glomerulus for filtrate to be collected at all.",
     "Trace the next two segments that this fluid encounters.",
   ],
   [
@@ -183,7 +183,7 @@ export const digestive: Item[] = [
       "The inner medulla contains loops and collecting ducts without renal corpuscles.",
     ],
     ["Renal papilla", "A papilla drains collecting ducts into a minor calyx."],
-    "Are the filtration units located near the kidney surface or at the point of urine drainage?",
+    "Which region of the kidney is most densely packed with convoluted tubules?",
     "The region with renal corpuscles also contains most convoluted tubules.",
     "Which parts of the nephron can extend beyond the region where filtration begins?",
   ],
@@ -272,8 +272,8 @@ export const digestive: Item[] = [
       "Reduced pancreatic enzyme secretion",
       "Cholecystokinin promotes pancreatic enzyme release.",
     ],
-    "Which stored secretion is especially useful when dietary fat arrives?",
-    "A hormone released by the small intestine mobilizes stored digestive fluid.",
+    "What must happen to a stored fluid before it can enter the duodenum?",
+    "Think about how a signal from the duodenum could reach a storage organ outside the intestine.",
     "How does the duodenum match digestive secretions to the contents of a meal?",
   ],
   [
@@ -474,7 +474,7 @@ export const digestive: Item[] = [
       "Stretch of heart atria promotes release of atrial natriuretic peptide.",
     ],
     "Where is the original change in pressure sensed?",
-    "Specialized kidney cells near the glomerulus release the enzyme that begins a pressure-restoring cascade.",
+    "Consider which kidney cells sense the drop in arteriolar stretch and what chemical signal they send downstream.",
     "How could a systemic drop in pressure be sensed inside the kidney?",
   ],
   [
@@ -497,7 +497,7 @@ export const digestive: Item[] = [
       "Aldosterone increases net sodium recovery from tubular fluid.",
     ],
     "Which ion does the body need to reclaim when this hormone helps defend blood volume?",
-    "Principal cells recover a positively charged ion from the lumen and commonly release a different one back into it.",
+    "Principal cells use the sodium-potassium pump on their basolateral membrane to set up the gradients that drive ion movement across the apical membrane.",
     "Why are sodium and potassium useful to track separately when hormone levels change?",
   ],
   [
@@ -657,8 +657,8 @@ export const digestive: Item[] = [
       "Lactose digestion blocks pancreatic bicarbonate.",
       "Luminal water retention can occur without a change in pancreatic bicarbonate delivery.",
     ],
-    "What happens to water when dissolved particles remain on one side of an epithelial barrier?",
-    "Incomplete hydrolysis leaves more osmotically active solute in the intestinal lumen.",
+    "If a sugar is not split into smaller molecules, how does its concentration in the lumen compare with its concentration in the enterocytes and blood?",
+    "Compare solute concentration in the lumen with that in the enterocytes and blood.",
     "How could poor absorption of a different sugar produce a similar fluid change?",
   ],
   [
@@ -739,7 +739,7 @@ export const digestive: Item[] = [
     "Increased plasma osmolality promotes vasopressin release. Collecting ducts become more permeable to water, which enters the hypertonic medulla.",
     [
       "More collecting-duct water permeability and more dilute urine",
-      "Increased permeability enhances water removal from tubular fluid when the medullary gradient is intact.",
+      "Increased permeability is the right change, but it reabsorbs water and therefore concentrates the urine rather than diluting it.",
     ],
     [
       "Less collecting-duct water permeability and more concentrated urine",
@@ -751,7 +751,7 @@ export const digestive: Item[] = [
     ],
     "What must the kidneys conserve if blood solutes become too concentrated?",
     "Osmosensing alters a water channel pathway in the collecting duct.",
-    "How can dilute blood and concentrated urine represent complementary outcomes?",
+    "How do water conservation by the kidneys and plasma osmolality change together after water deprivation?",
   ],
   [
     "digestive",
@@ -918,7 +918,7 @@ export const digestive: Item[] = [
     "digestive",
     "pancreatic-buffer-rescue",
     "A",
-    "Two simulated duodenal chambers receive identical acidic chyme, bile salts, and starch. Starch breakdown is slow in both. A buffer restores near-neutral pH in chamber 1, where starch breakdown speeds up. Extra pancreatic amylase leaves chamber 2 at low pH, and breakdown stays slow. What best explains the comparison?",
+    "Two simulated duodenal chambers receive identical acidic chyme, bile salts, and starch. Chamber 1 receives a buffer that restores near-neutral pH and no added enzyme. Chamber 2 receives extra pancreatic amylase and no buffer, so its pH stays low. Starch breakdown is slow in both chambers at the start, speeds up in chamber 1 after buffering, and stays slow in chamber 2. What best explains the comparison?",
     "Acidic conditions limit enzyme activity even when more enzyme is supplied.",
     "The response to buffering shows that pH was the limiting condition in this model. Pancreatic amylase works more effectively near neutral pH.",
     [
@@ -934,8 +934,8 @@ export const digestive: Item[] = [
       "The chambers received identical amounts of starch, and raising pH improved breakdown in one chamber.",
     ],
     "Which change restored function without increasing the amount of enzyme?",
-    "An enzyme can be present but function poorly outside its favorable pH range.",
-    "What does this model suggest about the complementary roles of pancreatic ducts and acinar cells?",
+    "Compare what differed between the two chambers besides the amount of enzyme added.",
+    "What does this model suggest about the role of buffering in enzyme activity?",
   ],
   [
     "digestive",
@@ -1046,7 +1046,7 @@ export const digestive: Item[] = [
     ],
     [
       "35 mg",
-      "The balance requires replacing the 10 mg reabsorbed plus the 15 mg above the original filtered load.",
+      "Adding the 10 mg reabsorbed to the 25 mg secreted double-counts reabsorption; reabsorption removes solute from the lumen before secretion adds the remaining 25 mg.",
     ],
     "How much of the filtered load remains after reabsorption, before any secretion is counted?",
     "Treat filtration and secretion as inputs to the lumen and reabsorption as an output.",

@@ -1,4 +1,10 @@
-import { direct, exercise, type Exercise, type Clause } from "./exercise";
+import {
+  direct,
+  exercise,
+  withGuidance,
+  type Exercise,
+  type Clause,
+} from "./exercise";
 
 const parallelRows: readonly (readonly [
   string,
@@ -161,7 +167,7 @@ const coordinationRows: readonly (readonly [string, string, string, string])[] =
       "so",
     ],
     [
-      "an empty roll",
+      "a receipt paper check",
       "The register needed more paper",
       "the clerk loaded a fresh roll",
       "so",
@@ -184,7 +190,9 @@ export function sentenceExercises(): Exercise[] {
   return [
     ...parallelRows.map(([topic, actor, first, second, third]) => {
       const [verb, ...rest] = third.split(" ");
-      const gerund = `${verb.replace(/e$/, "")}ing ${rest.join(" ")}`;
+      const participle =
+        verb === "run" ? "running" : `${verb.replace(/e$/, "")}ing`;
+      const gerund = `${participle} ${rest.join(" ")}`;
       return exercise(
         topic,
         "Which revision makes all three actions grammatically parallel?",
@@ -376,10 +384,10 @@ export const sentenceExercisesExtension = [
     "modifier",
     "The observer both approached the tank and noticed the valve. Which revision makes the observer the actor in both parts?\n\nWhile approaching the tank, |a loose valve was noticed| near the base.",
     "While approaching the tank, the observer noticed a loose valve near the base.",
-    "The subject the observer performs both approaching and noticing.",
+    "The subject is the observer, who both approaches the tank and notices the valve.",
     [
       "While approaching the tank, the loose valve became visible to the observer.",
-      "The subject the loose valve would have to approach the tank.",
+      "It makes the loose valve the subject, which would have to approach the tank.",
     ],
     [
       "While approaching the tank, it was possible to see a loose valve near the base.",
@@ -390,23 +398,32 @@ export const sentenceExercisesExtension = [
       "This changes both what moved and what was loose.",
     ],
   ),
-  direct(
-    "modifier",
-    "Only the photos taken on Monday should be cataloged. Which rewrite makes the timing refer to the photos?\n\nThe archivist will catalog |the photos on Monday| for the anniversary exhibit.",
-    "For the anniversary exhibit, the archivist will catalog the photos taken on Monday.",
-    "Taken on Monday directly modifies the photos and limits the cataloging to that set.",
-    [
-      "On Monday, the archivist will catalog the photos for the anniversary exhibit.",
-      "Moving the phrase to the front attaches Monday to cataloging.",
-    ],
-    [
-      "The archivist will catalog the photos for Monday's anniversary exhibit.",
-      "This says the exhibit is on Monday.",
-    ],
-    [
-      "For the anniversary exhibit on Monday, the archivist will catalog the photos.",
-      "Monday again dates the exhibit rather than the taking of the photos.",
-    ],
+  withGuidance(
+    direct(
+      "modifier",
+      "Only the photos taken on Monday should be cataloged. Which rewrite makes the timing refer to the photos?\n\nThe archivist will catalog |the photos on Monday| for the anniversary exhibit.",
+      "For the anniversary exhibit, the archivist will catalog the photos taken on Monday.",
+      "Taken on Monday directly modifies the photos and limits the cataloging to that set.",
+      [
+        "On Monday, the archivist will catalog the photos for the anniversary exhibit.",
+        "Moving the phrase to the front attaches Monday to cataloging.",
+      ],
+      [
+        "The archivist will catalog the photos for Monday's anniversary exhibit.",
+        "This says the exhibit is on Monday.",
+      ],
+      [
+        "For the anniversary exhibit on Monday, the archivist will catalog the photos.",
+        "Monday again dates the exhibit rather than the taking of the photos.",
+      ],
+    ),
+    {
+      question:
+        "Which noun should the phrase on Monday limit: the cataloging or the photos?",
+      hint: "Identify the noun the timing phrase is meant to describe, then check whether each choice keeps the phrase attached to that noun.",
+      reflectionPrompt:
+        "How does moving a modifying phrase change which noun it limits?",
+    },
   ),
   direct(
     "parallel",
@@ -423,23 +440,28 @@ export const sentenceExercisesExtension = [
       "The past form does not function as a parallel name for an ongoing responsibility.",
     ],
   ),
-  direct(
-    "parallel",
-    "Use a parallel series of three qualities to describe the survey. Which replacement completes the sentence?\n\nThe new questions are brief, specific, and |can be answered easily| by volunteers.",
-    "easy to answer",
-    "Easy is an adjective like brief and specific, and to answer completes its meaning.",
-    [
-      "answered easily",
-      "This participial expression says the questions have been or are being answered, rather than describing their ease.",
-    ],
-    [
-      "can be answered easily",
-      "This is a finite predicate and does not match the adjective series.",
-    ],
-    [
-      "will answer easily",
-      "This implies that the questions themselves perform the answering.",
-    ],
+  withGuidance(
+    direct(
+      "parallel",
+      "Use a parallel series of three qualities to describe the survey. Which replacement completes the sentence?\n\nThe new questions are brief, specific, and |can be answered easily| by volunteers.",
+      "easy to answer",
+      "Easy is an adjective like brief and specific, and to answer completes its meaning.",
+      [
+        "answered easily",
+        "This participial expression says the questions have been or are being answered, rather than describing their ease.",
+      ],
+      [
+        "can be answered easily",
+        "This is a finite predicate and does not match the adjective series.",
+      ],
+      [
+        "will answer easily",
+        "This implies that the questions themselves perform the answering.",
+      ],
+    ),
+    {
+      hint: "Check whether each item in the list has the same grammatical form, and identify the form that brief and specific share.",
+    },
   ),
   direct(
     "clause",

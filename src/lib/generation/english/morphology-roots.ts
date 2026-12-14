@@ -1,4 +1,9 @@
-import { direct, exercise, type Exercise } from "./exercise";
+import {
+  direct,
+  withGuidance,
+  type Exercise,
+  type TutorGuidanceOverride,
+} from "./exercise";
 
 const morphologyRows: readonly (readonly [
   topic: string,
@@ -292,21 +297,82 @@ const morphologyRows: readonly (readonly [
   ],
 ];
 
+const morphologyGuidanceOverrides: Record<string, TutorGuidanceOverride> = {
+  hypoglycemia: {
+    question:
+      "Which segment names the substance involved, and which segment names the change?",
+  },
+  pathogen: {
+    question:
+      "Which segment tells you what the term refers to, and which ending tells you what the agent does?",
+  },
+  hydrophilic: {
+    question:
+      "What substance does hydr/o name, and what kind of relationship does -philic describe?",
+  },
+  hydrophobic: {
+    question: "What does hydr/o name, and what does the suffix -phobic mean?",
+  },
+  cytology: {
+    question:
+      "What does the root cyt/o name, and what kind of term does the suffix -logy usually form?",
+  },
+  hypothermia: {
+    question:
+      "What does hypo- indicate relative to a normal level, and what does therm- refer to?",
+  },
+  autolysis: {
+    question:
+      "What does auto- mean, and what process does the ending -lysis indicate?",
+  },
+  postoperative: {
+    question:
+      "What does the prefix post- tell you about timing, and relative to which event?",
+  },
+  preoperative: {
+    question:
+      "Which part of preoperative tells you when the event happens relative to the operation?",
+    hint: "Find the prefix that marks timing, then match its meaning to the choices.",
+  },
+};
+
 export function morphologyExercises(): Exercise[] {
   return morphologyRows.map(
-    ([topic, word, partFocus, correct, w1, w2, w3, explanation], index) =>
-      exercise(
-        topic,
-        morphologyStem(word, partFocus, index),
-        `Glossary entry | ${word} | in ${topic}.`,
+    ([topic, word, partFocus, correct, w1, w2, w3, explanation], index) => {
+      let prompt: string;
+      let excerpt: string;
+      if (index === 0) {
+        prompt = `Which definition matches ${word} when you start with ${partFocus}?`;
+        excerpt = `A ${topic.replace(/ terms$/, "")} student reviewing |${word}| notes its root and prefix.`;
+      } else if (index === 1) {
+        prompt = `Which definition matches ${word} when you consider ${partFocus}?`;
+        excerpt = `A ${topic.replace(/ terms$/, "")} student reviewing |${word}| notes its root and prefix.`;
+      } else if (index < 14) {
+        prompt = `Based on its word parts, what does the term ${word} mean?`;
+        excerpt = `A clinical glossary defines the term |${word}|.`;
+      } else {
+        prompt = `In ${topic}, ${morphologyStem(word, partFocus, index).replace(/^([A-Z])/, (m) => m.toLowerCase())}`;
+        excerpt =
+          word === "hydrophobic"
+            ? `A chemistry reference defines the term |${word}|.`
+            : `A clinical glossary defines the term |${word}|.`;
+      }
+      const promptText =
+        word === "hydrophobic"
+          ? "Based on its word parts, what does the term hydrophobic mean?"
+          : prompt;
+      const item = direct(
+        "wordParts",
+        `${promptText}\n\n${excerpt}`,
         correct,
         explanation,
-        [
-          [w1, wrongMeanings[index][0]],
-          [w2, wrongMeanings[index][1]],
-          [w3, wrongMeanings[index][2]],
-        ],
-      ),
+        [w1, wrongMeanings[index][0]],
+        [w2, wrongMeanings[index][1]],
+        [w3, wrongMeanings[index][2]],
+      );
+      const override = morphologyGuidanceOverrides[word];
+      return override ? withGuidance(item, override) : item;
+    },
   );
 }
 
@@ -399,7 +465,7 @@ const wrongMeanings = [
     "-Algia denotes pain rather than numbness.",
   ],
   [
-    "Hepat/o identifies the liver, and -itis would signal inflammation.",
+    "Hepat/o refers to the liver, not the pancreas; inflammation of the pancreas would use the root pancreat/o.",
     "The suffix -megaly signals size increase rather than cell loss.",
     "A root for bile or the gallbladder would be needed.",
   ],
@@ -444,7 +510,7 @@ const wrongMeanings = [
     "Hypo- indicates a low level rather than rapid production.",
   ],
   [
-    "Division uses a different ending, such as -kinesis in cytokinesis.",
+    "Rapid division is a different process; cytokinesis (cyto- cell + -kinesis movement) names the splitting of cytoplasm, and the suffix -lysis does not mean division.",
     "The ending -lysis denotes breakdown rather than transport.",
     "Clumping and breakdown are distinct processes, and -lysis names breakdown.",
   ],
@@ -471,30 +537,44 @@ const wrongMeanings = [
 ] as const;
 
 export const morphologyExercisesExtension = [
-  direct(
-    "wordParts",
-    "A movement glossary uses kinesia for motion. What does the prefix suggest about bradykinesia?\n\nMovement term |bradykinesia| in the glossary.",
-    "slowness of movement",
-    "Brady- means slow, so bradykinesia describes slow movement.",
-    ["absence of movement", "A- would indicate absence."],
-    ["excessive movement", "Hyper- would indicate an excess."],
-    [
-      "pain during movement",
-      "The term does not use a part such as -algia to specify pain.",
-    ],
+  withGuidance(
+    direct(
+      "wordParts",
+      "A movement glossary uses kinesia for motion. What does the prefix suggest about bradykinesia?\n\nMovement term |bradykinesia| in the glossary.",
+      "slowness of movement",
+      "Brady- means slow, so bradykinesia describes slow movement.",
+      ["absence of movement", "A- would indicate absence."],
+      ["excessive movement", "Hyper- would indicate an excess."],
+      [
+        "pain during movement",
+        "The term does not use a part such as -algia to specify pain.",
+      ],
+    ),
+    {
+      question:
+        "Which segment of bradykinesia names the motion, and which segment describes how fast it occurs?",
+      hint: "Translate the prefix and the root separately, then combine the meanings.",
+    },
   ),
-  direct(
-    "wordParts",
-    "Which phrase translates the highlighted term if -pnea means breathing?\n\nRespiratory term |eupnea| in the glossary.",
-    "normal breathing",
-    "Eu- means normal or good, yielding normal breathing.",
-    ["difficult breathing", "The prefix dys- indicates difficulty."],
-    ["rapid breathing", "The prefix tachy- identifies a rapid rate."],
-    ["absent breathing", "The prefix a- marks absence."],
+  withGuidance(
+    direct(
+      "wordParts",
+      "Which phrase translates the highlighted term if -pnea means breathing?\n\nRespiratory term |eupnea| in the glossary.",
+      "normal breathing",
+      "Eu- means normal or good, yielding normal breathing.",
+      ["difficult breathing", "The prefix dys- indicates difficulty."],
+      ["rapid breathing", "The prefix tachy- identifies a rapid rate."],
+      ["absent breathing", "The prefix a- marks absence."],
+    ),
+    {
+      question:
+        "Which segment of eupnea names the function, and which segment describes its quality?",
+      hint: "Translate the prefix first, then combine it with the root.",
+    },
   ),
   direct(
     "suffix",
-    "The worksheet already identifies the trachea as the shared root. Which distinction does the suffix make in tracheotomy?\n\nEntry for |tracheotomy| in the worksheet.",
+    "Which meaning does the suffix -otomy add to trachea in tracheotomy?\n\nSurgical term |tracheotomy| in the clinical glossary.",
     "an incision into the trachea",
     "-Otomy means cutting into a structure.",
     ["removal of the trachea", "-Ectomy means surgical removal."],
@@ -503,7 +583,7 @@ export const morphologyExercisesExtension = [
   ),
   direct(
     "combineParts",
-    "Which pair of terms preserves the difference between creating a colon opening and removing part of the colon?\n\nGlossary comparison of a |surgical opening| and a surgical removal involving the colon.",
+    "Which pair, listed in order as (creating a colon opening, removing part of the colon), matches these definitions?\n\nGlossary comparison of a |surgical opening| and a surgical removal involving the colon.",
     "colostomy and colectomy",
     "Colostomy creates an opening, and colectomy removes part or all of the colon.",
     [
@@ -584,7 +664,7 @@ export const morphologyExercisesExtension = [
   ),
   direct(
     "wordParts",
-    "A glossary groups three kinds of membranes. What does endocardium literally locate?\n\nThe term |endocardium| appears next to pericardium.",
+    "Endocardium appears next to pericardium in a glossary of heart structures. Which phrase translates endocardium literally?\n\nThe term |endocardium| appears next to pericardium.",
     "the lining inside the heart",
     "Endo- means within, and cardi- refers to the heart.",
     [
@@ -623,7 +703,7 @@ export const morphologyExercisesExtension = [
   ),
   direct(
     "combineParts",
-    "Which term combines the prefix for below normal with the root for calcium and the ending for a blood condition?\n\nParts to combine are a |low or deficient level|, calcium, and a blood condition.",
+    "Which term is built from a prefix meaning below normal, the root for calcium, and a suffix for a blood condition?\n\nA laboratory report notes an abnormally |low calcium level in the blood|.",
     "hypocalcemia",
     "Hypo- means below normal, calc- refers to calcium, and -emia denotes a blood condition.",
     ["hypercalcemia", "Hyper- would indicate excess calcium."],
@@ -641,7 +721,7 @@ export const morphologyExercisesExtension = [
   ),
   direct(
     "wordParts",
-    "Translate hemolysis using the root for blood and the suffix for breakdown.\n\nLaboratory term |hemolysis| in the glossary.",
+    "Translate hemolysis by combining the meanings of its root and suffix.\n\nLaboratory term |hemolysis| in the glossary.",
     "breakdown of red blood cells",
     "Hemo- refers to blood and -lysis refers to breaking down, yielding destruction of red blood cells.",
     [

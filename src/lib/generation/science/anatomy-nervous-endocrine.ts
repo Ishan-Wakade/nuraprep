@@ -14,7 +14,7 @@ export const nervous: Item[] = [
       "The lumbar spinal nerve is peripheral.",
     ],
     ["Brachial plexus and femoral nerve", "Both structures are peripheral."],
-    "Which structures process information within the skull and vertebral canal?",
+    "Does each option contain only organs, or does it include a nerve that merely transmits signals?",
     "Distinguish central organs from the nerves that connect them to other regions.",
     "Where would you classify a nerve carrying signals from the spinal cord to the foot?",
   ],
@@ -100,7 +100,7 @@ export const nervous: Item[] = [
       "Behind the thyroid",
       "The parathyroid glands are typically found on the posterior thyroid.",
     ],
-    "Which paired organs give these glands their name?",
+    "Where in the abdomen would you look first for a small endocrine gland, and which landmark would you use to locate it?",
     "Use the anatomical landmark to distinguish paired glands from glands in the neck or pelvis.",
     "How would you locate these glands on a frontal anatomy image?",
   ],
@@ -250,8 +250,8 @@ export const nervous: Item[] = [
       "Autonomic ganglia direct the hand muscles before the cord responds.",
       "Withdrawal uses somatic motor neurons activated in spinal circuits.",
     ],
-    "Where can sensory input meet a motor pathway before the signal reaches the brain?",
-    "A reflex pathway can use a shorter circuit than conscious perception requires.",
+    "What is the smallest set of neurons that must be engaged to move the hand, and does that set need the brain?",
+    "Compare how many synapses a signal crosses before the hand moves with how many it crosses before the brain registers pain.",
     "Why can a reflex be tested independently of voluntary movement?",
   ],
   [
@@ -294,7 +294,7 @@ export const nervous: Item[] = [
     ],
     [
       "Movement of transmitter across the cleft by diffusion",
-      "Calcium triggers release into the cleft, where any released molecules can still diffuse.",
+      "Diffusion is a passive physical process. It decreases only indirectly, because less transmitter is released into the cleft; it is not the direct step blocked by the failed calcium entry.",
     ],
     "Which step must happen inside the terminal before molecules can cross to the muscle?",
     "Depolarization of a nerve terminal couples an ion influx to the release machinery.",
@@ -327,7 +327,7 @@ export const nervous: Item[] = [
     "nervous",
     "medullary-ventilation",
     "D",
-    "A small brainstem lesion disrupts the generation of a basic breathing rhythm. Which region most directly accounts for the loss?",
+    "A small lesion disrupts the generation of a basic breathing rhythm. Which region most directly accounts for the loss?",
     "Medulla oblongata",
     "Medullary respiratory networks generate the basic breathing rhythm, with input from other regions including the pons.",
     ["Cerebellar vermis", "The vermis helps coordinate posture and movement."],
@@ -357,7 +357,7 @@ export const nervous: Item[] = [
       "The portal system delivers the signal locally before systemic dilution.",
     ],
     "Why would a short, dedicated route benefit a hormone released in a small amount?",
-    "An endocrine signal can travel through two connected capillary beds without first circulating throughout the body.",
+    "Think about the vascular route from the release site to the target cells, and whether the hormone enters general circulation before it arrives.",
     "How could interrupting that local route affect several hormones at once?",
   ],
   [
@@ -379,8 +379,8 @@ export const nervous: Item[] = [
       "Smooth muscle cells in the uterus",
       "Uterine smooth muscle responds to circulating oxytocin.",
     ],
-    "Does the site of release have to be the site of synthesis?",
-    "Neurons can synthesize a peptide in the cell body and move it to distant terminals for release.",
+    "Which tissue must make the hormone before it can be transported along an axon to the posterior pituitary?",
+    "The posterior pituitary stores and releases hormone but does not make it. Follow the transport route from the site of synthesis to the storage site.",
     "How does this anatomical arrangement apply to another hormone released from the same lobe?",
   ],
   [
@@ -449,7 +449,7 @@ export const nervous: Item[] = [
       "This change does not provide a route for glucose entry.",
     ],
     "What has to change at the boundary of the cell to admit glucose more readily?",
-    "Adding carrier proteins at the membrane can increase facilitated diffusion.",
+    "Facilitated diffusion depends on how many transporters are available at the membrane. Consider which compartment insulin's signal moves those transporters from.",
     "Why does the mere presence of glucose outside a cell fail to explain all changes in uptake?",
   ],
   [
@@ -472,7 +472,7 @@ export const nervous: Item[] = [
       "Endogenous hCG rises after implantation and does not normally trigger ovulation.",
     ],
     "Which event occurs immediately before the egg is released?",
-    "Distinguish the ovarian signal that builds before ovulation from the pituitary signal that triggers follicle rupture.",
+    "Consider which hormone's level changes most sharply in the hours just before the follicle ruptures, and which gland secretes it.",
     "How is a trigger hormone distinct from a hormone that supports earlier development?",
   ],
   [
@@ -517,8 +517,8 @@ export const nervous: Item[] = [
       "Preovulatory follicle",
       "The follicle that released the oocyte has already remodeled by implantation.",
     ],
-    "Which ovarian structure was left behind by ovulation?",
-    "An early pregnancy signal preserves the temporary source of progesterone until placental production is sufficient.",
+    "What does the follicle become after it releases the oocyte?",
+    "Consider how progesterone output must be sustained until the placenta can produce enough of it.",
     "How does the hormone pattern after implantation differ from a cycle with no implantation?",
   ],
 
@@ -677,10 +677,10 @@ export const nervous: Item[] = [
     ],
     [
       "The inputs activate two independent propagation directions.",
-      "Combining graded input determines whether firing starts at the trigger zone.",
+      "Two inputs do not create separate propagation paths; a single impulse starts at the trigger zone and travels in one direction along the axon.",
     ],
-    "What happens if two small depolarizations arrive while neither has faded?",
-    "Graded postsynaptic potentials can overlap in time and add where firing is initiated.",
+    "What changes when two small depolarizations arrive at different points on the membrane at the same moment, compared with arriving at different times?",
+    "Consider where each input originates and how far its voltage change can spread to the site where the action potential begins.",
     "How might an inhibitory input arriving at the same time change the outcome?",
   ],
   [
@@ -748,8 +748,8 @@ export const nervous: Item[] = [
       "Calcium and phosphate reabsorption both fall.",
       "Renal calcium reabsorption increases overall.",
     ],
-    "Which mineral needs to be retained to counter the original stimulus?",
-    "One hormone can act at different nephron sites and change handling of two minerals in opposite directions.",
+    "What does the kidney need to do with each mineral to raise a low blood calcium level?",
+    "Consider where along the nephron this hormone acts, and what each mineral's handling must do to restore calcium.",
     "Why can the kidney change blood mineral levels without changing the amounts eaten?",
   ],
   [
@@ -877,7 +877,7 @@ export const nervous: Item[] = [
     "The impulse reaches the terminal and the target responds to transmitter, leaving impaired transmitter release as the best explanation.",
     [
       "Axonal conduction between the cell body and terminal",
-      "The measured terminal action potential confirms successful conduction to that point.",
+      "A normal action potential arriving at the terminal shows that conduction to that point is intact.",
     ],
     [
       "Postsynaptic receptor binding in the target membrane",
@@ -957,7 +957,7 @@ export const nervous: Item[] = [
       "ACTH stimulates production of cortisol at the cortex.",
     ],
     "Which link is bypassed by giving the target gland its stimulus directly?",
-    "A target gland's response after direct stimulation can distinguish insufficient input from failure of the target itself.",
+    "Consider what a direct dose of the target gland's own stimulus reveals about that gland, separate from the upstream signal.",
     "What measurement or challenge would help distinguish hypothalamic from pituitary failure in this model?",
   ],
   [
@@ -980,7 +980,7 @@ export const nervous: Item[] = [
       "This pattern would require both a suppressed low-calcium response and increased intestinal stimulation.",
     ],
     "Which gland senses the calcium change, and which organ must relay its signal to the intestine?",
-    "Negative feedback can increase an upstream signal even when a downstream response is constrained.",
+    "Trace separately how low ionized calcium acts on the parathyroids and how reduced vitamin D activation affects the intestine.",
     "How can a high hormone concentration coexist with a low concentration of the variable it normally regulates?",
   ],
   [

@@ -570,18 +570,27 @@ export const writingProcessExercisesExtension = [
       "The deadline would arrive after the user has already logged in.",
     ],
   ),
-  direct(
-    "order",
-    "Where does “One of those routes serves the clinic” belong?\n\n(1) A transit plan passed in May. (2) It adds three routes. (3) That clinic route runs hourly. (4) Fares remain unchanged.",
-    "Between 2 and 3",
-    "“Those routes” needs the group in 2, and “that clinic route” in 3 needs the new sentence.",
-    ["Before sentence 1", "The routes have no earlier reference."],
-    ["Between 1 and 2", "The plan alone has yet to introduce any routes."],
-    [
-      "Between 3 and 4",
-      "Sentence 3 would mention a particular route before identifying it.",
-    ],
-  ),
+  {
+    ...direct(
+      "order",
+      "Where does “One of those routes serves the clinic” belong?",
+      "Between 2 and 3",
+      "“Those routes” needs the group in 2, and “that clinic route” in 3 needs the new sentence.",
+      ["Before sentence 1", "The routes have no earlier reference."],
+      ["Between 1 and 2", "The plan alone has yet to introduce any routes."],
+      [
+        "Between 3 and 4",
+        "Sentence 3 would mention a particular route before identifying it.",
+      ],
+    ),
+    stimulus: {
+      type: "inline_text_edit" as const,
+      contextBefore: "Sentence to insert: ",
+      underlinedSpan: "One of those routes serves the clinic.",
+      contextAfter:
+        "\n\n(1) A transit plan passed in May. (2) It adds three routes. (3) That clinic route runs hourly. (4) Fares remain unchanged.",
+    },
+  },
   direct(
     "order",
     "Which sentence must immediately precede “Both groups then completed the same survey” in a paragraph that has so far mentioned only one class?",

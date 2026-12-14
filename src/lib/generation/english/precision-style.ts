@@ -1,4 +1,4 @@
-import { direct, exercise, type Exercise } from "./exercise";
+import { direct, exercise, withGuidance, type Exercise } from "./exercise";
 
 const precisionStyleRows: readonly (readonly [
   topic: string,
@@ -65,7 +65,7 @@ const precisionStyleRows: readonly (readonly [
   ],
   [
     "a supply setup",
-    "The assistant |laid| the sterile forceps gently on the drape.",
+    "Yesterday, the assistant |laid| the sterile forceps gently on the drape.",
     "laid",
     "lay",
     "lain",
@@ -97,7 +97,7 @@ const precisionStyleRows: readonly (readonly [
     "has",
     "was",
     "is",
-    "'A number of ...' takes a plural verb ('have').",
+    "'A large number of ...' takes a plural verb ('have').",
   ],
   [
     "a safety check",
@@ -137,12 +137,12 @@ const precisionStyleRows: readonly (readonly [
   ],
   [
     "a dosage note",
-    "If a nurse |were| uncertain about an order, she would call the prescriber immediately.",
+    "If Lee |were| the one on call, she would call the prescriber immediately.",
     "were",
     "was",
     "is",
     "be",
-    "Use the subjunctive 'were' for hypothetical conditional statements.",
+    "The condition is contrary to fact, so the subjunctive 'were' is required.",
   ],
   [
     "a schedule note",
@@ -169,7 +169,7 @@ const precisionStyleRows: readonly (readonly [
     "goodly",
     "bestly",
     "more good",
-    "'Well' as an adjective describes satisfactory health.",
+    "'Well' as an adjective describes satisfactory health, whereas 'goodly' is archaic and means large or considerable.",
   ],
   [
     "an odor observation log",
@@ -227,12 +227,12 @@ const precisionStyleRows: readonly (readonly [
   ],
   [
     "a field note",
-    "Neither of the thermometers |is| calibrated for subzero readings.",
+    "Neither thermometer on the shelf |are| calibrated for subzero readings.",
     "is",
     "are",
     "were",
     "have been",
-    "'Neither' is singular and requires 'is'.",
+    "'Thermometer' is singular, and 'neither' before a singular noun takes a singular verb ('is').",
   ],
   [
     "a clinic policy",
@@ -289,6 +289,84 @@ const cleanPrecisionRows = precisionStyleRows.map((row) => {
   return row;
 });
 
+const rowRationales: Record<string, readonly [string, string, string]> = {
+  "a supply setup": [
+    "'Lay' is either the present tense of transitive 'lay' (missing the past-tense ending needed after 'Yesterday') or the simple past of intransitive 'lie' (to recline, which cannot take the direct object 'the forceps').",
+    "'Lain' is the past participle of intransitive 'lie' and requires an auxiliary verb such as 'had' without taking a direct object.",
+    "'Lading' is a noun meaning cargo (as in 'bill of lading'), not a past-tense form of the verb 'lay'.",
+  ],
+  "a reading room": [
+    "“Was” is singular and does not agree with the plural nearer subject “incubators.”",
+    "“Is” is singular present tense and does not agree with the plural nearer subject “incubators.”",
+    "“Has been” pairs a singular auxiliary with the plural nearer subject “incubators”; “have been” would be required.",
+  ],
+  "a triage desk": [
+    "“Have” agrees with the nearer plural noun “visits” rather than the singular head noun “number.”",
+    "“Were” is plural past tense, so it fails both number agreement with singular “number” and present-perfect tense.",
+    "“Are” is plural present tense and does not agree with the singular head noun “number.”",
+  ],
+  "a survey summary": [
+    "“Has” is singular, whereas “a large number of” takes a plural verb.",
+    "“Was” is singular past tense, so it fails both number agreement and present-perfect tense.",
+    "“Is” is singular present tense and does not agree with the plural subject.",
+  ],
+  "a safety check": [
+    "“I” is a subject pronoun, the error being corrected, and cannot serve as the object of “asked.”",
+    "“Myself” is a reflexive pronoun that requires an antecedent in the same clause; there is none here.",
+    "“We” is a subject pronoun and cannot serve as the object of “asked.”",
+  ],
+  "a clinic report": [
+    "“I” is a subject pronoun and cannot follow the preposition “between”; it is the original error.",
+    "“Myself” is a reflexive pronoun that requires an antecedent in the same clause, and “between you and myself” is nonstandard.",
+    "“We” is a subject pronoun, whereas the object of a preposition must be objective.",
+  ],
+  "a student essay": [
+    "“Whom” is an objective pronoun, but the pronoun here serves as the subject of the verb “led.”",
+    "“Which” refers to things rather than to a person such as the clinical instructor.",
+    "“Whose” is possessive and would need a following noun, so it cannot serve as the subject of “led.”",
+  ],
+  "a lab inquiry": [
+    "“Who” is a subject pronoun and cannot serve as the object of the preposition “to.”",
+    "“Whose” is possessive and cannot serve as the object of “to” here.",
+    "“Which” refers to things, whereas the sentence asks about a person receiving the certificate.",
+  ],
+  "a dosage note": [
+    "“Was” is an indicative form that standard formal usage does not use for a contrary-to-fact condition.",
+    "“Is” is a present indicative form that does not fit the hypothetical “would call” construction.",
+    "“Be” is the base form and cannot serve as a finite past-subjunctive verb in this construction.",
+  ],
+  "a schedule note": [
+    "“Receive” is the plural or base verb form and does not agree with singular “Each.”",
+    "“Are receiving” is plural and unnecessarily shifts the aspect to progressive.",
+    "“Have received” is a plural perfect form and changes the tense; it does not agree with singular “Each.”",
+  ],
+  "a lab guide": [
+    "“Suggests” is singular and does not agree with the plural subject “measurements.”",
+    "“Was suggesting” is singular past progressive, so it fails agreement and shifts the tense.",
+    "“Is suggesting” is singular present progressive and does not agree with plural “measurements.”",
+  ],
+  "a chart entry": [
+    "“Goodly” is archaic and means large or considerable, not healthy.",
+    "“Bestly” is not a word in standard English.",
+    "“More good” is an ungrammatical comparative construction and does not describe health.",
+  ],
+  "an odor observation log": [
+    "“Foully” is an adverb, whereas “smelled” here is a linking verb that takes an adjective.",
+    "“More foully” is a comparative adverb, and a linking verb requires an adjective.",
+    "“Foulest” is a superlative adjective, whereas the sentence describes a single odor without comparison.",
+  ],
+  "a weekly resident audit": [
+    "Simple past “completed” cannot describe an action continuing from Tuesday to the present.",
+    "“Had complete” is an ungrammatical verb form because “had” requires the past participle “completed.”",
+    "“Was completing” presents the audits as an ongoing past activity with no link to the present.",
+  ],
+  "a field note": [
+    "“Are” is plural and does not agree with the singular noun “thermometer” following “neither.”",
+    "“Were” is plural past tense and does not agree with singular “thermometer.”",
+    "“Have been” uses the plural auxiliary “have,” which disagrees with singular “thermometer.”",
+  ],
+};
+
 export function precisionStyleExercises(): Exercise[] {
   return cleanPrecisionRows.map(
     ([topic, sentence, correct, w1, w2, w3, explanation]) => {
@@ -298,21 +376,45 @@ export function precisionStyleExercises(): Exercise[] {
         markedSentence.split("|")[1] === correct
           ? markedSentence.replace(`|${correct}|`, `|${w1}|`)
           : markedSentence;
-      return exercise(
+      const customRationales = rowRationales[topic];
+      const item = exercise(
         topic,
         "Which option correctly revises the underlined expression for standard English usage?",
         normalizedSentence,
         correct,
         explanation,
-        [
-          [
-            w1,
-            `“${w1}” does not follow standard grammar or usage here. ${explanation}`,
-          ],
-          [w2, `“${w2}” is incorrect in this grammatical context.`],
-          [w3, `“${w3}” violates standard English syntax or word choice.`],
-        ],
+        customRationales
+          ? [
+              [w1, customRationales[0]],
+              [w2, customRationales[1]],
+              [w3, customRationales[2]],
+            ]
+          : [
+              [
+                w1,
+                `“${w1}” does not follow standard grammar or usage here. ${explanation}`,
+              ],
+              [w2, `“${w2}” is incorrect in this grammatical context.`],
+              [w3, `“${w3}” violates standard English syntax or word choice.`],
+            ],
       );
+      if (topic === "a supply setup") {
+        return withGuidance(
+          {
+            ...item,
+            prompt:
+              "Which option correctly revises the underlined verb in the surgical prep note for standard English usage?",
+          },
+          {
+            question:
+              "Does the verb here take a direct object, such as the forceps?",
+            hint: "Decide whether the verb needs a direct object, then choose the past-tense form that matches the sentence.",
+            reflectionPrompt:
+              "How does checking for a direct object help you choose between forms of lie and lay?",
+          },
+        );
+      }
+      return item;
     },
   );
 }
@@ -357,8 +459,8 @@ export const precisionStyleExercisesExtension: Exercise[] = [
     "were",
     "Contrary-to-fact 'if' clauses in formal English require 'were' across all singular and plural subjects.",
     [
-      "was",
-      "Informal conversation uses 'was', but formal standard English prefers subjunctive 'were' for counterfactual conditions.",
+      "has been",
+      "'Has been' signals a completed present state and cannot serve as the verb in a hypothetical conditional if-clause.",
     ],
     [
       "is",
@@ -490,10 +592,10 @@ export const precisionStyleExercisesExtension: Exercise[] = [
     "comparison",
     "Which preposition fits a comparison dividing grant funds across three rural clinics?\n\nThe state health grant was divided equally |_____| the three county clinics.",
     "among",
-    "Standard formal usage chooses 'among' when distributing or relating three or more collective items as a group, and 'between' for two items or one-to-one links.",
+    "'Among' is used for distributing something across a group of three or more, whereas 'between' is reserved for two items or a one-to-one relationship.",
     [
-      "between",
-      "'Between' normally links two entities or pairwise relationships rather than sharing across three clinics together.",
+      "beside",
+      "'Beside' means next to and does not describe sharing funds across recipients.",
     ],
     [
       "within",
@@ -512,7 +614,7 @@ export const precisionStyleExercisesExtension: Exercise[] = [
   ),
   direct(
     "comparison",
-    "Which adjective form avoids an improper double comparison in the triage policy summary?\n\nElectronic alerts proved |_____| at catching duplicate prescriptions than paper sticky notes.",
+    "Which comparative form correctly completes the sentence about alert effectiveness?\n\nElectronic alerts proved |_____| at catching duplicate prescriptions than paper sticky notes.",
     "more effective",
     "Multisyllabic adjectives like 'effective' take 'more', never both 'more' and '-er'.",
     [
@@ -520,8 +622,8 @@ export const precisionStyleExercisesExtension: Exercise[] = [
       "The sentence explicitly compares two methods ('than paper sticky notes'), calling for comparative 'more', not superlative 'most'.",
     ],
     [
-      "effectiver",
-      "'Effective' takes 'more', not the inflectional '-er' suffix.",
+      "less effective",
+      "'Less effective' reverses the comparison, which says alerts were better than paper notes.",
     ],
     [
       "more effectively",

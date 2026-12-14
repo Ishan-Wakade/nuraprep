@@ -1,4 +1,10 @@
-import { direct, exercise, type Exercise, type Clause } from "./exercise";
+import {
+  direct,
+  exercise,
+  withGuidance,
+  type Exercise,
+  type Clause,
+} from "./exercise";
 
 const clausePairs: readonly Clause[] = [
   [
@@ -220,7 +226,7 @@ export function punctuationExercises(): Exercise[] {
 export const punctuationExercisesExtension = [
   direct(
     "clause",
-    "The second clause explains how the group responded to a delay. Which replacement keeps both clauses in one sentence?\n\nThe reader jammed|, therefore|, the aide entered the badge numbers by hand.",
+    "Which replacement correctly joins the two independent clauses into one sentence?\n\nThe reader jammed|, therefore|, the aide entered the badge numbers by hand.",
     "; therefore",
     "A semicolon joins the independent clauses, and the existing comma sets off therefore.",
     [
@@ -280,12 +286,12 @@ export const punctuationExercisesExtension = [
   ),
   direct(
     "colon",
-    "Which replacement keeps the list attached to the verb includes?\n\nThe cart includes|:| towels, labels, and extra pens.",
+    "Which replacement correctly punctuates the sentence before the list of supplies?\n\nThe cart includes|:| towels, labels, and extra pens.",
     "No punctuation",
     "The list is the direct object of includes, so no punctuation separates the verb from the list.",
     [
       "A colon",
-      "The words through includes do not form a complete lead-in here.",
+      "The words “The cart includes” are an incomplete lead-in, so a colon cannot introduce the list.",
     ],
     [
       "A semicolon",
@@ -295,7 +301,7 @@ export const punctuationExercisesExtension = [
   ),
   direct(
     "colon",
-    "Which mark introduces an explanation of the word change in the notice?\n\nThe route has one change|;| the last stop moves to Linden Avenue.",
+    "Which mark correctly separates the two parts of the route notice?\n\nThe route has one change|;| the last stop moves to Linden Avenue.",
     "A colon",
     "A colon conventionally introduces an explanation promised by a complete lead-in.",
     [
@@ -319,7 +325,7 @@ export const punctuationExercisesExtension = [
     ],
     [
       "two-hours",
-      "The noun stays singular inside the hyphenated duration modifier.",
+      "Pluralizing the noun inside a hyphenated compound modifier is incorrect; the noun stays singular, as in two-hour.",
     ],
     [
       "two hour",
@@ -330,7 +336,7 @@ export const punctuationExercisesExtension = [
     "compound",
     "Choose the form that describes how the instructions were written.\n\nThe volunteers followed the |clearly-worded| instructions on the storage bins.",
     "clearly worded",
-    "A modifier beginning with an unambiguous -ly adverb needs no hyphen here.",
+    "An -ly adverb such as clearly modifies worded directly, so no hyphen joins them.",
     [
       "clearly-worded",
       "The -ly ending already shows that clearly modifies worded.",
@@ -359,24 +365,32 @@ export const punctuationExercisesExtension = [
       "This spelling neither forms the correct plural nor marks possession.",
     ],
   ),
-  direct(
-    "apostrophe",
-    "The sign identifies two entrances, without implying any ownership. Fix the label's highlighted word.\n\nBoth |entrance's| open onto Bay Street.",
-    "entrances",
-    "A regular plural needs an s without an apostrophe.",
-    [
-      "entrance's",
-      "This could represent a singular possessive or contraction.",
-    ],
-    [
-      "entrances'",
-      "This marks plural possession, which the sentence does not express.",
-    ],
-    ["entrance", "The singular noun conflicts with both."],
+  withGuidance(
+    direct(
+      "apostrophe",
+      "Which form of the highlighted word correctly completes the sentence about the building?\n\nBoth |entrance's| open onto Bay Street.",
+      "entrances",
+      "A regular plural needs an s without an apostrophe.",
+      [
+        "entrance's",
+        "This could represent a singular possessive or contraction.",
+      ],
+      [
+        "entrances'",
+        "This marks plural possession, which the sentence does not express.",
+      ],
+      ["entrance", "The singular noun conflicts with both."],
+    ),
+    {
+      question: "How many entrances does the sentence describe?",
+      hint: "Decide whether the noun is a simple plural or shows possession before adding any apostrophe.",
+      reflectionPrompt:
+        "When does a plural noun take an s without an apostrophe?",
+    },
   ),
   direct(
     "compound",
-    "The note refers to one display used for two-dimensional imaging. Which form makes the modifier clear?\n\nThe class looked at a |two dimensional| display before comparing it with the model.",
+    "Which form correctly writes the compound modifier before display?\n\nThe class looked at a |two dimensional| display before comparing it with the model.",
     "two-dimensional",
     "The hyphen groups two and dimensional as one modifier of display.",
     [
@@ -385,7 +399,7 @@ export const punctuationExercisesExtension = [
     ],
     [
       "two-dimensions",
-      "Dimensional is the adjective needed to describe the display.",
+      "Dimensions is a plural noun and cannot modify display; the compound adjective uses the singular form dimensional.",
     ],
     [
       "two dimensions",
@@ -436,7 +450,7 @@ export const punctuationExercisesExtension = [
   ),
   direct(
     "clause",
-    "Which boundary corrects the sentence about a cancelled order and retains nevertheless?\n\nThe equipment was unavailable|, nevertheless,| the class finished the demonstration.",
+    "Which boundary correctly punctuates the sentence about unavailable equipment and keeps the word nevertheless?\n\nThe equipment was unavailable|, nevertheless,| the class finished the demonstration.",
     "; nevertheless,",
     "A semicolon separates the independent clauses and a comma follows the conjunctive adverb.",
     [

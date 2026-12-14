@@ -124,7 +124,7 @@ export const clinical: Book[] = [
       ],
       INFERENCE_CONCLUSIONS: [
         "PROFICIENT",
-        "A weekend sample finds a higher proportion of ambiguous assignments than the initial sample. What can the team reasonably conclude from that difference alone?",
+        "If a subsequent weekend sample found a higher proportion of ambiguous assignments than the initial sample, what could the team reasonably conclude from that difference alone?",
         "Clarity was lower in the observed weekend handoffs.",
         "The comparison supports a statement about the handoffs observed.",
         [
@@ -298,7 +298,7 @@ export const clinical: Book[] = [
       ],
       INFERENCE_CONCLUSIONS: [
         "DEVELOPING",
-        "Why might it matter to keep the chart list visible even if most of the kitchen notes turn out to be correct?",
+        "Why might it matter to keep the chart list visible even if one kitchen note proves to be correct?",
         "Staff need a reference for what changed.",
         "The older list preserves the baseline for comparing reports.",
         [
@@ -369,15 +369,15 @@ export const clinical: Book[] = [
         "Shortening a checklist while making omissions visible",
         "Both sides address the form's efficiency and ability to show missing entries.",
         [
-          "How to decide which patients need extra equipment",
+          "Deciding which patients need extra equipment",
           "The equipment column serves as an example of specific entries.",
         ],
         [
-          "How to schedule time for prevention training",
+          "Scheduling time for prevention training",
           "The timing proposal is a test of form review, not a training schedule.",
         ],
         [
-          "How to assign the bundle to a single nurse",
+          "Assigning the bundle to a single nurse",
           "No proposal changes who performs or records the work.",
         ],
       ],
@@ -506,7 +506,7 @@ export const clinical: Book[] = [
         ],
         [
           "The single-box form used a larger font for its heading.",
-          "Letter size does not address either concern about the compact form.",
+          "Letter size does not address either concern about the single-box form.",
         ],
       ],
       MULTIPLE_SOURCES: [
@@ -688,18 +688,18 @@ export const clinical: Book[] = [
       MULTIPLE_SOURCES: [
         "ADVANCED",
         "Using both sources, what can a manager say about the room display and the observed assistance?",
-        "A display delay occurred, and its effect on time to assistance remains unknown.",
-        "The log shows staff had to retrieve the number and someone was already helping. The bulletin offers no patient timing data.",
+        "The room identifier vanished quickly, and someone was already helping.",
+        "The log shows the identifier was brief and hard to retrieve, and someone was already helping. The bulletin offers no patient timing data.",
         [
-          "The display delay prevented all staff from reaching the room promptly.",
-          "The presence of someone helping prevents that conclusion.",
+          "The brief display stopped every staff member from responding promptly.",
+          "One case where a colleague was already helping does not show that all staff were delayed, and the bulletin reports no timing data.",
         ],
         [
-          "The bulletin verifies that the person fell because of the display.",
-          "Neither source reports a fall or establishes causation.",
+          "The bulletin proves the brief display caused the delay in locating the room.",
+          "The bulletin reports no delay and runs no causal test.",
         ],
         [
-          "The bulletin establishes that the proposed setting already improved assistance times.",
+          "The bulletin shows the proposed setting already sped up assistance.",
           "No trial of the proposed setting is reported.",
         ],
       ],
@@ -886,7 +886,7 @@ export const clinical: Book[] = [
     title: "The Stop Between the Unit and the Lab",
     genre: "Clinical operations case report",
     paragraphs: [
-      "A courier brought a specimen carrier to laboratory intake just before the morning collection run ended. The order number on the accompanying slip differed by one digit from the number on the container. The intake employee moved the carrier to a designated holding area and called the unit for clarification. The two identifiers could not be reconciled by looking at the slip alone.",
+      "A courier brought a specimen carrier to laboratory intake just before the morning collection run ended. The order number on the accompanying slip differed by one digit from the number on the container. The intake employee first moved the carrier to a designated holding area, and then called the unit for clarification. The two identifiers could not be reconciled by looking at the slip alone.",
       "An analyst who reviewed the incident found an extra step in the route. Unit staff generated order slips in their workroom, but carriers paused at a shared collection point while the courier finished another stop. Several separate slips had been set side by side at the collection point. The analyst could establish where the documents had been laid out. She could not reconstruct who paired each sheet with a carrier.",
       "At a review meeting, the analyst proposed testing a different document holder attached to each carrier. She advised against overwriting one number to match the other, describing the mismatch as a signal worth preserving. An attached holder would address one place where a slip might get separated from a carrier.",
       "Courier route card. Collect carriers from Unit A at 7:30 and Unit B at 7:40. Keep papers inside the holder when a carrier has one. Record delivery at laboratory intake, including carriers placed on hold.",
@@ -932,7 +932,7 @@ export const clinical: Book[] = [
         "FOUNDATIONAL",
         "Which action came first once intake spotted the two different numbers?",
         "Moving the carrier to the designated holding area",
-        "The report records moving the carrier before calling the unit.",
+        "The report states that the employee first moved the carrier, then called the unit.",
         [
           "Calling the courier to change the route card",
           "No change to the route card is reported.",
@@ -1182,7 +1182,7 @@ export const clinical: Book[] = [
       INFERENCE_CONCLUSIONS: [
         "PROFICIENT",
         "What does the same incorrect building in both versions suggest about short pauses on their own?",
-        "Pauses can help, but misunderstandings may persist.",
+        "Pauses alone do not guarantee understanding, since misunderstandings may persist.",
         "Even with pauses, the clinician finds the same error by asking for an explanation.",
         [
           "Pauses introduce the location error into the conversation.",

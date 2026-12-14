@@ -1,4 +1,4 @@
-import { direct, type Exercise } from "./exercise";
+import { direct, withGuidance, type Exercise } from "./exercise";
 
 export function contextVocabExercises(): Exercise[] {
   return [
@@ -52,7 +52,7 @@ export function contextVocabExercises(): Exercise[] {
     ),
     direct(
       "subtleContext",
-      "Which description captures the scientist’s use of “minute”?\n\nThe gap was so |minute| that it was invisible to the naked eye. Under magnification, the engineer could just make out a separation between two pieces that had looked flush.",
+      "Which description captures the engineer’s use of “minute”?\n\nThe gap was so |minute| that it was invisible to the naked eye. Under magnification, the engineer could just make out a separation between two pieces that had looked flush.",
       "Extremely small",
       "Magnification is needed because the gap is nearly invisible.",
       [
@@ -139,17 +139,17 @@ export function contextVocabExercises(): Exercise[] {
     ),
     direct(
       "subtleContext",
-      "Which verb phrase has the same force as “mitigate” in the evaluation?\n\nStaff installed curtains to |mitigate| the glare on the check-in screen. The screen remained a little difficult to read at noon, but far fewer visitors asked to move it.",
+      "Which verb phrase has the same force as “mitigate” in this passage?\n\nStaff installed curtains to |mitigate| the glare on the check-in screen. The screen remained a little difficult to read at noon, but far fewer visitors asked to move it.",
       "Make less severe",
       "The inconvenience declined and some glare remained.",
       ["Remove completely", "There was still a problem at noon."],
       [
         "Track over time",
-        "The curtains changed conditions, while counts tracked the effect.",
+        "Tracking over time would monitor the glare; the passage describes staff reducing it, not monitoring it.",
       ],
       [
         "Trace to a source",
-        "The evaluation already identifies glare as the issue that the curtains address.",
+        "Tracing to a source would identify where the glare comes from; the passage takes the glare as given and describes only what the curtains do to it.",
       ],
     ),
     direct(
@@ -217,7 +217,7 @@ export function contextVocabExercises(): Exercise[] {
     ),
     direct(
       "subtleContext",
-      "Why is “obsolete” an apt description of the old reader in the log?\n\nThe badge reader still worked on older identification cards but became |obsolete| when the department issued redesigned badges. The supervisor removed it from the front desk because no one could use it with the new cards.",
+      "Why is “obsolete” an apt description of the old badge reader in this passage?\n\nThe badge reader still worked on older identification cards but became |obsolete| when the department issued redesigned badges. The supervisor removed it from the front desk because no one could use it with the new cards.",
       "Outdated for current use",
       "The new system replaces the cards the reader can process.",
       [
@@ -235,7 +235,7 @@ export function contextVocabExercises(): Exercise[] {
     ),
     direct(
       "basicContext",
-      "Which phrase would keep the meaning of “alleviate” in the account of the workshop?\n\nStaff arranged extra practice sessions to |alleviate| anxiety about the demonstration. Participants said they felt less nervous afterward, although a few still worried about speaking in front of the group.",
+      "Which phrase would keep the meaning of “alleviate” in this account of the practice sessions?\n\nStaff arranged extra practice sessions to |alleviate| anxiety about the demonstration. Participants said they felt less nervous afterward, although a few still worried about speaking in front of the group.",
       "Lessen the discomfort",
       "Participants report reduced anxiety after the intervention.",
       ["End the discomfort completely", "Some participants are still worried."],
@@ -268,7 +268,7 @@ export function contextVocabExercises(): Exercise[] {
     ),
     direct(
       "basicContext",
-      "What judgment is conveyed by “favorable” in the course review?\n\nEarly feedback on the revised orientation was |favorable|. Most attendees thought the examples were easier to follow, although a few wanted a longer practice period.",
+      "What judgment is conveyed by “favorable” in this description of the feedback?\n\nEarly feedback on the revised orientation was |favorable|. Most attendees thought the examples were easier to follow, although a few wanted a longer practice period.",
       "Positive overall",
       "Most participants see an improvement even though some suggest a change.",
       ["Uniformly positive", "A few participants identify a shortcoming."],
@@ -298,12 +298,12 @@ export function contextVocabExercises(): Exercise[] {
     ),
     direct(
       "subtleContext",
-      "Which action does “rescind” describe in the committee minutes?\n\nThe board voted to |rescind| the parking restriction. Beginning Monday, drivers could again park in the marked area with no new limit taking the old one's place.",
+      "Which action does “rescind” describe in this board report?\n\nThe board voted to |rescind| the parking restriction. Beginning Monday, drivers could again park in the marked area with no new limit taking the old one's place.",
       "Officially withdraw it",
       "The restriction ends through a formal vote and no new limit replaces it.",
       [
         "Replace it immediately",
-        "The minutes specify that no new limit takes its place.",
+        "The passage specifies that no new limit takes its place.",
       ],
       [
         "Suspend it briefly",
@@ -482,7 +482,7 @@ export const contextVocabExercisesExtension = [
   ),
   direct(
     "subtleContext",
-    "Which meaning of “qualified” fits this review?\n\nThe author |qualified| her endorsement by adding that the findings applied only to adults.",
+    "Which meaning of “qualified” fits this endorsement?\n\nThe author |qualified| her endorsement by adding that the findings applied only to adults.",
     "Limited its scope",
     "Only to adults narrows the endorsement.",
     [
@@ -513,21 +513,28 @@ export const contextVocabExercisesExtension = [
     ["Justify", "The small sample gives a reason for restraint."],
     ["Publicize", "The writer discusses degree of confidence, not publicity."],
   ),
-  direct(
-    "advancedContext",
-    "In the historian’s account, what does “sanctioned” mean?\n\nAlthough some members objected, the board |sanctioned| the exhibition and released funds for its opening.",
-    "Authorized",
-    "Funding the opening supports the approval sense of the word.",
-    ["Penalized", "The release of funds points away from punishment."],
-    ["Attended", "Approval of funds does not place members at the event."],
-    [
-      "Designed",
-      "The board’s decision concerns permission, not planning the displays.",
-    ],
+  withGuidance(
+    direct(
+      "advancedContext",
+      "What does “sanctioned” mean in this sentence?\n\nAlthough some members objected, the board |sanctioned| the exhibition and released funds for its opening.",
+      "Authorized",
+      "Funding the opening supports the approval sense of the word.",
+      ["Penalized", "The release of funds points away from punishment."],
+      ["Attended", "Approval of funds does not place members at the event."],
+      [
+        "Designed",
+        "The board’s decision concerns permission, not planning the displays.",
+      ],
+    ),
+    {
+      question:
+        "Given that some members objected, what does the board's decision to release funds for the exhibition suggest about its stance toward it?",
+      hint: "Identify the board's action toward the exhibition, then choose the paraphrase that names that action.",
+    },
   ),
   direct(
     "subtleContext",
-    "What does “novel” communicate in the researcher’s description?\n\nThe team tried a |novel| arrangement of familiar tools, one that no earlier team had described.",
+    "What does “novel” communicate in this description of the team’s arrangement?\n\nThe team tried a |novel| arrangement of familiar tools, one that no earlier team had described.",
     "New",
     "The arrangement lacks a documented precedent.",
     ["Fictional", "The team actually tried the arrangement."],
@@ -617,9 +624,12 @@ export const contextVocabExercisesExtension = [
     ["Replace", "A new story could break the reference."],
     [
       "Summarize",
-      "The instruction does not specifically request a shorter anecdote.",
+      "A summary would shorten the anecdote rather than keep it intact, so it would not retain it.",
     ],
-    ["Relocate", "Opening identifies where the anecdote belongs."],
+    [
+      "Relocate",
+      "Relocating the anecdote moves it out of the opening position the editor asks to keep, so the instruction to retain it would be violated.",
+    ],
   ),
   direct(
     "subtleContext",
@@ -627,7 +637,10 @@ export const contextVocabExercisesExtension = [
     "Coming and going",
     "Repeated losses and returns establish an interrupted pattern.",
     ["Growing steadily weaker", "The signal returns on open stretches."],
-    ["Changing in pitch", "Availability, not frequency, is described."],
+    [
+      "Changing in pitch",
+      "Pitch describes the tone of a sound, but the sentence describes a signal that repeatedly drops out and returns, not a change in tone.",
+    ],
     [
       "Remaining barely detectable",
       "The signal sometimes disappears completely.",

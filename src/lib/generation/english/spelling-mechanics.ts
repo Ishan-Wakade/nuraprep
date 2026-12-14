@@ -1,4 +1,4 @@
-import { direct, exercise, type Exercise } from "./exercise";
+import { direct, exercise, withGuidance, type Exercise } from "./exercise";
 
 const spelling: readonly (readonly [
   string,
@@ -19,7 +19,7 @@ const spelling: readonly (readonly [
     "The consonant sound at the end of this word is spelled with -tch.",
   ],
   [
-    "a document transfer",
+    "a document handoff",
     "Use a sealed envelope to |transfer| the documents.",
     "transfer",
     "transfur",
@@ -37,7 +37,7 @@ const spelling: readonly (readonly [
     "Address contains both a double d and a double s.",
   ],
   [
-    "a building inspection",
+    "a building safety review",
     "The |inspection| begins at the north entrance.",
     "inspection",
     "inspecktion",
@@ -46,7 +46,7 @@ const spelling: readonly (readonly [
     "Inspection preserves inspect before the ending -ion.",
   ],
   [
-    "a monthly newsletter",
+    "a monthly community update",
     "The |newsletter| will include a photo from the cleanup.",
     "newsletter",
     "newslatter",
@@ -64,7 +64,7 @@ const spelling: readonly (readonly [
     "Replace combines the prefix re- with the unchanged word place.",
   ],
   [
-    "an accessible entrance",
+    "a building entrance plan",
     "The east entrance is |accessible| by ramp.",
     "accessible",
     "acessible",
@@ -91,7 +91,7 @@ const spelling: readonly (readonly [
     "Inventory has the base letters invent followed by -ory.",
   ],
   [
-    "a garden committee",
+    "a garden planning group",
     "The |committee| meets in the greenhouse on Monday.",
     "committee",
     "comittee",
@@ -118,7 +118,7 @@ const spelling: readonly (readonly [
     "Schedule begins with sch- and ends in -dule.",
   ],
   [
-    "a maintenance report",
+    "a facilities report",
     "The |maintenance| report lists two recurring problems.",
     "maintenance",
     "maintainance",
@@ -172,7 +172,7 @@ const spelling: readonly (readonly [
     "Necessary has one c followed by a double s.",
   ],
   [
-    "a missing receipt",
+    "a payment record",
     "Keep the |receipt| until the account is reconciled.",
     "receipt",
     "reciept",
@@ -263,21 +263,56 @@ const spelling: readonly (readonly [
   ],
 ];
 
+const homophoneDistractorRationales: Record<string, string> = {
+  principle:
+    "“Principle” is a valid word meaning a rule or belief, not the head of a school.",
+  stationery:
+    "“Stationery” refers to paper and writing supplies, whereas “stationary” means motionless.",
+  effect:
+    "“Effect” as a verb means to bring something about, whereas “affect” means to influence.",
+  "more then":
+    "“Then” indicates time or sequence, whereas “than” is required for a comparison.",
+  there: "“There” refers to a place or introduces a clause, not possession.",
+  "they’re":
+    "“They’re” is a contraction of “they are,” not a possessive determiner.",
+  "the sweet":
+    "“Sweet” describes a taste or dessert, not a set of connected rooms.",
+};
+
+const homophoneCorrectSet = new Set([
+  "principal",
+  "stationary",
+  "affect",
+  "more than",
+  "their",
+  "the suite",
+]);
+
 export function spellingExercises(): Exercise[] {
   return spelling.map(
-    ([topic, sentence, correct, first, second, third, explanation]) =>
-      exercise(
+    ([topic, sentence, correct, first, second, third, explanation]) => {
+      const isHomophone = homophoneCorrectSet.has(correct);
+      const task = isHomophone
+        ? "Which option correctly replaces the underlined expression based on the sentence’s meaning?"
+        : "Which option gives the correct standard spelling for the underlined expression?";
+      const rationale = (attempt: string) =>
+        isHomophone && homophoneDistractorRationales[attempt]
+          ? homophoneDistractorRationales[attempt]
+          : spellingDifference(attempt, correct);
+      const item = exercise(
         topic,
-        "Which option gives the correct standard spelling for the underlined expression?",
+        task,
         sentence.replace(`|${correct}|`, `|${first}|`),
         correct,
         explanation,
         [
-          [first, spellingDifference(first, correct)],
-          [second, spellingDifference(second, correct)],
-          [third, spellingDifference(third, correct)],
+          [first, rationale(first)],
+          [second, rationale(second)],
+          [third, rationale(third)],
         ],
-      ),
+      );
+      return isHomophone ? { ...item, strategy: "homophone" } : item;
+    },
   );
 }
 
@@ -312,7 +347,7 @@ function spellingDifference(attempt: string, standard: string): string {
 export const spellingExercisesExtension = [
   direct(
     "homophone",
-    "The abstract discusses what the lighting change might do. Which verb belongs in the blank?\n\nBrighter lights may |_____| the legibility of the exit signs.",
+    "Which verb belongs in the blank to show how brighter lights might influence the exit signs?\n\nBrighter lights may |_____| the legibility of the exit signs.",
     "affect",
     "Affect means to influence and fits after the modal may.",
     [
@@ -327,13 +362,13 @@ export const spellingExercisesExtension = [
   ),
   direct(
     "homophone",
-    "Which word names the outcome the library will measure after changing its hours?\n\nThe survey will measure the |_____| of longer hours on evening visits.",
+    "Which noun names the outcome the survey will measure after the hours change?\n\nThe survey will measure the |_____| of longer hours on evening visits.",
     "effect",
     "Effect is the noun for the result of the change.",
     ["affect", "As a noun, affect refers to a visible display of emotion."],
     [
       "defect",
-      "A defect is a flaw, and the sentence makes no claim that the program failed.",
+      "A defect is a flaw or imperfection, which does not describe the neutral result the survey will measure.",
     ],
     [
       "effort",
@@ -448,17 +483,26 @@ export const spellingExercisesExtension = [
     ],
     ["Jackson", "Jackson belongs to the clinic's proper name."],
   ),
-  direct(
-    "capitals",
-    "Which word should lose its capital letter in the vaccine history essay?\n\nIn August, |Dr. Vega| spoke about Measles at Harbor College.",
-    "Measles",
-    "A common disease name such as measles takes lowercase in the middle of a sentence.",
-    ["August", "August is a month name and takes a capital letter."],
-    ["Harbor", "Harbor is part of the named college."],
-    [
-      "College",
-      "College is part of the institution's full official name here.",
-    ],
+  withGuidance(
+    direct(
+      "capitals",
+      "Which word should lose its capital letter in the vaccine history essay?\n\nIn August, Dr. Vega spoke about |Measles| at Harbor College.",
+      "Measles",
+      "A common disease name such as measles takes lowercase in the middle of a sentence.",
+      ["August", "August is a month name and takes a capital letter."],
+      ["Harbor", "Harbor is part of the named college."],
+      [
+        "College",
+        "College is part of the institution's full official name here.",
+      ],
+    ),
+    {
+      question:
+        "Which kind of word names a general disease or condition rather than a specific person or institution?",
+      hint: "Ask whether the term is the formal name of a specific entity or a general common noun.",
+      reflectionPrompt:
+        "Why are general disease names lowercased while specific months and institutions are capitalized?",
+    },
   ),
   direct(
     "spelling",
@@ -478,22 +522,31 @@ export const spellingExercisesExtension = [
     ["accomodate", "The middle consonant pair needs a second m."],
     ["acomodate", "Both the c and the m need to be doubled."],
   ),
-  direct(
-    "advancedContext",
-    "Which word means separated into individually countable categories in this methods description?\n\nThe analyst grouped the comments into |_____| categories, assigning each comment to exactly one group.",
-    "discrete",
-    "Discrete means distinct or separate, as the one-group rule makes clear.",
-    [
-      "discreet",
-      "Discreet means tactful or careful to avoid drawing attention.",
-    ],
-    [
-      "direct",
-      "Direct can mean straightforward, but says nothing about whether categories overlap.",
-    ],
-    [
-      "distinctive",
-      "Distinctive describes a recognizable characteristic and does not establish separate groups.",
-    ],
+  withGuidance(
+    direct(
+      "advancedContext",
+      "Which word means separated into individually countable categories in this methods description?\n\nThe analyst grouped the comments into |_____| categories, assigning each comment to exactly one group.",
+      "discrete",
+      "Discrete means distinct or separate, as the one-group rule makes clear.",
+      [
+        "discreet",
+        "Discreet means tactful or careful to avoid drawing attention.",
+      ],
+      [
+        "direct",
+        "Direct can mean straightforward, but says nothing about whether categories overlap.",
+      ],
+      [
+        "distinctive",
+        "Distinctive describes a recognizable characteristic and does not establish separate groups.",
+      ],
+    ),
+    {
+      question:
+        "What does the one-group rule require about how the categories relate to each other?",
+      hint: "Test each choice: does it describe groups that are separate from one another, or a different quality such as tact or straightforwardness?",
+      reflectionPrompt:
+        "How does the one-group rule eliminate overlapping categories?",
+    },
   ),
 ];

@@ -37,8 +37,8 @@ export const immune: Item[] = [
       "Stratum basale",
       "Cells in this epidermal layer receive nutrients by diffusion.",
     ],
-    "Which layer can carry blood close to a cell sheet without internal blood vessels?",
-    "Nutrients can diffuse from superficial connective tissue into an epithelium.",
+    "Where would capillaries need to sit to be closest to an avascular epithelium?",
+    "Avascular tissues can receive nutrients by diffusion from nearby vascularized tissue.",
     "Explain how a tissue can depend on blood flow without having vessels of its own.",
   ],
   [
@@ -115,7 +115,7 @@ export const immune: Item[] = [
     ],
     [
       "Outer mitochondrial membrane",
-      "Mitochondria support ATP production, while a specialized membrane network is the main store for this signal.",
+      "Mitochondria can take up some calcium, but they are not the reservoir that releases calcium to trigger contraction; that role belongs to the sarcoplasmic reticulum.",
     ],
     "Which structure is a specialized form of intracellular membrane storage?",
     "Muscle stimulation couples a voltage change to release of an ion from an internal compartment.",
@@ -349,14 +349,14 @@ export const immune: Item[] = [
     ],
     [
       "Protection depends on repeated transfer of donor antibodies.",
-      "Protein supplied by a donor provides temporary passive immunity.",
+      "Protection that depends on repeated transfers of donor antibodies is passive immunity; it does not reflect the recipient's own antigen-specific response.",
     ],
     [
       "Protection fades as donor antibodies are cleared.",
       "Loss of donor antibodies describes the waning of passive protection.",
     ],
-    "Which intervention leaves the recipient with cells trained by exposure to the antigen?",
-    "Active immunity relies on the recipient's own lymphocyte response.",
+    "What lasting change would the recipient's immune system retain after exposure to the purified antigen?",
+    "Consider what the recipient's own immune system must do on its own, and what that process leaves behind after the antigen is cleared.",
     "Distinguish the speed of initial protection from the ability to mount a later recall response.",
   ],
   [
@@ -391,7 +391,7 @@ export const immune: Item[] = [
     "At the center of the A band, the H zone comprises thick filaments with no thin filament overlap. Increasing overlap reduces this zone.",
     [
       "I band",
-      "The I band is the thin-filament-only region adjoining a Z disc.",
+      "The I band narrows during shortening, but it is a thin-filament-only region. The stem's mechanism, thin filaments entering a thick-filament-only zone, applies to the H zone.",
     ],
     [
       "A band",
@@ -459,8 +459,8 @@ export const immune: Item[] = [
     "Synovial fluid",
     "Synovial fluid lubricates the contact between cartilage-covered joint surfaces.",
     [
-      "Periosteal fluid",
-      "The periosteum covers and nourishes nonarticular bone surfaces.",
+      "Cerebrospinal fluid",
+      "Cerebrospinal fluid circulates around the brain and spinal cord; it is not present in the knee joint cavity.",
     ],
     [
       "Bone marrow",
@@ -632,7 +632,7 @@ export const immune: Item[] = [
       "A first exposure to vaccine antigen would not normally generate detectable new antibodies within a few hours.",
     ],
     "Which pattern requires time for lymphocyte activation and expansion?",
-    "Antibody protein can be supplied directly, while antigen-specific memory takes time to develop.",
+    "Think about whether the recipient's own lymphocytes had to be activated and expanded before protection appeared, and how long each kind of protection lasts.",
     "Relate the two treatments to the speed and duration of protection.",
   ],
   [
@@ -769,15 +769,15 @@ export const immune: Item[] = [
       "Marrow expansion can recreate an active plate and increase length.",
       "Changes in marrow cavity size do not reestablish an epiphyseal cartilage plate.",
     ],
-    "Which dimension can change through deposition on a surface?",
-    "Length growth uses a cartilage plate. Changes in diameter can occur at bone surfaces.",
+    "Which growth process does not depend on the epiphyseal cartilage plate?",
+    "Think about where new bone can still be added to an adult bone, independent of the plate.",
     "Explain why adult bones can still adapt their shape after height stops increasing.",
   ],
   [
     "immune",
     "msk-cartilage-nourish",
     "P",
-    "A diagram shows mature articular cartilage with no blood vessels crossing the joint surface. What is the main source of nutrients for cartilage cells closest to the joint cavity?",
+    "Mature articular cartilage has no blood vessels crossing the joint surface. What is the main source of nutrients for cartilage cells closest to the joint cavity?",
     "Diffusion from synovial fluid",
     "Nutrients in synovial fluid can diffuse through the extracellular matrix to cells near the articular surface.",
     [
@@ -1022,8 +1022,8 @@ export const immune: Item[] = [
       "Convection between warm skin and cooler chamber air.",
       "Convective loss can occur with cooler air moving past the skin even without sweat.",
     ],
-    "Which heat-loss pathway requires secreted water, given that blood flow changes equally?",
-    "Sweat secretion adds a phase-change mechanism to the heat transfer made possible by skin perfusion.",
+    "Blood flow rises equally in both participants. What does participant X's skin have that participant Y's lacks?",
+    "Sort the heat-loss routes into those that depend on blood flow alone and those that also depend on something happening at the skin surface.",
     "Explain why having more than one skin response helps the body manage different environments.",
   ],
 ];

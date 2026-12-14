@@ -93,6 +93,14 @@ export const strategies = {
     "Mark the subject and finite verb on each side before checking punctuation.",
     "How would you punctuate two independent clauses joined without a conjunction?",
   ),
+  fragmentClause: strategy(
+    "DEVELOPING",
+    50,
+    "The item combines dependent-clause identification with the boundary rule for complete sentences.",
+    "Which groups of words could stand as sentences?",
+    "Mark the subject and finite verb on each side and check which clause begins with a subordinating word.",
+    "Which part of this sentence can stand alone, and what does the other part need in order to become a complete sentence?",
+  ),
   colon: strategy(
     "DEVELOPING",
     45,

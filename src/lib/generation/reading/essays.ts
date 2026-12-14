@@ -108,8 +108,8 @@ export const essays: Book[] = [
         "Subject to change",
         "The next clause defines the term by saying the roster may change.",
         [
-          "Incomplete by design",
-          "The roster may list shifts even when assignments are uncertain.",
+          "Binding once posted to the staff desk",
+          "The passage defines provisional as 'may still change,' which is the opposite of binding.",
         ],
         [
           "Effective on publication",
@@ -231,7 +231,7 @@ export const essays: Book[] = [
         "The argument moves from reader needs to a design and a comparison of designs.",
         [
           "The author reports survey results, lists former packet requirements, and calculates a preferred length.",
-          "There are no former requirements or calculated length, and the survey comes last.",
+          "The author reports survey results, but lists no former packet requirements and calculates no preferred length.",
         ],
         [
           "The author introduces a page limit, documents its trial, and recommends it to the committee.",
@@ -616,7 +616,7 @@ export const essays: Book[] = [
       ],
       TONE_PURPOSE: [
         "PROFICIENT",
-        "What does small detour suggest about looking up a catalog code?",
+        "What does the phrase 'small detour' suggest about looking up a catalog code?",
         "Even a small effort may deter visitors short on time.",
         "The phrase recognizes the step is short while explaining when it matters.",
         [
@@ -635,7 +635,7 @@ export const essays: Book[] = [
       ],
       VOCAB_CONTEXT: [
         "DEVELOPING",
-        "What does portable require of the proposed labels?",
+        "Which requirement does the author's description of the labels as 'portable' place on them?",
         "They can be moved and set up at new locations.",
         "The labels will travel in crates and stand by themselves on tables.",
         [
@@ -713,7 +713,7 @@ export const essays: Book[] = [
     title: "Make Room for Mending",
     genre: "Community editorial",
     paragraphs: [
-      "When North End Library began lending sewing machines, the board counted reservations as proof of access. The machines do get reserved. But a first-time user can leave a machine on the shelf for exactly the same reason a practiced sewer takes it home. One knows what to do with a bobbin and the other has never seen one. A staffed repair bench would serve people the loan counter misses.",
+      "When North End Library began lending sewing machines, the board counted reservations as proof of access. The machines do get reserved. A first-time user may leave a machine on the shelf because of a skill gap that a practiced sewer does not have. One knows what to do with a bobbin and the other has never seen one. A staffed repair bench would serve people the loan counter misses.",
       "The bench could hold free Saturday sessions in which neighbors bring a torn seam or loose button and work on it alongside a volunteer. In a quiet week, the bench could share a room with the regular craft club. In a busy week, the library could offer short appointment slots so each learner gets practice time.",
       "Some board members argue that a helpful demonstration should be enough. A demonstration can introduce a technique, but observing a repair can feel deceptively easy. Until the learner holds the garment and guides the fabric, it is hard to know whether the technique has taken hold. Count learners who complete a small repair with an opportunity to try the tools themselves.",
       "Craft club coordinator's note. The craft room is open most Saturdays before noon. The volunteers currently demonstrate projects at the first meeting of each month. In a survey, six club members were willing to coach one learner at a time but none offered to lead a lecture.",
@@ -739,12 +739,12 @@ export const essays: Book[] = [
       ],
       SUPPORTING_DETAILS: [
         "FOUNDATIONAL",
-        "How would the proposal protect time for each learner on a crowded Saturday?",
+        "How would the proposal protect time for each learner in a busy week?",
         "Use brief individual appointments.",
         "The second paragraph proposes short slots for busy weeks.",
         [
           "Require learners to bring repairs of the same type.",
-          "The author names sample projects without limiting a session to one.",
+          "The author describes varied repairs, such as a torn seam or a loose button, and does not limit sessions to one type.",
         ],
         [
           "Delay mending until the monthly demonstration ends.",
@@ -812,7 +812,7 @@ export const essays: Book[] = [
       ],
       VOCAB_CONTEXT: [
         "DEVELOPING",
-        "When the author asks whether a technique has taken hold, what has the learner done?",
+        "In context, what does the phrase 'taken hold' mean?",
         "Learned to apply it",
         "The surrounding sentences make guided handling evidence of learning.",
         [
@@ -867,7 +867,7 @@ export const essays: Book[] = [
       ],
       MULTIPLE_SOURCES: [
         "PROFICIENT",
-        "How does the coordinator's note affect the author's case for a pilot session?",
+        "How does the coordinator's note affect the author's case for the proposed Saturday sessions?",
         "It identifies space and coaches but supplies no learner results.",
         "The coordinator reports room availability and volunteers' interest without testing the bench.",
         [
@@ -876,11 +876,11 @@ export const essays: Book[] = [
         ],
         [
           "It suggests that finding a lecturer would be easier than finding individual coaches.",
-          "Six favor individual coaching and nobody offers to lecture.",
+          "Six members said they were willing to coach one learner at a time, and none offered to lead a lecture.",
         ],
         [
           "It proves that the craft room is available for every proposed Saturday slot.",
-          "Most Saturdays before noon is narrower than every proposed slot.",
+          "The note says the room is open most Saturdays before noon, not every Saturday, so it does not show availability for every proposed slot.",
         ],
       ],
     },
@@ -898,7 +898,7 @@ export const essays: Book[] = [
     questions: {
       MAIN_IDEA: [
         "FOUNDATIONAL",
-        "A student wants to turn this leaflet into a short checklist. Which heading covers its whole scope?",
+        "Which heading best covers the leaflet's main procedure?",
         "Identify the correct packet, select a print sample, and arrange pickup.",
         "The leaflet covers all three stages of a large-print request.",
         [
@@ -1017,7 +1017,7 @@ export const essays: Book[] = [
         ],
         [
           "The assistant can determine instructor names by looking at print size.",
-          "The instructor is identified earlier using enrollment details.",
+          "The student supplies the instructor's name at the service desk; the enrollment page is used only for the section number.",
         ],
         [
           "The two samples are required to look identical at reading distance.",
@@ -1186,7 +1186,7 @@ export const essays: Book[] = [
       INFERENCE_CONCLUSIONS: [
         "DEVELOPING",
         "Why is normal zoom used even when there is no obstruction?",
-        "A fixed scale helps reveal differences in framing.",
+        "A fixed scale keeps framing consistent so that comparisons across weeks reflect real change in the plants.",
         "The zoom instruction and the reference comparison work together to reduce variation.",
         [
           "Normal zoom automatically writes the plot number into a file name.",
@@ -1400,7 +1400,7 @@ export const essays: Book[] = [
         "ADVANCED",
         "Why should the checker review symbols again for the pocket-map order?",
         "A smaller map may be harder to read despite identical routes.",
-        "The printer specifies a new scale, and the guide requires a check at final size.",
+        "The printer's note switches the order to a folded pocket map with the same routes, stops, and symbols. A smaller printed format can make legend marks harder to tell apart, so the guide requires checking the legend at the intended printed size.",
         [
           "The pocket version has a different approved list of bus stops.",
           "The printer states that routes and stops remain the same.",

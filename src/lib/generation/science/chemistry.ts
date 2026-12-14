@@ -44,7 +44,7 @@ export const chemistry: Item[] = [
       "Molecular polarity describes the net charge distribution across a molecule.",
     ],
     "Is this comparison about an entire molecule, or about one atom's behavior within a bond?",
-    "Focus on an atom's attraction for electrons that participate in a chemical bond.",
+    "Rule out properties that measure atom heaviness, bulk electrical flow through a material, or whole-molecule charge balance.",
     "Explain how unequal attraction can produce partial charges in a covalent bond.",
   ],
   [
@@ -159,7 +159,7 @@ export const chemistry: Item[] = [
       "Closer packing would decrease volume and increase density.",
     ],
     "For the same mass to occupy more volume, what must happen to average packing?",
-    "A fixed crystal pattern can leave more space between adjacent molecules than a liquid arrangement.",
+    "Consider how many hydrogen bonds each molecule can form in a rigid solid, and what geometry those bonds force on neighboring molecules.",
     "Connect the packing of molecules in ice to the way ice behaves when placed in water.",
   ],
   [
@@ -331,7 +331,7 @@ export const chemistry: Item[] = [
       "Grinding changes particle size while leaving the substance as zinc.",
     ],
     "Where do zinc particles and dissolved acid particles first make contact?",
-    "Surface area controls how much of a solid can contact a liquid at once.",
+    "Hold the total mass constant and consider what physical change to the solid alters how many zinc atoms are exposed to acid at any one moment.",
     "Use the same reasoning to compare how quickly equal masses of fine and coarse salt dissolve.",
   ],
   [
@@ -554,7 +554,7 @@ export const chemistry: Item[] = [
     ],
     [
       "H⁺ concentration falls and pH falls.",
-      "These changes point in opposite directions on the pH scale.",
+      "A fall in hydrogen-ion concentration must raise pH, so a fall in both values is internally inconsistent.",
     ],
     [
       "H⁺ concentration falls and pH rises.",
@@ -584,7 +584,7 @@ export const chemistry: Item[] = [
       "Additional hydroxide would drive the pH higher.",
     ],
     "Which component of the pair has a proton available for transfer?",
-    "Added hydroxide can form water by accepting a proton from a weak acid.",
+    "What does hydroxide need in order to become water, and which buffer component still holds that ingredient?",
     "Explain which component protects the buffer when a small amount of strong acid is added.",
   ],
   [

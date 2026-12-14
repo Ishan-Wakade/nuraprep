@@ -139,7 +139,7 @@ export const explainers: Book[] = [
       ],
       EVALUATING_ARGUMENTS: [
         "PROFICIENT",
-        "What additional evidence would address the claim that the two museum participants released melatonin at different hours?",
+        "The museum notes report no melatonin measurements. What additional evidence would best test whether the two volunteers' melatonin levels rose at different hours?",
         "Melatonin readings from both people at regular intervals across the evening",
         "Serial readings would show when each person's melatonin level actually rises.",
         [
@@ -206,7 +206,7 @@ export const explainers: Book[] = [
       ],
       SUPPORTING_DETAILS: [
         "FOUNDATIONAL",
-        "Name one product the explainer attributes to microbial fermentation of fiber.",
+        "Which of these is a product the explainer attributes to microbial fermentation of fiber?",
         "Short-chain fatty acids",
         "These acids and gases are named as products.",
         [
@@ -219,7 +219,7 @@ export const explainers: Book[] = [
         ],
         [
           "Undigested starch grains",
-          "Fermentation products in the passage include acids and gases.",
+          "Much of the bread starch is broken into smaller molecules before reaching the colon, and the passage does not list starch grains as a fermentation product.",
         ],
       ],
       SEQUENCE_SUMMARY: [
@@ -638,15 +638,15 @@ export const explainers: Book[] = [
         "The plant may still have narrow openings that restrict intake of carbon dioxide.",
         "The passage identifies carbon dioxide entry as another condition for photosynthesis.",
         [
-          "The extra light will turn carbon dioxide into water outside the leaf.",
+          "The extra light may turn carbon dioxide into water outside the leaf.",
           "That reaction is absent from the passage.",
         ],
         [
-          "Bright light necessarily keeps the pores closed in every leaf.",
-          "The writer discusses the plant's water supply as one influence on openings.",
+          "Bright light may keep the pores closed in every leaf, whatever the water supply.",
+          "The writer discusses the plant's water supply as one influence on whether the pores constrict.",
         ],
         [
-          "The extra light will stop the guard cells from having any physical shape.",
+          "The extra light may stop the guard cells from having any physical shape.",
           "The passage describes changed shape rather than loss of structure.",
         ],
       ],
@@ -746,8 +746,8 @@ export const explainers: Book[] = [
           "Only the second crew forms the replacement in the comparison.",
         ],
         [
-          "The removal crew lifts the old paving and then leaves the process permanently unfinished.",
-          "The writer includes a second crew responsible for replacement.",
+          "The removal crew inspects the sidewalk for damage and leaves the paving in place.",
+          "The passage describes the removal crew lifting damaged paving rather than leaving it in place.",
         ],
       ],
       TEXT_STRUCTURE: [
@@ -827,8 +827,8 @@ export const explainers: Book[] = [
       EVALUATING_ARGUMENTS: [
         "DEVELOPING",
         "Which observation could support a claim that a bone region lost tissue over a year through an imbalance in remodeling?",
-        "In that region, total volume removed over the year exceeds volume formed.",
-        "A comparison of the two accumulated volumes can establish whether the balance favored loss.",
+        "Yearly scans of one region show deeper pockets with no new tissue fill.",
+        "Repeated measurements of one region over time can show whether pockets deepen without new-tissue replacement, indicating a net loss.",
         [
           "One image of the region clearly shows a pocket where old bone was taken away.",
           "The image establishes removal at one site without measuring replacement.",
@@ -845,7 +845,7 @@ export const explainers: Book[] = [
       MULTIPLE_SOURCES: [
         "PROFICIENT",
         "Used alongside the explanation, what is the teaching lab key suitable for showing?",
-        "Examples of the two stages without a comparison of tissue volumes.",
+        "That each remodeling stage can be illustrated, but not the volumes of tissue involved.",
         "The diagrams illustrate removal and replacement, while the key says their scale is insufficient for a volume comparison.",
         [
           "That the area filled by new material is larger than the area removed.",
@@ -975,7 +975,7 @@ export const explainers: Book[] = [
         ],
         [
           "It produces cycles at progressively shorter intervals.",
-          "The word refers to what happens to the air's spacing.",
+          "Compression describes how closely air molecules are packed at one point, not the timing between successive cycles, which is frequency.",
         ],
         [
           "It spreads farther apart around the prongs.",
@@ -1260,7 +1260,7 @@ export const explainers: Book[] = [
       SEQUENCE_SUMMARY: [
         "DEVELOPING",
         "Which outline follows the author's explanation for cooling at the cloth?",
-        "Liquid water becomes vapor, the change takes energy, and nearby material can cool.",
+        "Liquid water becomes vapor, the change takes energy, and the object touching the cloth can cool.",
         "The second paragraph links those events in that order.",
         [
           "The metal cools the air, water vapor turns to liquid, and the cloth dries.",
@@ -1272,7 +1272,7 @@ export const explainers: Book[] = [
         ],
         [
           "The fan adds heat to both cloths, their water vapor condenses, and the objects cool.",
-          "The fan is described as moving air and condensation is not offered as the cooling mechanism.",
+          "The passage says only that a fan moves air over both cylinders; it does not describe heat from the fan. The process described is evaporation (liquid becoming vapor), not condensation of vapor.",
         ],
       ],
       TEXT_STRUCTURE: [

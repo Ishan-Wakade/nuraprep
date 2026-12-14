@@ -68,7 +68,7 @@ export const reasoning: Item[] = [
       "Changing both dose and age mixes treatment intensity with participant differences.",
     ],
     "Which ingredients or rituals accompany the active herbal extract during cream application?",
-    "A valid vehicle control keeps the carrier, schedule, and attention identical while omitting only the active component.",
+    "If the two arms differed in more than one way, what could you no longer attribute to the extract?",
     "Why might massaging plain oil alone still improve stiffness scores compared with no intervention?",
   ],
   [
@@ -190,7 +190,7 @@ export const reasoning: Item[] = [
     "design",
     "exp-crossover-washout",
     "P",
-    "In a study where each volunteer tests caffeine on Monday and decaffeinated coffee on Tuesday, researchers schedule a 7-day gap instead of consecutive days before switching drinks. What is the purpose of that gap?",
+    "In a crossover study, each volunteer completes a caffeine session and, later, a decaffeinated coffee session, with a 7-day gap between sessions instead of consecutive days. What is the purpose of that gap?",
     "To provide a washout period so prior caffeine does not carry over into the comparison test",
     "Wait periods between treatments allow earlier doses to clear from the body so the next session reflects only the current condition.",
     [
@@ -206,7 +206,7 @@ export const reasoning: Item[] = [
       "Washing out residual drug restores comparable starting physiology rather than adding noise.",
     ],
     "What could still linger in a participant's bloodstream the morning after drinking caffeine?",
-    "Within-subject designs need lingering drug or physiologic effects to fade between treatment arms.",
+    "Consider how long a drug remains in the body before a second treatment begins.",
     "Why is counterbalancing treatment order still useful even when a washout period is included?",
   ],
   [
@@ -338,7 +338,7 @@ export const reasoning: Item[] = [
     "data",
     "data-ph-logarithmic-acidity",
     "D",
-    "In an acid-base lab table, Solution X has pH 3.0 and Solution Y has pH 5.0. How does the hydrogen ion concentration [H+] of Solution X compare with that of Solution Y?",
+    "Solution X has pH 3.0 and Solution Y has pH 5.0. How does the hydrogen ion concentration [H+] of Solution X compare with that of Solution Y?",
     "Solution X has 100 times greater [H+] than Solution Y.",
     "Because pH = -log10[H+], each 1-unit drop in pH represents a 10-fold rise in [H+]. A 2-unit difference gives 10^2 = 100 times higher [H+].",
     [
@@ -362,7 +362,7 @@ export const reasoning: Item[] = [
     "data-arterial-venous-blood-gas",
     "P",
     "Examine the blood-gas table comparing systemic arterial and systemic mixed venous blood. Which row changes the most in percentage drop as blood passes through resting capillary beds?",
-    "Dissolved and bound oxygen partial pressure (PO2)",
+    "Dissolved oxygen partial pressure (PO2)",
     "PO2 drops from 98 mm Hg to 40 mm Hg (nearly a 60% fall), whereas PCO2 rises moderately and pH shifts by only ~0.04 units thanks to blood buffers.",
     [
       "Blood pH",
@@ -373,10 +373,10 @@ export const reasoning: Item[] = [
       "Venous bicarbonate rises slightly rather than dropping steeply.",
     ],
     [
-      "Arterial pH must exceed 8.0 to release oxygen at the capillaries",
-      "Lower tissue pH (Bohr shift) actually enhances oxygen unloading rather than arterial alkalosis.",
+      "Partial pressure of carbon dioxide (PCO2)",
+      "PCO2 rises moderately from 40 to 46 mm Hg (about 15%) rather than dropping by ~60% like PO2.",
     ],
-    "Which gas tension falls dramatically as capillaries supply metabolizing cells, while buffers hold acidity nearly flat?",
+    "If you computed the percentage change for each row from the arterial to the venous column, which row would stand out most?",
     "Compare start-to-end relative changes across every row of the table.",
     "Why does venous pH shift so slightly even though metabolizing muscles produce large amounts of CO2?",
     table(
@@ -474,16 +474,16 @@ export const reasoning: Item[] = [
     "Mechanical red blood cell lysis during collection released intracellular potassium into serum.",
     "Potassium is far more concentrated inside erythrocytes than in plasma; shear stress ruptures cells in the tube and falsely elevates measured serum potassium.",
     [
-      "25-gauge needles pull extra potassium out of patient bone marrow",
-      "Needles draw only peripheral venous blood and do not tap bone marrow.",
+      "The 25-gauge group ate a potassium-rich meal just before the draw",
+      "Recent dietary potassium intake would affect matched patient groups similarly and does not explain a needle-gauge difference.",
     ],
     [
-      "Patients drawn with larger 21-gauge needles excreted potassium immediately",
-      "A preanalytical collection needle cannot instantaneously alter whole-body renal potassium excretion.",
+      "The 21-gauge clinics left patients fasting longer prior to testing",
+      "Brief fasting differences do not lower serum potassium from 6.4 to 4.1 mmol/L in matched patients.",
     ],
     [
-      "Potassium ions are physically too wide to enter a 25-gauge needle",
-      "Dissolved ions pass freely through any needle gauge; cell membranes suffer mechanical shear.",
+      "Two laboratory analyzers used different reference calibration curves",
+      "Standard clinical electrolyte analyzers are calibrated to common reference standards rather than differing by over 2 mmol/L.",
     ],
     "Where is most of the body's potassium stored—inside cells or in extracellular serum?",
     "Evaluate how preanalytical specimen trauma changes measured intracellular solutes.",
@@ -517,7 +517,7 @@ export const reasoning: Item[] = [
     "data-outlier-instrument-drift",
     "P",
     "During an experiment, blood-glucose strips read 95, 97, 94, 96 mg/dL on four aliquots from one blood sample, then a fifth aliquot drops to 12 mg/dL after a strip from an unsealed humid vial is used. What is the best scientific action?",
-    "Document the moisture-compromised strip error and exclude it cautiously rather than averaging it silently.",
+    "Document the moisture-compromised strip and exclude that reading transparently",
     "Recording the identifiable strip-storage failure preserves data integrity and explains why the fifth reading does not reflect the blood sample.",
     [
       "Retain 12 mg/dL in the reported patient mean without mentioning the humid vial",
@@ -531,15 +531,15 @@ export const reasoning: Item[] = [
       "Multiply 12 mg/dL by 8 to match the earlier four aliquots",
       "Fabricating correction multipliers invalidates empirical data.",
     ],
-    "Should an anomalous reading with a known instrument defect be silently averaged, deleted without trace, or flagged transparently?",
-    "Good lab practice preserves raw entries while documenting identifiable reagent/storage failures.",
+    "If one strip is known to be defective, what would a reviewer need to see in the notebook to judge whether that reading reflects the blood sample?",
+    "Compare the fifth value with the other four and ask what evidence would justify setting it aside.",
     "How would checking a standard glucose control solution verify whether the meter itself drifted?",
   ],
   [
     "data",
     "data-lag-phase-bacterial-growth",
     "D",
-    "In the bacterial growth table, optical density remains flat during hours 0–2, doubles rapidly every 30 minutes during hours 2–6, and plateaus from hours 8–12. What primarily occurs during hours 0–2?",
+    "In the bacterial growth table, optical density remains flat during hours 0–2, doubles rapidly during hours 2–6, and plateaus from hours 8–12. What primarily occurs during hours 0–2?",
     "Cells are adapting metabolically and synthesizing enzymes needed before rapid division.",
     "During the lag phase, bacteria adjust transcription and enzyme pools to the new medium before entering exponential log growth.",
     [
@@ -555,7 +555,7 @@ export const reasoning: Item[] = [
       "The fresh medium initially supports adaptation rather than starvation stress.",
     ],
     "At the very start of inoculation into fresh medium, why do cells pause before dividing exponentially?",
-    "Match hours 0–2 (lag), 2–6 (exponential), and 8–12 (stationary) to physiological phases.",
+    "Match each time window in the table to a growth phase, and ask what cells must do before they can divide.",
     "How could pre-growing the inoculum in identical medium shorten hours 0–2?",
     table(
       "Escherichia coli broth culture optical density (OD600)",
@@ -594,7 +594,7 @@ export const reasoning: Item[] = [
     "data",
     "data-paired-within-subject-hr",
     "P",
-    "Look at the resting vs. stair-climb table for five volunteers. Why do researchers pair each person's post-climb heart rate with their own baseline rather than comparing unrelated averages?",
+    "Look at the resting vs. step-test table for five volunteers. Why do researchers pair each person's post-test heart rate with their own baseline rather than comparing unrelated averages?",
     "Comparing within each person removes between-person baseline heart-rate differences.",
     "Individual resting rates range widely (56 to 84 bpm), so tracking each volunteer's own change isolates the exercise response clearly.",
     [
@@ -602,15 +602,15 @@ export const reasoning: Item[] = [
       "The table explicitly shows wide baseline spread from 56 to 84 bpm.",
     ],
     [
-      "Pairing converts continuous heart rates into nominal blood types",
-      "Heart rate remains continuous quantitative data before and after pairing.",
+      "Pairing eliminates the need to measure resting heart rates accurately",
+      "Baseline measurements must still be recorded accurately for every participant before computing within-person changes.",
     ],
     [
       "Unrelated group means always underestimate maximal heart rate",
-      "Variance in baseline obscures treatment precision rather than systematically lowering maxima.",
+      "Group means are not systematically biased low; the claim that they always underestimate maximal heart rate is unsupported, and the table shows no such pattern.",
     ],
-    "Look across the rows: do all volunteers start at the same resting rate, or does every volunteer rise by a similar increment?",
-    "Paired measurements control for stable participant-to-participant baseline variation.",
+    "What happens to the comparison if you subtract each volunteer's resting value from their post-test value?",
+    "Consider how much the resting column varies from row to row before deciding how to compare the two columns.",
     "Check every row in the table and compute the average heart-rate rise (+bpm).",
     table(
       "Heart rate before and after a 3-minute step test",
@@ -643,7 +643,7 @@ export const reasoning: Item[] = [
       "A 5 mL pipette used five times without zeroing",
       "Repeating five separate pours introduces compounding meniscus errors.",
     ],
-    "Which vessel matches the needed ~25 mL volume while offering narrow meniscus subdivisions?",
+    "What capacity should the vessel have relative to 24.5 mL, and what tick spacing would let you read that volume precisely?",
     "Choose the tool whose capacity and tick spacing bracket 24.5 mL cleanly.",
     "Where on a concave aqueous meniscus should the eye level align when reading 24.5 mL?",
   ],
@@ -668,8 +668,8 @@ export const reasoning: Item[] = [
       "Ergosterol embedded inside a chitinous fungal wall",
       "Chitin and ergosterol characterize fungi rather than bacteria.",
     ],
-    "Which cell-envelope layer differs most markedly in thickness between purple-staining and pink-staining bacteria?",
-    "Recall how alcohol decolorization interacts with thick peptidoglycan versus an outer lipid membrane.",
+    "Which parts of the cell envelope would hold the crystal violet-iodine complex through an alcohol wash, and which would let it wash out?",
+    "Recall what alcohol does to a dense, multilayered wall compared with a thin wall covered by an outer lipid membrane.",
     "Why are beta-lactam antibiotics often effective against growing Gram-positive walls?",
   ],
   [
@@ -700,7 +700,7 @@ export const reasoning: Item[] = [
     "micro-enveloped-virus-alcohol",
     "D",
     "Alcohol-based hand rubs rapidly inactivate influenza and coronaviruses, whereas non-enveloped norovirus often persists until hands are washed with soap and running water. Why are enveloped viruses typically more vulnerable to alcohol?",
-    "Alcohol disrupts the outer host-derived phospholipid bilayer required for viral attachment.",
+    "Alcohol dissolves the outer lipid envelope that enveloped viruses use to attach",
     "Enveloped viruses depend on an intact lipid envelope containing surface fusion proteins; lipid solvents strip that membrane.",
     [
       "Enveloped viruses use bacterial peptidoglycan that dissolves in ethanol",
@@ -715,7 +715,7 @@ export const reasoning: Item[] = [
       "Viral protein capsids contain neither chitin nor fungal cell-wall polymers.",
     ],
     "What outer structure surrounds enveloped viruses but is absent around naked protein capsids?",
-    "Compare lipid-membrane vulnerability to detergents/alcohols against tightly packed protein shells.",
+    "Compare what protects a naked protein capsid with what protects an enveloped virus.",
     "Why is physical handwashing with soap and water still preferred after caring for infectious diarrhea?",
   ],
   [
@@ -737,8 +737,8 @@ export const reasoning: Item[] = [
       "Protozoan flagella used for motility in aqueous solutions",
       "Surface motility organelles do not confer thermal resistance against boiling.",
     ],
-    "Which dormant bacterial survival form resists boiling water, drying, and common disinfectants?",
-    "Standard boiling kills vegetative bacteria and viruses, so sterilization targets the hardest dormant bacterial state.",
+    "Boiling kills most actively growing microbes. What kind of bacterial structure or cell state could survive it?",
+    "Think about how some bacteria survive harsh conditions by changing their form.",
     "How do biological spore strips confirm an autoclave cycle reached true sterilizing conditions?",
   ],
   [
@@ -760,15 +760,15 @@ export const reasoning: Item[] = [
       "Red blood cells",
       "Human cells have no cell walls and use cholesterol in their plasma membranes.",
     ],
-    "Match chitin cell walls and membrane ergosterol to the correct eukaryotic microbial kingdom.",
-    "Compare fungal, bacterial, viral, and mammalian cell envelopes.",
+    "Which group of organisms builds chitin walls and uses ergosterol in its membrane, and how does its cell type differ from bacteria?",
+    "Compare each choice by whether it is a prokaryote, a eukaryotic microbe, a virus, or a human cell.",
     "Why do antibacterial drugs like penicillin have no effect on Candida yeast infections?",
   ],
   [
     "macro",
     "macro-dna-vs-rna-chemistry",
     "F",
-    "Which chemical pair distinguishes a typical single-stranded messenger RNA nucleotide from a double-stranded DNA nucleotide?",
+    "Which chemical pair distinguishes a nucleotide in messenger RNA from a nucleotide in DNA?",
     "Ribose sugar and uracil base instead of deoxyribose and thymine",
     "RNA carries a 2'-hydroxyl group on ribose and pairs uracil with adenine, whereas DNA uses deoxyribose and thymine.",
     [
@@ -784,7 +784,7 @@ export const reasoning: Item[] = [
       "Phosphate backbones lack disulfide bridges.",
     ],
     "Compare both the 5-carbon sugar and the four nitrogenous bases in RNA vs. DNA.",
-    "Look for the exact pair (sugar + pyrimidine base) unique to RNA.",
+    "Compare the sugar first, then the four bases, and see which features differ between the two molecules.",
     "Why does the extra 2'-OH group on ribose make RNA less chemically stable than DNA?",
   ],
   [
@@ -815,10 +815,10 @@ export const reasoning: Item[] = [
     "macro-phospholipid-amphipathic",
     "F",
     "Why do phospholipids spontaneously arrange into a bilayer in watery extracellular fluid?",
-    "Their charged phosphate heads attract water while their nonpolar fatty acid tails cluster inward away from water.",
+    "Charged phosphate heads attract water while nonpolar tails sequester inward",
     "Amphipathic molecules orient hydrophilic heads toward aqueous surfaces and sequester hydrophobic hydrocarbon tails in the membrane interior.",
     [
-      "Their fatty acid tails form covalent peptide bonds with extracellular water",
+      "Fatty acid tails form covalent peptide bonds with extracellular water",
       "Hydrocarbon tails do not form peptide bonds or attract water.",
     ],
     [
@@ -853,7 +853,7 @@ export const reasoning: Item[] = [
       "Breaking peptide backbones would destroy the enzyme itself.",
     ],
     "Why do deficiencies in B-vitamins like niacin impair cellular respiration enzymes?",
-    "Distinguish small organic electron carriers (coenzymes) from inorganic metal cofactors.",
+    "Distinguish organic, vitamin-derived helper molecules from inorganic metal ions that also assist enzymes.",
     "Why must cells continuously oxidize NADH back into NAD+ for glycolysis to continue?",
   ],
   [
@@ -884,7 +884,7 @@ export const reasoning: Item[] = [
     "micro-virulence-capsule-phagocytosis",
     "P",
     "Encapsulated strains of Streptococcus pneumoniae frequently evade early host defenses far more effectively than non-encapsulated mutants. How does a polysaccharide capsule protect the bacterium?",
-    "It masks surface antigens and prevents macrophages from gripping and engulfing the cell.",
+    "It masks surface antigens and prevents macrophages from gripping and engulfing the cell",
     "Slippery hydrophilic capsules inhibit opsonin attachment and phagocytic ingestion unless specific antibodies coat the capsule.",
     [
       "It turns the bacterium into an obligate intracellular prion",
@@ -921,8 +921,8 @@ export const reasoning: Item[] = [
       "Microaerophile",
       "Microaerophiles grow in a narrow band just below the surface where trace oxygen remains.",
     ],
-    "Match the bottom oxygen-depleted zone of the broth tube to the organism's oxygen tolerance.",
-    "Compare growth zones across obligate aerobes (top), facultative (throughout), and strict anaerobes (bottom).",
+    "Where in the tube does this organism grow, and what does that tell you about its need for oxygen?",
+    "Consider which enzymes an organism needs to neutralize reactive oxygen species, and whether those enzymes matter in a zone with no oxygen.",
     "Which toxic oxygen byproducts kill obligate anaerobes exposed to room air?",
   ],
   [
@@ -930,7 +930,7 @@ export const reasoning: Item[] = [
     "macro-saturated-vs-unsaturated-fat",
     "F",
     "Olive oil remains liquid at room temperature, whereas butter fat solidifies easily. Which molecular feature accounts for olive oil's lower melting point?",
-    "Cis double bonds in unsaturated fatty acids introduce kinks that prevent tight crystal packing.",
+    "Cis double bonds in unsaturated fatty acids introduce kinks that prevent tight crystal packing",
     "Bent hydrocarbon chains keep lipid molecules spaced farther apart, weakening van der Waals attractions and lowering the melting point.",
     [
       "Olive oil contains ionic phosphate heads lacking in all dietary lipids",
@@ -945,7 +945,7 @@ export const reasoning: Item[] = [
       "Triglycerides contain carbon, hydrogen, and oxygen (glycerol + fatty acids), not nitrogenous bases.",
     ],
     "Do straight chains or kinked hydrocarbon chains pack more tightly together at room temperature?",
-    "Relate cis double bonds to chain geometry and intermolecular contact area.",
+    "Relate chain geometry to how tightly neighboring fatty acids can pack together.",
     "Why does partial hydrogenation of liquid vegetable oil raise its melting point?",
   ],
   [
@@ -968,7 +968,7 @@ export const reasoning: Item[] = [
       "Bacterial hosts lack mitochondria, and viral capsids are protein shells requiring transcription/translation.",
     ],
     "How can a virus persist inside dividing host bacteria without destroying those cells right away?",
-    "Distinguish silent chromosomal integration (prophage) from immediate viral burst (lysis).",
+    "Compare what each cycle does to the viral genome relative to the host chromosome, and to the host cell's survival.",
     "What environmental stress can prompt a dormant prophage to re-enter the lytic cycle?",
   ],
 

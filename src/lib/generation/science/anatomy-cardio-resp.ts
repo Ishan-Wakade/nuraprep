@@ -64,8 +64,8 @@ export const cardio: Item[] = [
       "The coronary sinus drains venous blood from the heart wall.",
     ],
     "Which direction is blood moving relative to the heart?",
-    "The systemic circuit begins at the left ventricular outlet and branches to organs throughout the body.",
-    "Explain how a branch from this vessel could supply the heart muscle itself.",
+    "Follow the systemic circuit one step at a time, starting from the left ventricle.",
+    "Trace the path this blood takes from its first vessel to the capillaries of the legs.",
   ],
   [
     "circulatory",
@@ -132,15 +132,15 @@ export const cardio: Item[] = [
       "Myoglobin in muscle cells",
       "Myoglobin binds oxygen in muscle tissue and is outside the normal blood transport pathway.",
     ],
-    "Which blood cell is specialized for carrying respiratory gases?",
-    "Most transported oxygen is reversibly bound to an iron-containing protein.",
+    "Is most of the oxygen in blood dissolved in the liquid part, or bound to a carrier molecule?",
+    "Compare how much oxygen dissolves directly in plasma with how much is reversibly bound to a carrier protein.",
     "Explain why plasma oxygen alone gives an incomplete picture of oxygen transport.",
   ],
   [
     "circulatory",
     "thyroid-trachea-direction",
     "F",
-    "On a neck model, the thyroid gland lies in front of and to either side of the upper trachea. Which term describes the thyroid isthmus that crosses the front of the trachea?",
+    "Viewed from the front, a neck model shows the thyroid isthmus lying directly over the upper trachea. Which directional term describes the isthmus's position relative to the trachea?",
     "Anterior to the trachea",
     "Anterior describes a structure toward the front of the body. The thyroid isthmus sits in front of the upper trachea.",
     [
@@ -346,7 +346,7 @@ export const cardio: Item[] = [
     "The placenta transfers oxygen into fetal blood. The umbilical vein returns that blood to the fetus, and the umbilical arteries carry less oxygenated blood back to the placenta.",
     [
       "It has lower oxygen content.",
-      "This would place the blood with more oxygen before the placental exchange rather than after it.",
+      "Blood leaving the placenta is already oxygenated. Lower oxygen content describes the umbilical arteries returning blood to the placenta, not the umbilical vein.",
     ],
     [
       "It has the same oxygen content.",
@@ -419,8 +419,8 @@ export const cardio: Item[] = [
       "Diffusion across the capillary wall",
       "Capillary diffusion transfers small molecules such as oxygen and carbon dioxide.",
     ],
-    "Which part of the airway lining can move mucus along the surface?",
-    "Mucus captures inhaled material, and a coordinated motion of the lining provides directional clearance.",
+    "What could push a mucus layer along the airway surface?",
+    "Mucus traps the particle, so consider what on the epithelial surface could sweep that mucus layer in one direction.",
     "Predict where inhaled particles might accumulate if this clearance process slowed.",
   ],
   [
@@ -440,7 +440,7 @@ export const cardio: Item[] = [
     ],
     [
       "The diaphragm rises and lowers alveolar pressure.",
-      "Diaphragm ascent reduces volume. Pressure briefly rises as air flows out.",
+      "Diaphragm ascent reduces thoracic volume, which raises alveolar pressure rather than lowering it.",
     ],
     "When an expanded elastic structure relaxes, which way does its volume change?",
     "Air flows outward when alveolar pressure exceeds pressure at the airway opening.",
@@ -703,7 +703,7 @@ export const cardio: Item[] = [
     "circulatory",
     "alveolar-barrier-thickening",
     "P",
-    "Two lung models have the same alveolar oxygen pressure, capillary oxygen pressure, and surface area. The membrane separating air and blood is thicker in one model. How will that change initial oxygen transfer?",
+    "Two lung models have alveolar PO2 of 100 mmHg and entering capillary PO2 of 40 mmHg, the same surface area, and a membrane that is thicker in one model. How will that change the initial rate of oxygen transfer?",
     "Oxygen transfer will be slower because the diffusion distance is greater.",
     "With the same partial-pressure difference and area, increasing the thickness of the membrane reduces the rate of diffusion.",
     [
@@ -841,7 +841,7 @@ export const cardio: Item[] = [
     "circulatory",
     "thorax-frontal-landmarks",
     "P",
-    "A vertical section through the thorax includes part of both lungs. In this view, the heart lies between the lungs and the diaphragm lies below them. Which pairing correctly describes the section and heart position?",
+    "A vertical section through the thorax includes part of both lungs. Which pairing correctly describes the section and the heart's position relative to the lungs?",
     "Frontal section with the heart medial to the lungs",
     "A frontal section can include both lungs side by side. The heart is closer to the body's midline than the bulk of either lung.",
     [

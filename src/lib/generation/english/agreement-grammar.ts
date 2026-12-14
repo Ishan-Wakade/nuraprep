@@ -1,4 +1,10 @@
-import { direct, exercise, type Exercise, type Clause } from "./exercise";
+import {
+  direct,
+  exercise,
+  withGuidance,
+  type Exercise,
+  type Clause,
+} from "./exercise";
 
 const agreementSubjects = [
   [
@@ -101,13 +107,13 @@ const agreementSubjects = [
   ],
 ] as const;
 const compoundSubjects: readonly Clause[] = [
-  ["two evening duties", "locking the doors", "switching off the lights"],
-  ["two volunteer roles", "sorting donated books", "labeling the shelves"],
-  ["two reporting tasks", "checking the totals", "entering the dates"],
-  ["two opening duties", "raising the blinds", "turning on the lamps"],
-  ["two closing steps", "returning the keys", "filing the forms"],
-  ["two reception tasks", "confirming bookings", "greeting visitors"],
-  ["two exhibit duties", "dusting the cases", "replacing label cards"],
+  ["the evening routine note", "locking the doors", "switching off the lights"],
+  ["the book donation guide", "sorting donated books", "labeling the shelves"],
+  ["the daily accounting log", "checking the totals", "entering the dates"],
+  ["the morning setup checklist", "raising the blinds", "turning on the lamps"],
+  ["the closing procedure memo", "returning the keys", "filing the forms"],
+  ["the front-desk checklist", "confirming bookings", "greeting visitors"],
+  ["the gallery upkeep note", "dusting the cases", "replacing label cards"],
 ];
 const pronouns: readonly (readonly [
   topic: string,
@@ -158,7 +164,7 @@ export function agreementExercises(): Exercise[] {
     ...compoundSubjects.map(([topic, first, second]) =>
       exercise(
         topic,
-        "Which underlined verb form agrees with the two activities named as separate duties?",
+        "Which underlined verb form is correct in this sentence?",
         `Both ${first} and ${second} |is required| every day.`,
         "are required",
         "Two distinct activities joined by both … and form a plural subject.",
@@ -174,27 +180,32 @@ export function agreementExercises(): Exercise[] {
     ),
     ...pronouns.map(([topic, antecedent, predicate, correct]) => {
       const wrong = correct === "its" ? "their" : "its";
-      return exercise(
-        topic,
-        "Which pronoun shows that the serial identification belongs to the equipment or materials named as the sentence subject?",
-        `${antecedent} ${predicate} |${wrong}| serial identification.`,
-        correct,
-        `“${antecedent}” refers to ${correct === "its" ? "one thing and takes its" : "multiple things and takes their"}.`,
-        [
+      const wrongNumberRationale =
+        correct === "its"
+          ? `“Their” is plural and does not agree with the singular subject “${antecedent.toLowerCase()}.”`
+          : `“Its” is singular and does not agree with the plural subject “${antecedent.toLowerCase()}.”`;
+      const nonPossessiveRationale =
+        correct === "its"
+          ? "“It” is a personal pronoun with no possessive form and cannot modify “serial identification.”"
+          : "“Them” is an object pronoun and cannot modify a noun phrase to show possession.";
+      return {
+        ...exercise(
+          `the note about ${topic}`,
+          "Which pronoun correctly completes the sentence?",
+          `${antecedent} ${predicate} |${wrong}| serial identification.`,
+          correct,
+          `“${antecedent}” refers to ${correct === "its" ? "one thing and takes its" : "multiple things and takes their"}.`,
           [
-            wrong,
-            "This possessive could point to the nearer noun, but it does not match the subject named in the question.",
+            [wrong, wrongNumberRationale],
+            [
+              correct === "its" ? "it’s" : "they’re",
+              "This contraction combines a subject pronoun with a verb and cannot mark possession.",
+            ],
+            [correct === "its" ? "it" : "them", nonPossessiveRationale],
           ],
-          [
-            correct === "its" ? "it’s" : "they’re",
-            "This contraction combines a subject pronoun with a verb and cannot mark possession.",
-          ],
-          [
-            correct === "its" ? "it" : "them",
-            "An object pronoun cannot modify the noun phrase to show possession.",
-          ],
-        ],
-      );
+        ),
+        strategy: "antecedent" as const,
+      };
     }),
   ];
 }
@@ -202,7 +213,7 @@ export function agreementExercises(): Exercise[] {
 export const agreementExercisesExtension = [
   direct(
     "proximity",
-    "The committee uses standard proximity agreement with nor. What verb belongs next to the final subject in the moisture report?\n\nNeither the vent nor the window seals |_____| any evidence of moisture today.",
+    "Which verb correctly completes the sentence?\n\nNeither the vent nor the window seals |_____| any evidence of moisture today.",
     "show",
     "The nearer subject, window seals, is plural and takes show.",
     ["shows", "Shows would agree with the more distant singular vent."],
@@ -211,7 +222,7 @@ export const agreementExercisesExtension = [
   ),
   direct(
     "proximity",
-    "Choose the present-tense verb for this schedule note under the proximity rule for either and or.\n\nEither the student aides or their supervisor |_____| the tickets each morning.",
+    "Choose the present-tense verb that correctly completes this schedule note.\n\nEither the student aides or their supervisor |_____| the tickets each morning.",
     "checks",
     "The singular supervisor is the nearer of the alternatives and takes checks.",
     [
@@ -241,7 +252,7 @@ export const agreementExercisesExtension = [
   ),
   direct(
     "subject",
-    "The review panel acts as one body. Which verb agrees with the subject of the announcement in the simple present?\n\nThe review panel |_____| all requests at its weekly meeting.",
+    "Choose the verb that correctly completes the sentence in the simple present.\n\nThe review panel |_____| all requests at its weekly meeting.",
     "considers",
     "Panel functions as a singular unit and takes considers in formal American English.",
     [
@@ -299,20 +310,28 @@ export const agreementExercisesExtension = [
       "Which asks for a selection from a specified set, and the invitation names no such set of people.",
     ],
   ),
-  direct(
-    "case",
-    "The guide is doing the explaining. Which pronoun introduces the description of that guide?\n\nWe thanked the guide |_____| explained the diagram.",
-    "who",
-    "Who is the subject of explained inside the relative clause.",
-    ["whom", "Whom is an object form and leaves explained without a subject."],
-    [
-      "whose",
-      "Whose marks possession and normally modifies a following noun here.",
-    ],
-    [
-      "which",
-      "Which ordinarily refers to things in this construction, while guide names a person.",
-    ],
+  withGuidance(
+    direct(
+      "case",
+      "Choose the pronoun that correctly completes the sentence.\n\nWe thanked the guide |_____| explained the diagram.",
+      "who",
+      "Who is the subject of explained inside the relative clause.",
+      [
+        "whom",
+        "Whom is an object form and leaves explained without a subject.",
+      ],
+      [
+        "whose",
+        "Whose marks possession and normally modifies a following noun here.",
+      ],
+      [
+        "which",
+        "Which ordinarily refers to things in this construction, while guide names a person.",
+      ],
+    ),
+    {
+      hint: "Ask whether the pronoun performs or receives the action of the verb inside the relative clause.",
+    },
   ),
   direct(
     "antecedent",
