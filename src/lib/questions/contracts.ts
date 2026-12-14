@@ -85,6 +85,66 @@ export const barGraphDataSchema = z
     { message: "Bar labels must be unique.", path: ["bars"] },
   );
 
+export const passageStimulusSchema = z.object({
+  type: z.literal("passage"),
+  title: z.string().trim().min(1).max(200),
+  genre: z.string().trim().min(1).max(80).optional(),
+  paragraphs: z
+    .array(
+      z.object({
+        id: stableIdSchema,
+        label: z.string().trim().min(1).max(40).optional(),
+        text: z.string().trim().min(1).max(10_000),
+      }),
+    )
+    .min(1)
+    .max(20),
+  highlightedSpans: z
+    .array(
+      z.object({
+        paragraphId: stableIdSchema,
+        quote: z.string().trim().min(1).max(500),
+      }),
+    )
+    .max(20)
+    .optional(),
+  authorNote: z.string().trim().min(1).max(500).optional(),
+});
+
+export const diagramFigureStimulusSchema = z.object({
+  type: z.literal("diagram_figure"),
+  title: z.string().trim().min(1).max(200),
+  kind: z.enum(["anatomy", "chemistry", "biology_process", "data_plot"]),
+  accessibleDescription: z.string().trim().min(1).max(2_000),
+  labels: z
+    .array(
+      z.object({
+        id: stableIdSchema,
+        text: z.string().trim().min(1).max(200),
+        detail: z.string().trim().min(1).max(500).optional(),
+      }),
+    )
+    .min(1)
+    .max(20),
+  rows: z
+    .array(
+      z.object({
+        key: z.string().trim().min(1).max(120),
+        value: z.string().trim().min(1).max(500),
+      }),
+    )
+    .max(30)
+    .optional(),
+});
+
+export const inlineTextEditStimulusSchema = z.object({
+  type: z.literal("inline_text_edit"),
+  sentenceLabel: z.string().trim().min(1).max(80).optional(),
+  contextBefore: z.string().max(2_000),
+  underlinedSpan: z.string().trim().min(1).max(500),
+  contextAfter: z.string().max(2_000),
+});
+
 export const stimulusSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("table"),
@@ -100,6 +160,9 @@ export const stimulusSchema = z.discriminatedUnion("type", [
     accessibleDescription: z.string().trim().min(1).max(2_000),
     data: barGraphDataSchema,
   }),
+  passageStimulusSchema,
+  diagramFigureStimulusSchema,
+  inlineTextEditStimulusSchema,
 ]);
 
 export const distractorRationaleSchema = z.record(

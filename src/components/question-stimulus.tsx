@@ -22,6 +22,10 @@ export function QuestionStimulus({
     return <BarGraph stimulus={stimulus} />;
   }
 
+  if (stimulus.type !== "table") {
+    return null;
+  }
+
   return (
     <div
       role="region"

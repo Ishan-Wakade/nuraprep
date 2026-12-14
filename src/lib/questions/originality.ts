@@ -90,13 +90,43 @@ function stimulusText(stimulus: QuestionStimulus | null | undefined) {
       ...stimulus.rows.flat(),
     ].join(" ");
   }
+  if (stimulus.type === "graph") {
+    return [
+      stimulus.accessibleDescription,
+      stimulus.data.title,
+      stimulus.data.xAxisLabel,
+      stimulus.data.yAxisLabel,
+      ...stimulus.data.bars.flatMap((bar) => [bar.label, String(bar.value)]),
+    ].join(" ");
+  }
+  if (stimulus.type === "passage") {
+    return [
+      stimulus.title,
+      stimulus.genre ?? "",
+      ...stimulus.paragraphs.map((paragraph) => paragraph.text),
+      stimulus.authorNote ?? "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+  if (stimulus.type === "diagram_figure") {
+    return [
+      stimulus.title,
+      stimulus.accessibleDescription,
+      ...stimulus.labels.flatMap((label) => [label.text, label.detail ?? ""]),
+      ...(stimulus.rows ?? []).flatMap((row) => [row.key, row.value]),
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
   return [
-    stimulus.accessibleDescription,
-    stimulus.data.title,
-    stimulus.data.xAxisLabel,
-    stimulus.data.yAxisLabel,
-    ...stimulus.data.bars.flatMap((bar) => [bar.label, String(bar.value)]),
-  ].join(" ");
+    stimulus.sentenceLabel ?? "",
+    stimulus.contextBefore,
+    stimulus.underlinedSpan,
+    stimulus.contextAfter,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 function tokenize(value: string) {
