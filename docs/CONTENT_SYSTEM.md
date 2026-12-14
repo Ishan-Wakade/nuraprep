@@ -160,6 +160,15 @@ Full-question, explanation-only, and distractor-only regeneration all create com
 7. Compare automated evidence and human review.
 8. Publish only separately approved exact versions.
 
+## Zero-cost LLM adapters, blind verification, and item calibration
+
+For non-quantitative TEAS sections (Reading, Science, and English & Language Usage), NuraPrep supports zero-cost model-assisted draft generation under `src/lib/generation/providers/` (`GeminiFreeProvider`, `GroqFreeProvider`, and `OllamaLocalProvider`), chained automatically via `resolveFreeProviderChain`.
+
+- Every adapter enforces `sourceQuestionTextProvided: false` and `maxCostMicros = 0` on free tiers, passes credentials only via request headers (never URLs), and refuses non-loopback HTTP Ollama endpoints.
+- Before a generated item can be staged as `DRAFT`, `verifyCandidateBlind` (`src/lib/generation/blind-verifier.ts`) strips the answer key, explanation, distractor rationales, and misconception rules, runs independent blind solver passes, and rejects any item where solvers disagree or deterministic validators fail.
+- Staged items enter as `DRAFT` via `pnpm questions:generate` and still require explicit human approval and publication.
+- Once learner responses accumulate, `calibrateQuestionVersion` (`src/lib/generation/quality-calibration.ts`) computes empirical `pValue`, top-27%/bottom-27% discrimination index, distractor selection rates, and flags (`NEGATIVE_DISCRIMINATION`, `DISTRACTOR_OUTPERFORMS_KEY`, `HIGH_REPORT_RATE`) for reviewer triage.
+
 ## Current limits and release facts
 
 - The 470-family bank passed schema, answer-contract, programmatic-math, provenance, release-decision, and configured internal-similarity gates.
