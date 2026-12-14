@@ -616,4 +616,78 @@ describe("evaluatePublicationGate", () => {
       }),
     ).toEqual({ publishable: true, blockers: [] });
   });
+
+  it("validates passage highlights, diagram label uniqueness, and inline text edits", () => {
+    const validPassage = validateQuestionContent({
+      questionType: "SINGLE_CHOICE",
+      prompt: "Which detail supports hand hygiene?",
+      stimulus: {
+        type: "passage",
+        title: "Infection Control",
+        paragraphs: [{ id: "p1", text: "Clinicians wash hands before care." }],
+        highlightedSpans: [{ paragraphId: "p1", quote: "wash hands" }],
+      },
+      choices: [
+        { id: "a", content: "Washing hands" },
+        { id: "b", content: "Skipping gloves" },
+      ],
+      answerSpec: { type: "single_choice", choiceId: "a" },
+      explanation: "The passage states clinicians wash hands before care.",
+      distractorRationales: { b: "Not supported by the passage." },
+    });
+    expect(validPassage.valid).toBe(true);
+
+    const badQuote = validateQuestionContent({
+      questionType: "SINGLE_CHOICE",
+      prompt: "Which detail supports hand hygiene?",
+      stimulus: {
+        type: "passage",
+        title: "Infection Control",
+        paragraphs: [{ id: "p1", text: "Clinicians wash hands before care." }],
+        highlightedSpans: [{ paragraphId: "p1", quote: "unmatched quote" }],
+      },
+      choices: [
+        { id: "a", content: "Washing hands" },
+        { id: "b", content: "Skipping gloves" },
+      ],
+      answerSpec: { type: "single_choice", choiceId: "a" },
+      explanation: "The passage states clinicians wash hands before care.",
+      distractorRationales: { b: "Not supported by the passage." },
+    });
+    expect(badQuote.valid).toBe(false);
+    if (!badQuote.valid) {
+      expect(badQuote.issues.map((issue) => issue.code)).toContain(
+        "PASSAGE_HIGHLIGHT_QUOTE_MISMATCH",
+      );
+    }
+
+    const dupDiagramLabels = validateQuestionContent({
+      questionType: "SINGLE_CHOICE",
+      prompt: "Identify the vessel.",
+      stimulus: {
+        type: "diagram_figure",
+        title: "Circulation",
+        kind: "anatomy",
+        accessibleDescription: "Diagram showing pulmonary artery and aorta.",
+        labels: [
+          { id: "l1", text: "Aorta" },
+          { id: "l1", text: "Vena cava" },
+        ],
+      },
+      choices: [
+        { id: "a", content: "Aorta" },
+        { id: "b", content: "Vena cava" },
+      ],
+      answerSpec: { type: "single_choice", choiceId: "a" },
+      explanation:
+        "The aorta carries oxygenated blood from the left ventricle.",
+      distractorRationales: { b: "Returns deoxygenated blood." },
+    });
+    expect(dupDiagramLabels.valid).toBe(false);
+    if (!dupDiagramLabels.valid) {
+      expect(dupDiagramLabels.issues.map((issue) => issue.code)).toContain(
+        "DUPLICATE_DIAGRAM_LABEL_ID",
+      );
+    }
+  });
 });

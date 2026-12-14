@@ -42,6 +42,11 @@ import {
   INTERNAL_DIFFICULTY_RUBRIC,
 } from "../src/lib/questions/review-rubrics";
 import { reviewedMathBankSnapshotSchema } from "../src/lib/questions/reviewed-bank-snapshot";
+import {
+  TEAS7_ENGLISH_SPEC,
+  TEAS7_READING_SPEC,
+  TEAS7_SCIENCE_SPEC,
+} from "../src/lib/taxonomy/teas7-sections";
 
 config({ path: ".env.local", quiet: true });
 
@@ -2525,6 +2530,76 @@ async function main() {
           ),
         ])
         .onConflictDoNothing();
+
+      for (const spec of [
+        TEAS7_READING_SPEC,
+        TEAS7_SCIENCE_SPEC,
+        TEAS7_ENGLISH_SPEC,
+      ]) {
+        await transaction
+          .insert(examSpecifications)
+          .values({
+            id: spec.specificationId,
+            owner: "Assessment Technologies Institute, LLC",
+            examName: spec.examName,
+            examVersion: spec.examVersion,
+            section: spec.section,
+            sourceUrl: spec.sourceUrl,
+            lastVerifiedAt: new Date("2026-09-05T00:00:00Z"),
+            verifiedBy: "engineering-source-review",
+            verificationStatus: "VERIFIED",
+            totalQuestions: spec.totalQuestions,
+            scoredQuestions: spec.scoredQuestions,
+            unscoredQuestions: spec.unscoredQuestions,
+            durationMinutes: spec.durationMinutes,
+            domainDistribution: Object.fromEntries(
+              spec.domains.map((domain) => [
+                domain.title,
+                domain.scoredQuestions,
+              ]),
+            ),
+            notes: spec.notes,
+          })
+          .onConflictDoNothing();
+
+        await transaction
+          .insert(skills)
+          .values(
+            spec.domains.map((domain) => ({
+              id: domain.id,
+              code: domain.code,
+              section: spec.section,
+              title: domain.title,
+              learningObjective: `Master ${domain.title.toLocaleLowerCase("en-US")} objectives for TEAS ${spec.label}.`,
+              alignmentNotes:
+                "Internal domain mapped to the public TEAS Version 7 content outline.",
+            })),
+          )
+          .onConflictDoNothing();
+
+        await transaction
+          .insert(skills)
+          .values(
+            spec.skills.map((item) => ({
+              id: item.id,
+              code: item.code,
+              section: spec.section,
+              parentSkillId: item.parentSkillId,
+              title: item.title,
+              learningObjective: item.learningObjective,
+              alignmentNotes:
+                "Internal taxonomy label; alignment requires documented review against public objectives.",
+            })),
+          )
+          .onConflictDoNothing();
+
+        if (spec.prerequisites.length > 0) {
+          await transaction
+            .insert(skillPrerequisites)
+            .values(spec.prerequisites)
+            .onConflictDoNothing();
+        }
+      }
 
       await transaction
         .insert(sourceArtifacts)

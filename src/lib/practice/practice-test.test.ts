@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   allocateUnscoredQuestions,
+  assembleCompositePracticeTest,
   assemblePracticeTest,
+  COMPOSITE_PRACTICE_TEST_ASSEMBLER_VERSION,
   type PracticeTestCandidate,
   type PracticeTestSpecification,
 } from "./practice-test";
@@ -91,6 +93,53 @@ describe("practice-test assembly", () => {
     expect(() =>
       allocateUnscoredQuestions({ ...specification, scoredQuestions: 33 }),
     ).toThrow("specification counts are inconsistent");
+  });
+
+  it("assembles a 4-section composite TEAS mock in official section order", () => {
+    const readingSpec: PracticeTestSpecification = {
+      totalQuestions: 5,
+      scoredQuestions: 4,
+      unscoredQuestions: 1,
+      durationMinutes: 10,
+      domainDistribution: { "Key Ideas and Details": 4 },
+    };
+    const mathSpec: PracticeTestSpecification = {
+      totalQuestions: 4,
+      scoredQuestions: 4,
+      unscoredQuestions: 0,
+      durationMinutes: 10,
+      domainDistribution: { "Numbers and Algebra": 4 },
+    };
+    const composite = assembleCompositePracticeTest({
+      sectionSpecs: [
+        { section: "READING", specification: readingSpec },
+        { section: "MATH", specification: mathSpec },
+      ],
+      candidatesBySection: {
+        READING: candidateSeries("Key Ideas and Details", 6, 500),
+        MATH: candidateSeries("Numbers and Algebra", 6, 600),
+      },
+      seed: "composite-seed",
+    });
+
+    expect(composite.assemblerVersion).toBe(
+      COMPOSITE_PRACTICE_TEST_ASSEMBLER_VERSION,
+    );
+    expect(composite.ready).toBe(true);
+    expect(composite.totalQuestions).toBe(9);
+    expect(composite.selections.map((s) => s.section)).toEqual([
+      "READING",
+      "READING",
+      "READING",
+      "READING",
+      "READING",
+      "MATH",
+      "MATH",
+      "MATH",
+      "MATH",
+    ]);
+    expect(composite.selections[0]?.position).toBe(1);
+    expect(composite.selections[8]?.position).toBe(9);
   });
 });
 

@@ -227,6 +227,61 @@ export function validateQuestionContent(
         severity: "error",
       });
     }
+  } else if (content.stimulus?.type === "passage") {
+    const paragraphById = new Map<string, string>();
+    for (const paragraph of content.stimulus.paragraphs) {
+      if (paragraphById.has(paragraph.id)) {
+        issues.push({
+          code: "DUPLICATE_PARAGRAPH_ID",
+          message: `Passage paragraph identifier “${paragraph.id}” must be unique.`,
+          path: "stimulus.paragraphs",
+          severity: "error",
+        });
+      }
+      paragraphById.set(paragraph.id, paragraph.text);
+    }
+
+    for (const [index, span] of (
+      content.stimulus.highlightedSpans ?? []
+    ).entries()) {
+      const paragraphText = paragraphById.get(span.paragraphId);
+      if (!paragraphText) {
+        issues.push({
+          code: "PASSAGE_HIGHLIGHT_PARAGRAPH_MISSING",
+          message: `Highlighted span references missing paragraph “${span.paragraphId}”.`,
+          path: `stimulus.highlightedSpans.${index}.paragraphId`,
+          severity: "error",
+        });
+        continue;
+      }
+      if (!paragraphText.includes(span.quote)) {
+        issues.push({
+          code: "PASSAGE_HIGHLIGHT_QUOTE_MISMATCH",
+          message: `Highlighted quote must appear verbatim in paragraph “${span.paragraphId}”.`,
+          path: `stimulus.highlightedSpans.${index}.quote`,
+          severity: "error",
+        });
+      }
+    }
+  } else if (content.stimulus?.type === "diagram_figure") {
+    const labelIds = content.stimulus.labels.map((label) => label.id);
+    if (new Set(labelIds).size !== labelIds.length) {
+      issues.push({
+        code: "DUPLICATE_DIAGRAM_LABEL_ID",
+        message: "Diagram label identifiers must be unique.",
+        path: "stimulus.labels",
+        severity: "error",
+      });
+    }
+  } else if (content.stimulus?.type === "inline_text_edit") {
+    if (!content.stimulus.underlinedSpan.trim()) {
+      issues.push({
+        code: "INLINE_EDIT_SPAN_EMPTY",
+        message: "Inline text edit requires a non-empty underlined span.",
+        path: "stimulus.underlinedSpan",
+        severity: "error",
+      });
+    }
   }
 
   const expectedDistractorIds =

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  estimateCompositeTeasReadiness,
   estimateMathReadiness,
   SCORE_MODEL_VERSION,
   type ScoreAttemptEvidence,
@@ -155,6 +156,31 @@ describe("estimateMathReadiness", () => {
     });
 
     expect(result.evidenceCount).toBe(0);
+  });
+
+  it("combines multiple TEAS sections into a weighted composite score", () => {
+    const math = estimateMathReadiness({
+      attempts: [attempt({ correct: true })],
+      domainDistribution: domains,
+      now,
+    });
+    const reading = estimateMathReadiness({
+      attempts: [],
+      domainDistribution: { "Key Ideas and Details": 15 },
+      now,
+    });
+    const composite = estimateCompositeTeasReadiness({
+      sectionResults: [
+        { section: "MATH", scoredWeight: 34, result: math },
+        { section: "READING", scoredWeight: 39, result: reading },
+      ],
+    });
+
+    expect(composite.sections).toHaveLength(2);
+    expect(composite.compositeEstimate).toBeGreaterThan(0.5);
+    expect(composite.lowerBound).toBeLessThan(composite.compositeEstimate);
+    expect(composite.upperBound).toBeGreaterThan(composite.compositeEstimate);
+    expect(composite.caveats.some((c) => c.includes("READING"))).toBe(true);
   });
 });
 

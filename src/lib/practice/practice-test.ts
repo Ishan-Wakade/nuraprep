@@ -1,4 +1,7 @@
+import type { TeasExamSection } from "@/lib/taxonomy/teas7-sections";
+
 export const PRACTICE_TEST_ASSEMBLER_VERSION = "math-blueprint-v1";
+export const COMPOSITE_PRACTICE_TEST_ASSEMBLER_VERSION = "teas7-composite-v1";
 
 export type PracticeTestSpecification = {
   totalQuestions: number;
@@ -155,6 +158,85 @@ export function allocateUnscoredQuestions(
   return Object.fromEntries(
     allocations.map((allocation) => [allocation.domainTitle, allocation.count]),
   );
+}
+
+export type CompositeSectionOrder = TeasExamSection;
+
+export type CompositePracticeTestSelection = PracticeTestSelection & {
+  section: CompositeSectionOrder;
+  sectionOrder: number;
+};
+
+export function assembleCompositePracticeTest({
+  sectionSpecs,
+  candidatesBySection,
+  seed,
+}: {
+  sectionSpecs: Array<{
+    section: CompositeSectionOrder;
+    specification: PracticeTestSpecification;
+  }>;
+  candidatesBySection: Partial<
+    Record<CompositeSectionOrder, PracticeTestCandidate[]>
+  >;
+  seed: string;
+}) {
+  const sectionSummaries = sectionSpecs.map(
+    ({ section, specification }, index) => {
+      const assembly = assemblePracticeTest({
+        specification,
+        candidates: candidatesBySection[section] ?? [],
+        seed: `${seed}:${section}`,
+      });
+      return {
+        section,
+        sectionOrder: index + 1,
+        durationMinutes: specification.durationMinutes,
+        totalQuestions: specification.totalQuestions,
+        ...assembly,
+      };
+    },
+  );
+
+  const ready = sectionSummaries.every((summary) => summary.ready);
+  const selections: CompositePracticeTestSelection[] = [];
+
+  if (ready) {
+    for (const summary of sectionSummaries) {
+      for (const selection of summary.selections) {
+        selections.push({
+          ...selection,
+          position: selections.length + 1,
+          section: summary.section,
+          sectionOrder: summary.sectionOrder,
+          selectionReason: `${COMPOSITE_PRACTICE_TEST_ASSEMBLER_VERSION}; section ${summary.section} (${summary.sectionOrder}/4); ${selection.selectionReason}`,
+        });
+      }
+    }
+  }
+
+  return {
+    assemblerVersion: COMPOSITE_PRACTICE_TEST_ASSEMBLER_VERSION,
+    ready,
+    totalQuestions: sectionSummaries.reduce(
+      (sum, summary) => sum + summary.totalQuestions,
+      0,
+    ),
+    totalDurationMinutes: sectionSummaries.reduce(
+      (sum, summary) => sum + summary.durationMinutes,
+      0,
+    ),
+    sectionSummaries: sectionSummaries.map((summary) => ({
+      section: summary.section,
+      sectionOrder: summary.sectionOrder,
+      ready: summary.ready,
+      totalQuestions: summary.totalQuestions,
+      durationMinutes: summary.durationMinutes,
+      uniqueCandidateCount: summary.uniqueCandidateCount,
+      readiness: summary.readiness,
+    })),
+    selections,
+  };
 }
 
 function keepOneVersionPerFamily(

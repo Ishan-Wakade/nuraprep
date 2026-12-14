@@ -45,3 +45,13 @@ export type StudyPlanRecommendation = {
   targetMinutes: number;
   rationale: string;
 };
+
+export type CompositeSectionSummary = {
+  section: "READING" | "MATH" | "SCIENCE" | "ENGLISH_LANGUAGE_USAGE";
+  weight: number;
+  estimate: number;
+  lowerBound: number;
+  upperBound: number;
+  evidenceLevel: ScoreEvidenceLevel;
+  evidenceCount: number;
+};

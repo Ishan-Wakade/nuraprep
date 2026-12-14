@@ -43,4 +43,42 @@ describe("question stimulus contract", () => {
       }).success,
     ).toBe(false);
   });
+
+  it("accepts passage, diagram_figure, and inline_text_edit stimuli", () => {
+    expect(
+      stimulusSchema.safeParse({
+        type: "passage",
+        title: "Clinical Hand Hygiene",
+        genre: "Informational",
+        paragraphs: [{ id: "p1", label: "1", text: "Wash hands before care." }],
+        highlightedSpans: [{ paragraphId: "p1", quote: "Wash hands" }],
+      }).success,
+    ).toBe(true);
+
+    expect(
+      stimulusSchema.safeParse({
+        type: "diagram_figure",
+        title: "Cardiac Valves",
+        kind: "anatomy",
+        accessibleDescription:
+          "Four heart valves directing one-way blood flow.",
+        labels: [
+          {
+            id: "v1",
+            text: "Mitral valve",
+            detail: "Left atrium to ventricle",
+          },
+        ],
+      }).success,
+    ).toBe(true);
+
+    expect(
+      stimulusSchema.safeParse({
+        type: "inline_text_edit",
+        contextBefore: "Each of the nurses ",
+        underlinedSpan: "were assigned",
+        contextAfter: " to a ward.",
+      }).success,
+    ).toBe(true);
+  });
 });

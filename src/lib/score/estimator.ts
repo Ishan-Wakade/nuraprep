@@ -1,4 +1,5 @@
 import type {
+  CompositeSectionSummary,
   ScoreDomainFeature,
   ScoreEvidenceLevel,
   ScoreFeatureSnapshot,
@@ -181,6 +182,85 @@ export function estimateMathReadiness({
     features,
     caveats,
     studyPlan: buildStudyPlan(skills),
+  };
+}
+
+export type CompositeTeasReadinessResult = {
+  modelVersion: string;
+  compositeEstimate: number;
+  lowerBound: number;
+  upperBound: number;
+  evidenceLevel: ScoreEvidenceLevel;
+  sections: CompositeSectionSummary[];
+  caveats: string[];
+};
+
+export function estimateCompositeTeasReadiness({
+  sectionResults,
+}: {
+  sectionResults: Array<{
+    section: CompositeSectionSummary["section"];
+    scoredWeight: number;
+    result: ScoreEstimateResult;
+  }>;
+}): CompositeTeasReadinessResult {
+  const totalWeight = sectionResults.reduce(
+    (sum, item) => sum + item.scoredWeight,
+    0,
+  );
+  if (totalWeight <= 0) {
+    throw new Error("Positive section weights are required.");
+  }
+
+  const sections: CompositeSectionSummary[] = sectionResults.map((item) => ({
+    section: item.section,
+    weight: item.scoredWeight / totalWeight,
+    estimate: item.result.estimate,
+    lowerBound: item.result.lowerBound,
+    upperBound: item.result.upperBound,
+    evidenceLevel: item.result.evidenceLevel,
+    evidenceCount: item.result.evidenceCount,
+  }));
+
+  const compositeEstimate = sections.reduce(
+    (sum, section) => sum + section.weight * section.estimate,
+    0,
+  );
+  const halfWidth = Math.sqrt(
+    sections.reduce((sum, section) => {
+      const span = (section.upperBound - section.lowerBound) / 2;
+      return sum + (section.weight * span) ** 2;
+    }, 0),
+  );
+  const evidenceLevels = sections.map((section) => section.evidenceLevel);
+  const evidenceLevel: ScoreEvidenceLevel = evidenceLevels.every(
+    (level) => level === "SUBSTANTIAL",
+  )
+    ? "SUBSTANTIAL"
+    : evidenceLevels.some((level) => level !== "LOW")
+      ? "DEVELOPING"
+      : "LOW";
+
+  const lowSections = sections
+    .filter((section) => section.evidenceCount === 0)
+    .map((section) => section.section);
+  const caveats = [
+    "Composite readiness weights each TEAS section by its official scored item count; it is not an official ATI score.",
+    ...(lowSections.length > 0
+      ? [
+          `No learner evidence recorded yet for: ${lowSections.join(", ")}. Those sections remain at the 50% prior.`,
+        ]
+      : []),
+  ];
+
+  return {
+    modelVersion: `${SCORE_MODEL_VERSION}-composite`,
+    compositeEstimate,
+    lowerBound: clamp01(compositeEstimate - halfWidth),
+    upperBound: clamp01(compositeEstimate + halfWidth),
+    evidenceLevel,
+    sections,
+    caveats,
   };
 }
 
